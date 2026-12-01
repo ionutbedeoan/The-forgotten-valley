@@ -7,3 +7,5 @@ The landscape has deterministic generation and a shared height service. The brow
 Visual development and review are logged in [VISUAL_REVIEW.md](VISUAL_REVIEW.md). [PERFORMANCE.md](PERFORMANCE.md) and [TEST_REPORT.md](TEST_REPORT.md) record checks and limitations. The scorecard keeps several reference-level details open, especially the contact between water and turf, shade under the broadleaf canopy, and consistency of mountain and tree rendering during free orbit.
 
 Chapter II began with a single scale-accurate farmhouse on the authored meadow. Its route connects the strategy camera to an explorable room and restores the original camera pose on exit. [Farmhouse design and site survey](FARMHOUSE_HANDOFF.md) · [Farmhouse verification](FARMHOUSE_QA.md)
+
+The expanded strategy area reaches 90 m farther north and 25 m farther to each side. The eastern footpath now stays dry through the millrace bend and reaches Glasswater Tarn. A branch climbs to the surveyor’s rest. The relief map uses the scene’s actual contours, water and trails. [North Reach](NORTH_REACH.md)

@@ -1,6 +1,7 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { heightAt, riverCenter } from '../world/land';
 import { farmRoofAt } from '../world/farm-site';
+import { overlook, tarn, valleyBounds } from '../world/valley-layout';
 
 export interface View {
   id: string;
@@ -38,6 +39,8 @@ export const views: View[] = [
     yaw: -0.22,
     lift: 0.1,
   },
+  { id: 'tarn', name: tarn.name, x: 12, z: -126, radius: 29, pitch: 0.46, yaw: 1.98, lift: 0.03 },
+  { id: 'north-rest', name: overlook.name, x: 44, z: -147, radius: 34, pitch: 0.34, yaw: 2.4, lift: 0.15 },
 ];
 export const trailhead: View = {
   id: 'trailhead',
@@ -146,8 +149,8 @@ export class ValleyCamera {
   private pan(right: number, forward: number) {
     const c = Math.cos(this.current.yaw),
       s = Math.sin(this.current.yaw);
-    this.goal.x = clamp(this.goal.x + c * right - s * forward, -75, 75);
-    this.goal.z = clamp(this.goal.z - s * right - c * forward, -75, 75);
+    this.goal.x = clamp(this.goal.x + c * right - s * forward, valleyBounds.west, valleyBounds.east);
+    this.goal.z = clamp(this.goal.z - s * right - c * forward, valleyBounds.north, valleyBounds.south);
   }
   clear() {
     this.keys.clear();

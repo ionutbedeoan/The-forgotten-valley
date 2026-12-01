@@ -88,7 +88,7 @@ function ribbon(obstacles: Obstacle[]) {
   const pos: number[] = [], coords: number[] = [], hydro: number[] = [], indices: number[] = [];
   const columns = 42;
   let row = 0;
-  for (let z = -170; z < 157; z += Math.abs(z + 32) < 9 ? 0.32 : 0.95, row++) {
+  for (let z = -232; z < 157; z += Math.abs(z + 32) < 9 ? 0.32 : 0.95, row++) {
     const center = riverCenter(z), width = riverWidth(z);
     const candidates = obstacles.filter(rock => z > rock.z - rock.radius * 1.8 && z < rock.z + rock.radius * 6);
     for (let col = 0; col <= columns; col++) {
@@ -179,8 +179,9 @@ export function makeWater(obstacles: Obstacle[]) {
         float depth = max(0.,vHydro.x);
         float rapid = vHydro.z;
         float reach = .5+.5*sin(vStream.y*.094+1.1*sin(vStream.y*.038));
+        float tarn = 1.-smoothstep(4.,17.,abs(vStream.y+126.));
         float current = mix(.13,.5,reach) + rapid*.71 + vHydro.y*.32;
-        float speed = .3 + reach*.26 + rapid * 1.3;
+        float speed = (.3 + reach*.26 + rapid * 1.3) * mix(1.,.34,tarn);
         vec2 st = vStream * vec2(.155,.19);
         vec4 a = texture2D(uRipples, st + vec2(.025,-.12)*uTime*speed);
         vec4 b = texture2D(uRipples, vec2(st.y*.74,-st.x*.83) + vec2(-.085,.025)*uTime*speed);
@@ -189,6 +190,7 @@ export function makeWater(obstacles: Obstacle[]) {
           vec4 c = texture2D(uRipples, st*2.35 + vec2(.021,-.245)*uTime*speed);
           slopes += (c.rg - .5) * .31;
         }
+        slopes *= mix(1.,.52,tarn);
         vec3 N = normalize(vNormal + vec3(slopes.x,0.,slopes.y) * (.18 + current*.73));
         vec3 V = normalize(cameraPosition - vWorld);
         float grazing = 1. - max(0.,dot(N,V));
@@ -265,7 +267,7 @@ export function makeWater(obstacles: Obstacle[]) {
       uniforms.uSkyGain.value=scene.backgroundIntensity;
     }
     if (uniforms.uQuality.value < 2 || frame++ % 3 !== 0) return;
-    reflector.position.y = waterHeight(T.MathUtils.clamp(camera.position.z - 10,-165,150));
+    reflector.position.y = waterHeight(T.MathUtils.clamp(camera.position.z - 10,-212,150));
     reflector.updateMatrixWorld();
     mesh.visible = sheets.visible = false;
     try {

@@ -1,0 +1,46 @@
+{
+  "stats": {
+    "fps": 7.680671871272334,
+    "p50": 16.700000762939453,
+    "p95": 266.79998779296875,
+    "p99": 3533.7060546875,
+    "frames": 106,
+    "loaded": true,
+    "loadMs": 12700.09999999404,
+    "cpuSubmitMs": 9.071825245210766,
+    "calls": 114,
+    "triangles": 630004,
+    "textures": 47,
+    "geometries": 125,
+    "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "resolution": [
+      1366,
+      768
+    ],
+    "quality": "medium",
+    "light": "day",
+    "camera": {
+      "id": "north-rest",
+      "name": "The surveyor’s rest",
+      "x": 44,
+      "z": -147,
+      "radius": 34,
+      "pitch": 0.34,
+      "yaw": 2.4,
+      "lift": 0.15
+    },
+    "farmhouse": {
+      "mode": "strategy",
+      "x": 0,
+      "z": 1.74,
+      "yaw": 0.12,
+      "pitch": -0.075,
+      "eye": [
+        32.26,
+        4.1,
+        12
+      ]
+    }
+  },
+  "errors": []
+}

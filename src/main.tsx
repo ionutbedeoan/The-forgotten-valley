@@ -11,6 +11,7 @@ import {
   Compass,
   DoorOpen,
   EyeOff,
+  Map,
   MapPin,
   Menu,
   Mountain,
@@ -29,11 +30,12 @@ import './style.css';
 import { views, trailhead, type View } from './engine/camera';
 import { Valley, farmhouseLandmark, landmarks } from './engine/valley';
 import type { FarmMode } from './engine/farm-visit';
+import { ValleyMap } from './valley-map';
 import { RiverSound } from './engine/sound';
 import { readSettings, saveSettings, qualityNames, lightNames } from './engine/settings';
 import type { Settings } from './engine/settings';
 
-type Panel = 'settings' | 'guide' | 'pause' | null;
+type Panel = 'settings' | 'guide' | 'pause' | 'map' | null;
 declare global {
   interface Window {
     valleyReview?: {
@@ -44,7 +46,7 @@ declare global {
     };
   }
 }
-const pages = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const pages = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 const review = new URLSearchParams(location.search);
 const cameraHints = [
   ['W A S D / arrows', 'Move'],
@@ -53,6 +55,7 @@ const cameraHints = [
   ['Q / E', 'Turn'],
   ['Scroll', 'Zoom'],
   ['R', 'Reset view'],
+  ['M', 'Open valley map'],
   ['H', 'Hide interface'],
   ['Esc', 'Pause / return'],
 ];
@@ -259,7 +262,8 @@ function App() {
         if (hidden) setHidden(false);
         else if (selected !== null) select(null);
         else setPanel('pause');
-      } else if (e.code === 'KeyH') setHidden(!hidden);
+      } else if (e.code === 'KeyM' && farmMode === 'strategy') setPanel('map');
+      else if (e.code === 'KeyH') setHidden(!hidden);
       else if (e.code === 'KeyR' && farmMode === 'strategy') {
         setSpot(0);
         engine.current?.camera.goto(0);
@@ -294,14 +298,16 @@ function App() {
         <Mountain size={21} />
       </span>
       <div>
-        <span className="micro">{spot < 0 ? 'Trailhead' : 'Viewpoint ' + pages[spot] + ' / VI'}</span>
+        <span className="micro">
+          {spot < 0 ? 'Trailhead' : 'Viewpoint ' + pages[spot] + ' / ' + pages.at(-1)}
+        </span>
         <strong>{(views[spot] ?? trailhead).name}</strong>
       </div>
       <div className="arrows">
         <button
           title="Previous viewpoint"
           aria-label="Previous viewpoint"
-          onClick={() => go(spot < 0 ? 5 : spot - 1)}
+          onClick={() => go(spot < 0 ? views.length - 1 : spot - 1)}
         >
           <ChevronLeft />
         </button>
@@ -447,6 +453,11 @@ function App() {
           <footer>
             {playing ? (
               <div className="hud-tools">
+                {farmMode === 'strategy' && (
+                  <button onClick={() => setPanel('map')} title="Valley map" aria-label="Valley map">
+                    <Map />
+                  </button>
+                )}
                 <button onClick={() => setPanel('guide')} title="Field guide" aria-label="Field guide">
                   <BookOpen />
                 </button>
@@ -498,7 +509,15 @@ function App() {
           e.preventDefault();
           setPanel(null);
         }}
-        aria-label={panel === 'guide' ? 'Field guide' : panel === 'pause' ? 'Paused' : 'Settings'}
+        aria-label={
+          panel === 'guide'
+            ? 'Field guide'
+            : panel === 'pause'
+              ? 'Paused'
+              : panel === 'map'
+                ? 'Valley map'
+                : 'Settings'
+        }
       >
         <div className="dialog-top">
           <Seal />
@@ -507,7 +526,24 @@ function App() {
           </button>
         </div>
         <span className="micro">The valley journal</span>
-        <h2>{panel === 'guide' ? 'Field guide' : panel === 'pause' ? 'Valley paused' : 'Settings'}</h2>
+        <h2>
+          {panel === 'guide'
+            ? 'Field guide'
+            : panel === 'pause'
+              ? 'Valley paused'
+              : panel === 'map'
+                ? 'Valley map'
+                : 'Settings'}
+        </h2>
+        {panel === 'map' && (
+          <ValleyMap
+            current={engine.current?.camera.current ?? trailhead}
+            visit={(view) => {
+              go(views.findIndex((v) => v.id === view));
+              setPanel(null);
+            }}
+          />
+        )}
         {panel === 'settings' && (
           <>
             <fieldset>

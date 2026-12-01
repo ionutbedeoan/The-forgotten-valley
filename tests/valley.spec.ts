@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { valleyBounds } from '../src/world/valley-layout';
 
 async function open(page: Page) {
   await page.goto('/?review=1');
@@ -78,7 +79,10 @@ test('repeat route, limits, resize, graphics resources and restored context', as
     )
     .toBeGreaterThan(74.8);
   const cam = (await world(page)).camera;
-  expect(Math.max(Math.abs(cam.x), Math.abs(cam.z))).toBeLessThanOrEqual(75);
+  expect(cam.x).toBeGreaterThanOrEqual(valleyBounds.west);
+  expect(cam.x).toBeLessThanOrEqual(valleyBounds.east);
+  expect(cam.z).toBeGreaterThanOrEqual(valleyBounds.north);
+  expect(cam.z).toBeLessThanOrEqual(valleyBounds.south);
   await page.keyboard.press('r');
   await button(page, 'Settings').click();
   for (const q of ['Ultra', 'Low', 'Medium', 'Ultra', 'Low']) {

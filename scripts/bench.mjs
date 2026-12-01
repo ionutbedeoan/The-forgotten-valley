@@ -2,10 +2,12 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { openValley, frames } from './browser.mjs';
 
 const stability = process.argv.includes('--stability');
+const north = !stability && process.argv.includes('--north');
+const route = north ? [6, 7] : [0, 1, 3];
 const width = Number(process.env.WIDTH || 1366),
   height = Number(process.env.HEIGHT || 768);
 const duration = stability ? 15 * 60 : 12;
-const target = process.env.BENCH_DIR || 'evidence/performance';
+const target = process.env.BENCH_DIR || (north ? 'evidence/north-reach' : 'evidence/performance');
 await mkdir(target, { recursive: true });
 for (const quality of stability ? ['low'] : ['low', 'medium', 'ultra']) {
   const { page, browser, errors } = await openValley(width, height, quality, stability);
@@ -21,7 +23,7 @@ for (const quality of stability ? ['low'] : ['low', 'medium', 'ultra']) {
       heap: performance.memory?.usedJSHeapSize,
     }));
     const samples = [];
-    for (let i = 0; i < (stability ? 30 : 3); i++) {
+    for (let i = 0; i < (stability ? 30 : route.length); i++) {
       if (stability) {
         // Return to the identical warm route four times and compare resource counts.
         await page.evaluate((n) => window.valleyReview.view(n % 6), i);
@@ -32,8 +34,8 @@ for (const quality of stability ? ['low'] : ['low', 'medium', 'ultra']) {
           await page.getByRole('button', { name: 'Close dialog' }).click();
           await page.keyboard.press('h');
         }
-      } else await page.evaluate((n) => window.valleyReview.view(n), [0, 1, 3][i]);
-      await frames(page, 6);
+      } else await page.evaluate((n) => window.valleyReview.view(n), route[i]);
+      await frames(page, north ? 120 : 6);
       const sample = await page.evaluate(
         (ms) =>
           new Promise((resolve) => {

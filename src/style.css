@@ -520,6 +520,90 @@ dialog h2 {
   line-height: 1.07;
   margin: 5px 0 20px;
 }
+.valley-map {
+  position: relative;
+  max-width: 325px;
+  aspect-ratio: 5 / 6;
+  margin: 0 auto;
+  border: 1px solid #b1aa81;
+  border-radius: 3px;
+  background: #4f6952;
+}
+.valley-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.map-north {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  color: #f0dfab;
+  text-shadow: 0 1px 5px #142720;
+  font-weight: 600;
+}
+.map-scale {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 12.5%;
+  padding-bottom: 3px;
+  border-bottom: 2px solid #f0dfab;
+  color: #f0dfab;
+  font-size: 11px;
+  text-align: center;
+  text-shadow: 0 1px 5px #142720;
+}
+.map-stop {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  transform: translate(-10px, -50%);
+  white-space: nowrap;
+  color: #fff3cc;
+}
+.map-stop.from-right {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + 10px), -50%);
+}
+.map-stop i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #eddcae;
+  background: #284335;
+  box-shadow: 0 1px 4px #14271a;
+  border-radius: 100%;
+}
+.map-stop span {
+  display: block;
+  padding: 3px 6px;
+  border-radius: 2px;
+  background: #1c3025ef;
+  font-size: 13px;
+}
+.map-stop:hover span,
+.map-stop:focus-visible span {
+  background: #4c5937;
+}
+.map-location {
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ffdc92;
+  border-radius: 100%;
+  box-shadow: 0 1px 4px #1e2716;
+  pointer-events: none;
+}
+.map-caption {
+  max-width: 325px;
+  margin: 12px auto 0;
+}
 fieldset {
   margin: 0 0 19px;
   padding: 0;

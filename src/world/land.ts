@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { farmPathDistance } from './farm-site';
+import { northTrailDistance, overlook, tarn } from './valley-layout';
 import ridge from './ridge-data.json';
 import surveyProfile from './survey-profile.json';
-import { bakeGroundOcclusion, type Footprint } from './contact-shading';
+import { bakeGroundOcclusion, occlusionSpan, occlusionNorthOffset, type Footprint } from './contact-shading';
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -32,8 +33,9 @@ export function riverCenter(z: number) {
 export function riverWidth(z: number) {
   const pool = 1.55 * Math.exp(-(((z + 23) / 9) ** 2));
   const throat = 1.65 * Math.exp(-(((z + 34) / 5.5) ** 2));
+  const upperBasin = 8.7 * Math.exp(-(((z - tarn.z) / 11.6) ** 2));
   return 6.3 + pool - throat + 1.35 * Math.sin(z * 0.105 + 0.6) + 0.64 * Math.sin(z * 0.28)
-    + 0.53 * Math.sin(z * 0.53 + 0.4) + 0.2 * Math.sin(z * 1.1 + 1.7);
+    + 0.53 * Math.sin(z * 0.53 + 0.4) + 0.2 * Math.sin(z * 1.1 + 1.7) + upperBasin;
 }
 
 export function riverDistance(x: number, z: number) {
@@ -44,11 +46,20 @@ export function waterHeight(z: number) {
   return -0.018 * z + 2.8 * (1 - smooth(-34, -30, z));
 }
 
-export function pathDistance(x: number, z: number) {
+export function eastTrailX(z: number) {
   const east = 20 + 6.5 * Math.sin((z - 12) * 0.043) + 2.6 * Math.sin(z * 0.096 + 0.8)
     + 0.67 * Math.sin(0.26*z) + 0.23 * Math.sin(0.58*z);
+  return z < -28 && z > -82 ? Math.max(east, riverCenter(z) + riverWidth(z) + 2.7) : east;
+}
+
+export function pathDistance(x: number, z: number) {
   const west = -29 + 4.7 * Math.sin((z + 20) * 0.054);
-  return Math.min(Math.abs(x - east), Math.hypot(x - west, Math.max(-z - 56, z - 10, 0)), farmPathDistance(x,z) * 1.75);
+  return Math.min(
+    Math.hypot(x - eastTrailX(z), Math.max(0, -z - 78)),
+    Math.hypot(x - west, Math.max(-z - 56, z - 10, 0)),
+    farmPathDistance(x,z) * 1.75,
+    northTrailDistance(x,z),
+  );
 }
 
 function meadow(x: number, z: number) {
@@ -63,7 +74,9 @@ export function forestDensity(x: number, z: number) {
   const northWood = smooth(12, 47, -z) * 0.29;
   const shade = smooth(0.23, 0.85, 0.2 * broad + 0.73 * grove + northWood);
   const waymark = smooth(3.2, 9.8, Math.hypot(x + 29, z + 20));
-  return dry * shade * (1 - meadow(x, z)) * waymark * smooth(1.2, 4.4, pathDistance(x, z));
+  const upperOpenings = smooth(4.5, 15, Math.hypot(x-tarn.x,z-tarn.z))
+    * smooth(6, 18, Math.hypot(x-overlook.x,z-overlook.z));
+  return dry * shade * (1 - meadow(x, z)) * waymark * upperOpenings * smooth(1.2, 4.4, pathDistance(x, z));
 }
 
 const mapScale = 15;
@@ -80,7 +93,11 @@ function massifHeight(x: number, z: number) {
 const valleyDatum = massifHeight(0, 0);
 
 function mountainBlend(x: number, z: number) {
-  return smooth(103, 210, Math.hypot(x * 1.1, z));
+  return smooth(103, 210, Math.hypot(x * 1.1, z)) * (1 - northFloor(x,z));
+}
+
+function northFloor(x: number, z: number) {
+  return smooth(72, 101, -z) * (1 - smooth(173, 220, -z)) * (1 - smooth(73, 128, Math.abs(x)));
 }
 
 function baseHeight(x: number, z: number) {
@@ -104,7 +121,10 @@ function baseHeight(x: number, z: number) {
   const w = x + 0.52 * z + 2.3*Math.sin(z*.12);
   const scarp = ridgeWest * (.38*Math.exp(-(((w+55)/3.1)**2)) + .26*Math.exp(-(((w+67)/2.8)**2)));
   const micro = (noise(x * 0.29, z * 0.29) - 0.5) * 0.33 + (noise(x * 0.115, z * 0.11) - 0.5) * 1.1;
-  const local = water + shelf + (flank + ridgeWest + scarp + micro) * smooth(0, 5.5, border);
+  const northRidge = 15.5 * Math.exp(-(((x-overlook.x)/21)**2+((z-overlook.z)/19)**2));
+  const westernSpur = 10.1 * Math.exp(-(((x+39)/16)**2+((z+127)/27)**2));
+  const local = water + shelf + (flank + ridgeWest + scarp + micro) * smooth(0, 5.5, border)
+    + (northRidge + westernSpur) * smooth(0, 10, border);
   const terrace = 2.24 + 0.011 * (x - 26) - 0.009 * (z - 12) + (broad - 0.5) * 0.32;
   return mix(mix(local, terrace, meadow(x, z) * smooth(0, 6, border)), mountain, distant);
 }
@@ -123,7 +143,7 @@ export function heightAt(x: number, z: number) {
   const original = baseHeight(x,z), distance = Math.hypot(x,z);
   if (distance < 122) return original;
   const u = .5+(Math.atan2(x,-z)-.19)/2.22;
-  const blend = smooth(122,214,distance) * (1.-smooth(.36,.50,Math.abs(u-.5)));
+  const blend = smooth(122,214,distance) * (1.-smooth(.36,.50,Math.abs(u-.5))) * (1-northFloor(x,z));
   // The scanned DEM becomes the visible foothills beneath the outer cirque.
   return 4 + (original-4)*mix(1,.33,blend);
 }
@@ -186,7 +206,9 @@ function landMaterial(groundOcclusion: THREE.Texture) {
       vec2 rockUv = vec2(p.x*.72+p.y*.46, vGround.y*.82 + p.y*.43-p.x*.21)*.19;
       vec2 ridgeUV = vec2(.5-p.y/${(2*extent).toFixed(5)},.5-p.x/${(2*extent).toFixed(5)});
       vec3 alpine = texture2D(massif,ridgeUV).rgb;
-      float distant = smoothstep(97.,184.,length(p*vec2(1.1,1.)));
+      float northFloor = smoothstep(72.,101.,-p.y)*(1.-smoothstep(173.,220.,-p.y))*
+                         (1.-smoothstep(73.,128.,abs(p.x)));
+      float distant = smoothstep(97.,184.,length(p*vec2(1.1,1.)))*(1.-northFloor);
       vec3 detail = vec3(.5,.5,.92);
       vec2 ridgeBump = vec2(0.);
       vec3 contact = vec3(1.);
@@ -224,7 +246,7 @@ function landMaterial(groundOcclusion: THREE.Texture) {
         alpine = mix(alpine, mix(alpineScrub,shoulder,.26) * (.65+.75*coarse), northApron*.92);
       }
       if (distant < .999) {
-        contact = texture2D(groundOcclusion,p/256.+.5).rgb;
+        contact = texture2D(groundOcclusion,(p+vec2(0.,${occlusionNorthOffset.toFixed(1)}))/${occlusionSpan.toFixed(1)}+.5).rgb;
         vec3 meadowFine = texture2D(sward,swardUv).rgb;
         vec3 meadowWide = texture2D(sward,mat2(.76,.65,-.65,.76)*p*.087).rgb;
         vec3 heath = texture2D(moor,p*.036+meadowWide.gb*.075).rgb;
@@ -281,13 +303,19 @@ function landMaterial(groundOcclusion: THREE.Texture) {
   return material;
 }
 
-function sampleAxis() {
+function sampleAxis(upstream = false) {
   const positive = [0];
   for (const [end, steps] of [[85, 80], [190, 31], [extent, 54]]) {
     const start = positive[positive.length - 1];
     for (let i = 1; i <= steps; i++) positive.push(mix(start, end, i / steps));
   }
-  return [...positive.slice(1).reverse().map(v => -v), ...positive];
+  if(!upstream)return [...positive.slice(1).reverse().map(v => -v), ...positive];
+  const north=positive.slice(0,81);
+  for (const [end, steps] of [[178, 70], [225, 15], [extent, 49]]) {
+    const start=north[north.length-1];
+    for(let i=1;i<=steps;i++)north.push(mix(start,end,i/steps));
+  }
+  return [...north.slice(1).reverse().map(v=>-v),...positive];
 }
 
 function outerCirque() {
@@ -334,23 +362,23 @@ export function createLand(trees: readonly Footprint[] = [], rocks: readonly Foo
   const groundOcclusion = bakeGroundOcclusion(trees,rocks);
   const group = Object.assign(new THREE.Group(),{groundOcclusion});
   group.name = 'Kander ridge and valley floor';
-  const axis = sampleAxis(), size = axis.length;
-  const height = Float32Array.from({ length: size * size }, (_, i) => heightAt(axis[i % size], axis[Math.floor(i / size)]));
+  const xs = sampleAxis(), zs = sampleAxis(true), width=xs.length;
+  const height = Float32Array.from({ length: width * zs.length }, (_, i) => heightAt(xs[i % width], zs[Math.floor(i / width)]));
   const material = landMaterial(groundOcclusion);
   const chunk = 55;
-  for (let z0 = 0; z0 < size - 1; z0 += chunk) {
-    for (let x0 = 0; x0 < size - 1; x0 += chunk) {
+  for (let z0 = 0; z0 < zs.length - 1; z0 += chunk) {
+    for (let x0 = 0; x0 < width - 1; x0 += chunk) {
       const positions: number[] = [], normals: number[] = [], biome: number[] = [], indices: number[] = [];
-      const x1 = Math.min(size - 1, x0 + chunk), z1 = Math.min(size - 1, z0 + chunk);
+      const x1 = Math.min(width - 1, x0 + chunk), z1 = Math.min(zs.length - 1, z0 + chunk);
       for (let j = z0; j <= z1; j++) {
         for (let i = x0; i <= x1; i++) {
-          const x = axis[i], z = axis[j];
-          const y = height[j * size + i];
+          const x = xs[i], z = zs[j];
+          const y = height[j * width + i];
           positions.push(x, y, z);
-          const left = Math.max(i - 1, 0), right = Math.min(i + 1, size - 1);
-          const up = Math.max(j - 1, 0), down = Math.min(j + 1, size - 1);
-          const nx = (height[j * size + left] - height[j * size + right]) / (axis[right] - axis[left]);
-          const nz = (height[up * size + i] - height[down * size + i]) / (axis[down] - axis[up]);
+          const left = Math.max(i - 1, 0), right = Math.min(i + 1, width - 1);
+          const up = Math.max(j - 1, 0), down = Math.min(j + 1, zs.length - 1);
+          const nx = (height[j * width + left] - height[j * width + right]) / (xs[right] - xs[left]);
+          const nz = (height[up * width + i] - height[down * width + i]) / (zs[down] - zs[up]);
           const len = Math.hypot(nx, 1, nz);
           normals.push(nx / len, 1 / len, nz / len);
           biome.push(pathDistance(x,z), riverDistance(x,z), forestDensity(x,z), noise(x*.077+22,z*.077));
@@ -368,7 +396,8 @@ export function createLand(trees: readonly Footprint[] = [], rocks: readonly Foo
       const mesh = new THREE.Mesh(geometry,material);
       mesh.name = 'Terrain';
       mesh.receiveShadow = true;
-      mesh.castShadow = Math.abs(axis[(x0+x1)>>1]) < 100 && Math.abs(axis[(z0+z1)>>1]) < 100;
+      const centerZ=zs[(z0+z1)>>1];
+      mesh.castShadow = Math.abs(xs[(x0+x1)>>1]) < 118 && centerZ > -194 && centerZ < 101;
       group.add(mesh);
     }
   }

@@ -108,6 +108,23 @@ export function makeStones(random: Random, group: T.Group) {
       place(x+(random()-.5)*1.3,z+drift,r,r*.57,true);
     }
   }
+  for(const [x,z,r] of [[-24,-123,2.1],[-29,-138,1.8],[-15,-151,1.42],[30,-135,0.83],
+    [35,-156,2.08],[44,-170,1.74],[59,-152,1.67],[21,-112,1.18]]) {
+    for(let i=0;i<5;i++){
+      const px=x+(random()-.5)*7, pz=z+(random()-.5)*7;
+      if(pathDistance(px,pz)<1.9)continue;
+      const size=r*(.37+random()*.91);
+      place(px,pz,size,size*(.58+random()*.36));
+    }
+  }
+  for(let i=0;i<27;i++){
+    const z=-90-random()*85, side=random()>.58 ? -1 : 1;
+    const x=riverCenter(z)+side*(riverWidth(z)+(random()-.45)*2.1);
+    // Keep the landing’s piles and shoreline approach clear.
+    if(side>0&&Math.abs(z+126)<3)continue;
+    const radius=.20+random()*.61;
+    place(x,z,radius,radius*(.42+random()*.50));
+  }
   const colorMap=texture('boulders-color.webp'), normalMap=texture('boulders-normal.webp',false);
   const roughnessMap=texture('boulders-rough.webp',false);
   colorMap.flipY=normalMap.flipY=roughnessMap.flipY=false;

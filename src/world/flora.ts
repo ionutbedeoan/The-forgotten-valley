@@ -1,6 +1,8 @@
 import * as THREE from 'three'
-import { forestDensity, heightAt, pathDistance, riverDistance } from './land'
+import { forestDensity, heightAt, pathDistance, riverCenter, riverDistance, riverWidth } from './land'
 import { farmSite, isFarmGroundCleared } from './farm-site'
+import { occlusionNorthOffset, occlusionSpan } from './contact-shading'
+import { overlook, tarn } from './valley-layout'
 
 type Quality = 'low' | 'medium' | 'ultra'
 type Species = 'fir' | 'larch' | 'ash' | 'aspen'
@@ -469,7 +471,7 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
     const along=THREE.MathUtils.clamp((x-v.x)*v.dx+(z-v.z)*v.dz,0,v.length)
     return Math.hypot(x-v.x-v.dx*along,z-v.z-v.dz*along)>6.7
   })
-  for (let z = -118; z < 119; z += 5.2) {
+  for (let z = -185; z < 119; z += 5.2) {
     for (let x = -118; x < 119; x += 5.2) {
       candidates.push({ x: x + r() * 4.8, z: z + r() * 4.8, rank: r() })
     }
@@ -478,7 +480,7 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
   for (const { x, z } of candidates) {
     const edge = riverDistance(x, z)
     if (edge < 1.8 || pathDistance(x, z) < 2.1) continue
-    const range=Math.hypot(x,z)
+    const range=Math.hypot(x,Math.max(z,z < -82 ? -82 - (Math.abs(z + 132) * .22) : z))
     const rim = THREE.MathUtils.smoothstep(range, 83, 106)
     if(range>106)continue
     if (r() < rim*.79 || Math.hypot(heightAt(x+1,z)-heightAt(x-1,z),heightAt(x,z+1)-heightAt(x,z-1))>2) continue
@@ -574,9 +576,11 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
   const grassTiles=new Set<THREE.InstancedMesh>()
   const verdant = new THREE.Color(0x8eaa69), golden = new THREE.Color(0xbab97e)
   const woodland = new THREE.Color(0x7d985c), mixGrass = new THREE.Color()
-  for (let gz = -5; gz < 5; gz++) for (let gx = -5; gx < 5; gx++) {
+  const grassRows = [-5,-4,-3,-2,-1,0,1,2,3,4,-6,-7,-8,-9,-10,-11]
+  for (const gz of grassRows) for (let gx = -5; gx < 5; gx++) {
     const grass: Placement[] = []
-    for (let j=0; j<535; j++) {
+    const count = gz < -5 ? 290 : 535
+    for (let j=0; j<count; j++) {
       const x = (gx+r())*17, z = (gz+r())*17, edge=riverDistance(x,z)
       if (edge < -.08 || pathDistance(x,z) < 1.0+r()*.54) continue
       const forest = forestDensity(x,z)
@@ -610,6 +614,32 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
   }
   const flowerMeshes=[floweringStems(false),floweringStems(true)]
   flowerBeds.forEach((pts,i)=>batch(flowerMeshes[i%2],bladeMat,pts,i%2?'harebell drifts':'oxeye daisies',true))
+  const reeds:Placement[]=[]
+  for(let patch=0;patch<48;patch++){
+    const side=r()<.5?-1:1, z0=-93-r()*75, band=.4+r()*.9
+    for(let i=0;i<8;i++){
+      const z=z0+(r()-.5)*3.2
+      if(side>0&&Math.abs(z-tarn.z)<2.9)continue
+      const x=riverCenter(z)+side*(riverWidth(z)+band+(r()-.5)*1.13)
+      const plant=put(x,z,.60+r()*.48)
+      plant.tile=2
+      reeds.push(plant)
+    }
+  }
+  const reedGeometry=plantGeometry()
+  reedGeometry.setAttribute('atlasOffset',new THREE.InstancedBufferAttribute(
+    new Float32Array(reeds.flatMap(()=>[2,1])),2))
+  batch(reedGeometry,herbs,reeds,'Upper shore sedges',true)
+
+  for(const [index,point] of [tarn,overlook].entries()){
+    const flowers:Placement[]=[]
+    for(let i=0;i<132;i++){
+      const x=point.x+(r()-.5)*15,z=point.z+(r()-.5)*13
+      if(riverDistance(x,z)<.62||pathDistance(x,z)<1.22||Math.hypot(x-point.x,z-point.z)<2)continue
+      flowers.push(put(x,z,.58+r()*.62))
+    }
+    batch(flowerMeshes[index],bladeMat,flowers,'Northern trail flowers',true)
+  }
   const groundTints=new WeakMap<THREE.InstancedMesh,Float32Array>()
 
   function setQuality(q: Quality) {
@@ -633,8 +663,8 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
         let base=groundTints.get(mesh)
         if(!base){base=new Float32Array(mesh.instanceColor.array);groundTints.set(mesh,base)}
         for(let i=0;i<total;i++) {
-          const xx=THREE.MathUtils.clamp(Math.floor((mesh.instanceMatrix.array[i*16+12]/256+.5)*width),0,width-1)
-          const zz=THREE.MathUtils.clamp(Math.floor((mesh.instanceMatrix.array[i*16+14]/256+.5)*height),0,height-1)
+          const xx=THREE.MathUtils.clamp(Math.floor((mesh.instanceMatrix.array[i*16+12]/occlusionSpan+.5)*width),0,width-1)
+          const zz=THREE.MathUtils.clamp(Math.floor(((mesh.instanceMatrix.array[i*16+14]+occlusionNorthOffset)/occlusionSpan+.5)*height),0,height-1)
           const shade=.37+.63*Number(data[(zz*width+xx)*4])/255
           for(let k=0;k<3;k++)mesh.instanceColor.array[i*3+k]=base[i*3+k]*shade
         }

@@ -10,7 +10,9 @@ import {
 } from '../src/world/land';
 import { views } from '../src/engine/camera';
 import { readSettings, initialSettings } from '../src/engine/settings';
-import { bakeGroundOcclusion } from '../src/world/contact-shading';
+import { bakeGroundOcclusion, occlusionSpan, occlusionNorthOffset } from '../src/world/contact-shading';
+import { northTrailDistance, overlook, tarn, valleyBounds } from '../src/world/valley-layout';
+import { eastTrailX } from '../src/world/land';
 import { farmSite, roomAllows, furnishings, farmPathDistance } from '../src/world/farm-site';
 
 describe('world surfaces in metres', () => {
@@ -44,7 +46,7 @@ describe('world surfaces in metres', () => {
         return [heightAt(x, z), density, pathDistance(x, z)];
       });
     expect(sample()).toEqual(sample());
-    expect(new Set(views.map((v) => v.id)).size).toBe(6);
+    expect(new Set(views.map((v) => v.id)).size).toBe(8);
   });
   it('supplies safe defaults if local storage is unavailable', () =>
     expect(readSettings()).toEqual(initialSettings));
@@ -52,7 +54,10 @@ describe('world surfaces in metres', () => {
     const map = bakeGroundOcclusion([{ x: 0, z: 0, radius: 3 }], [{ x: 13, z: -21, radius: 1.5 }]);
     const at = (x: number, z: number, channel: number) =>
       map.image.data[
-        (Math.floor((z / 256 + 0.5) * 512) * 512 + Math.floor((x / 256 + 0.5) * 512)) * 4 + channel
+        (Math.floor(((z + occlusionNorthOffset) / occlusionSpan + 0.5) * 512) * 512 +
+          Math.floor((x / occlusionSpan + 0.5) * 512)) *
+          4 +
+          channel
       ];
     expect(at(0, 0, 0)).toBeLessThan(160);
     expect(at(13, -21, 0)).toBeLessThan(160);
@@ -77,5 +82,26 @@ describe('world surfaces in metres', () => {
     expect(roomAllows(4.0, 1.5)).toBe(false);
     expect(roomAllows(0, -3.15)).toBe(false);
     for (const f of Object.values(furnishings)) expect(roomAllows(f.x, f.z)).toBe(false);
+  });
+  it('keeps the expanded north waters connected to their banks', () => {
+    for (let z = valleyBounds.north; z <= -75; z += 1) {
+      const center = riverCenter(z),
+        width = riverWidth(z);
+      expect(heightAt(center, z)).toBeLessThan(waterHeight(z));
+      for (const x of [center - width, center + width]) {
+        expect(heightAt(x, z)).toBeCloseTo(waterHeight(z), 6);
+      }
+    }
+    expect(riverWidth(tarn.z)).toBeGreaterThan(13);
+    expect(heightAt(overlook.x, overlook.z)).toBeGreaterThan(heightAt(tarn.x, tarn.z) + 12);
+  });
+  it('connects the old trail to both new destinations', () => {
+    for (let z = -75; z < -28; z++) expect(riverDistance(eastTrailX(z), z)).toBeGreaterThan(2.5);
+    for (const point of [{ x: 23.3, z: -71 }, tarn, overlook]) {
+      expect(northTrailDistance(point.x, point.z)).toBeLessThan(0.005);
+      expect(riverDistance(point.x, point.z)).toBeGreaterThan(1.3);
+    }
+    expect(valleyBounds.east - valleyBounds.west).toBe(200);
+    expect(valleyBounds.south - valleyBounds.north).toBe(240);
   });
 });

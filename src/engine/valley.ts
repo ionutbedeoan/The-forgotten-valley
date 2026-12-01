@@ -8,6 +8,8 @@ import { ValleyCamera, views, trailhead } from './camera';
 import { FarmVisit, type FarmMode } from './farm-visit';
 import { farmSite } from '../world/farm-site';
 import { createFarmhouse } from '../world/farmhouse';
+import { createNorthTrail } from '../world/north-trail';
+import { overlook, tarn } from '../world/valley-layout';
 import type { Light, Quality, Settings } from './settings';
 
 export const landmarks = [
@@ -17,6 +19,7 @@ export const landmarks = [
     z: -32,
     y: waterHeight(-32) + 1.3,
     kind: 'Watercourse',
+    radius: 6,
     text: 'The old mill path follows this shelf of pale stone. Beneath the falls, the current turns in a deep green pool.',
   },
   {
@@ -25,6 +28,7 @@ export const landmarks = [
     z: 12,
     y: heightAt(24, 12) + 1,
     kind: 'Meadow',
+    radius: 9,
     text: 'A level stretch above the flood line. Someone once cleared these stones by hand. The grass still grows sweeter here.',
   },
   {
@@ -33,6 +37,7 @@ export const landmarks = [
     z: -20,
     y: heightAt(-29, -20) + 2,
     kind: 'Waymark',
+    radius: 3,
     text: 'Lichen fills the grooves of an old waymark. Its weathered face points uphill, toward a pass missing from your grandfather’s map.',
   },
   {
@@ -41,10 +46,25 @@ export const landmarks = [
     z: farmSite.z,
     y: farmSite.floor + 2.45,
     kind: 'Homestead',
+    radius: 0,
     text: 'The old stone path ends at your grandfather’s door. His table still holds a survey of the valley.',
   },
+  {
+    ...tarn,
+    y: heightAt(tarn.x, tarn.z) + 1.3,
+    kind: 'Landing',
+    radius: 6,
+    text: 'The current gentles here. The old landing once took bundles of timber from the upper woods down to the millrace.',
+  },
+  {
+    ...overlook,
+    y: heightAt(overlook.x, overlook.z) + 1.55,
+    kind: 'Lookout',
+    radius: 5,
+    text: 'A cairn and a bench mark the end of the survey trail. The notch above the tarn is sketched in your grandfather’s journal.',
+  },
 ];
-export const farmhouseLandmark = landmarks.length - 1;
+export const farmhouseLandmark = 3;
 const farmBounds = new T.Box3(
   new T.Vector3(farmSite.x - 4, farmSite.floor - 0.25, farmSite.z - 4.8),
   new T.Vector3(farmSite.x + 4, farmSite.floor + 6.9, farmSite.z + 4.8),
@@ -179,6 +199,7 @@ export class Valley {
       this.river.group,
       createHurdles(),
       this.house,
+      createNorthTrail(),
       this.sun,
       this.sun.target,
       this.hemi,
@@ -220,9 +241,7 @@ export class Valley {
           }
           const p = ray.ray.at(distance, this.probe);
           if (p.y > heightAt(p.x, p.z) + 0.25) continue;
-          const index = landmarks.findIndex(
-            (v, i) => i !== farmhouseLandmark && Math.hypot(p.x - v.x, p.z - v.z) < [6, 10, 3][i],
-          );
+          const index = landmarks.findIndex((v) => Math.hypot(p.x - v.x, p.z - v.z) < v.radius);
           if (index !== -1) this.events.inspect(index);
           break;
         }

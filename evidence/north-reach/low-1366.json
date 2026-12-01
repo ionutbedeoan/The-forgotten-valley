@@ -1,0 +1,214 @@
+{
+  "browser": "158.0.8127.88",
+  "viewport": [
+    1366,
+    768
+  ],
+  "initial": {
+    "world": {
+      "fps": 6.3236177214860625,
+      "p50": 16.700000762939453,
+      "p95": 1767,
+      "p99": 4016.800048828125,
+      "frames": 80,
+      "loaded": true,
+      "loadMs": 12403.300000011921,
+      "cpuSubmitMs": 19.85932526776101,
+      "calls": 119,
+      "triangles": 792832,
+      "textures": 47,
+      "geometries": 108,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1120,
+        629
+      ],
+      "quality": "low",
+      "light": "day",
+      "camera": {
+        "id": "overview",
+        "name": "Valley overlook",
+        "x": 4,
+        "z": -23,
+        "radius": 76,
+        "pitch": 0.16,
+        "yaw": -0.38,
+        "lift": 0.15
+      },
+      "farmhouse": {
+        "mode": "strategy",
+        "x": 0,
+        "z": 1.74,
+        "yaw": 0.12,
+        "pitch": -0.075,
+        "eye": [
+          32.26,
+          4.1,
+          12
+        ]
+      }
+    },
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "navigation": {
+      "name": "http://127.0.0.1:4173/?review=1",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 178.90000000596046,
+      "navigationId": 8274,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedRouterSource": "",
+      "workerFinalRouterSource": "",
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 2.0999999940395355,
+      "domainLookupStart": 2.0999999940395355,
+      "domainLookupEnd": 2.0999999940395355,
+      "connectStart": 2.0999999940395355,
+      "secureConnectionStart": 0,
+      "connectEnd": 2.0999999940395355,
+      "requestStart": 4.699999988079071,
+      "responseStart": 12.800000011920929,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 12.800000011920929,
+      "responseEnd": 13.800000011920929,
+      "transferSize": 936,
+      "encodedBodySize": 636,
+      "decodedBodySize": 636,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 35.19999998807907,
+      "domContentLoadedEventStart": 178.59999999403954,
+      "domContentLoadedEventEnd": 178.69999998807907,
+      "domComplete": 178.90000000596046,
+      "loadEventStart": 178.90000000596046,
+      "loadEventEnd": 178.90000000596046,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "heap": 47399296
+  },
+  "samples": [
+    {
+      "seconds": 12.00779999999404,
+      "fps": 60.04430453541514,
+      "p50": 16.69999999999709,
+      "p95": 16.80000000000291,
+      "p99": 17,
+      "world": {
+        "fps": 59.9969992803285,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17,
+        "frames": 922,
+        "loaded": true,
+        "loadMs": 12403.300000011921,
+        "cpuSubmitMs": 3.330619970911957,
+        "calls": 84,
+        "triangles": 535774,
+        "textures": 47,
+        "geometries": 117,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "tarn",
+          "name": "Glasswater Tarn",
+          "x": 12,
+          "z": -126,
+          "radius": 29,
+          "pitch": 0.46,
+          "yaw": 1.98,
+          "lift": 0.03
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        }
+      },
+      "heap": 40439112
+    },
+    {
+      "seconds": 12.010199999999998,
+      "fps": 60.03230587334101,
+      "p50": 16.69999999999709,
+      "p95": 16.89999999999418,
+      "p99": 17,
+      "world": {
+        "fps": 59.99849937377493,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17,
+        "frames": 1764,
+        "loaded": true,
+        "loadMs": 12403.300000011921,
+        "cpuSubmitMs": 3.240047627113358,
+        "calls": 98,
+        "triangles": 504208,
+        "textures": 47,
+        "geometries": 122,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "north-rest",
+          "name": "The surveyor’s rest",
+          "x": 44,
+          "z": -147,
+          "radius": 34,
+          "pitch": 0.34,
+          "yaw": 2.4,
+          "lift": 0.15
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        }
+      },
+      "heap": 35697817
+    }
+  ],
+  "errors": []
+}
