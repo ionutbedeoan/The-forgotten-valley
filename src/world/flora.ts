@@ -347,6 +347,13 @@ function foliageMaterial(map: THREE.Texture, time: { value: number }, grass: boo
         normal *= faceDirection;
       #endif
     `)
+    if (!grass) {
+      // Fade needles and leaves when the freely orbiting lens moves into a crown.
+      shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', `
+        diffuseColor.a *= smoothstep(2.6, 6.0, length(vViewPosition));
+        #include <alphatest_fragment>
+      `)
+    }
   }
   m.customProgramCacheKey = () => grass ? 'alpine-understory' : 'alpine-canopy'
   return m

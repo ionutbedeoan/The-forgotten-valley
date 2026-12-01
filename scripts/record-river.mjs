@@ -36,4 +36,3 @@ try{
  if(check.changedSamples<25)throw Error('Insufficient motion: '+JSON.stringify(check));
  console.log('Recorded',result.size,'bytes',check,errors);
 }finally{await browser.close()}
-

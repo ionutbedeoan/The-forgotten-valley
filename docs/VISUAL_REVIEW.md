@@ -31,6 +31,8 @@ Scores are a visual assessment on a 1–10 scale. The reference clips show a tig
 | Atmosphere | 8 | Layered peaks, sky and haze give the basin a clear alpine identity. The seam between scanned terrain and the distant relief can still be seen from some angles. |
 | Composition | 8 | The river links the title view, falls and meadow. The western footpath leads to the waymark without crossing reserved farmland. |
 | Visual consistency | 7 | Paths, rocks and flora share the same scale. The vista's photographic mountains retain more fine detail than the near terrain. |
-| Camera usability | 8 | The six fixed views are clear, and mouse controls and terrain clearance work through the test routes. Free orbit can pass through foliage. |
+| Camera usability | 8 | The six fixed views are clear, and mouse controls and terrain clearance work through the test routes. Very near leaves fade during free orbit. Dense stands can still obstruct views. |
 
 [Overview](../evidence/release/overview.jpg) · [Falls](../evidence/release/river.jpg) · [Forest](../evidence/release/forest.jpg) · [Hay meadow](../evidence/release/farm.jpg) · [High pass](../evidence/release/mountain.jpg) · [Golden hour](../evidence/release/golden.jpg)
+
+[Early morning](../evidence/release/morning.jpg) · [Settings](../evidence/release/settings.jpg) · [Free orbit before and after the close-canopy fade](../evidence/release/orbit-clearance.jpg)

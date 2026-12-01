@@ -21,6 +21,7 @@ Settings hold three graphics tiers, three lighting conditions, river ambience an
 | `npm run typecheck`, `npm run lint`, `npm test` | Strict TypeScript, static checks and world invariants |
 | `npm run test:browser` | Playwright launches local Chrome and starts Vite if needed |
 | `npm run capture -- current medium` | Six fixed browser views, title, HUD and diagnostics |
+| `npm run capture:river` | A browser recording of the moving cascade |
 | `npm run benchmark` | Three presets at overlook, falls and meadow |
 | `npm run benchmark -- --stability` | 15 minutes of navigated rendering and settings changes |
 

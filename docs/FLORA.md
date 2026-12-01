@@ -22,3 +22,5 @@ The executable Meng To landscape example demonstrates root-anchored, spatially v
 ## Rendering
 
 The close conifers use instanced stems and needle sprays. Distant crowns use camera-facing full-tree cutouts. Tree distributions use the same seed across quality levels. A small hysteresis band stabilizes detail changes during camera movement. The grass uses GPU-bent geometric blades, with separate fern and sedge cutouts and geometric flower clusters. Spatial tiles permit frustum and distance culling across the meadow and river corridor. Ground plants sample the shared contact mask once at their roots.
+
+Visible leaves and needles fade as the lens passes within a few metres. The shadow-casting geometry and tree trunks remain in place. This keeps small foreground branches from covering the whole frame during orbit.
