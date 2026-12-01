@@ -5,6 +5,9 @@ import { createFlora } from '../world/flora';
 import { createHurdles } from '../world/hurdles';
 import { createRiver } from '../world/river';
 import { ValleyCamera, views, trailhead } from './camera';
+import { FarmVisit, type FarmMode } from './farm-visit';
+import { farmSite } from '../world/farm-site';
+import { createFarmhouse } from '../world/farmhouse';
 import type { Light, Quality, Settings } from './settings';
 
 export const landmarks = [
@@ -32,7 +35,20 @@ export const landmarks = [
     kind: 'Waymark',
     text: 'Lichen fills the grooves of an old waymark. Its weathered face points uphill, toward a pass missing from your grandfather’s map.',
   },
+  {
+    name: 'The forgotten farmhouse',
+    x: farmSite.x - farmSite.halfDepth - 0.15,
+    z: farmSite.z,
+    y: farmSite.floor + 2.45,
+    kind: 'Homestead',
+    text: 'The old stone path ends at your grandfather’s door. His table still holds a survey of the valley.',
+  },
 ];
+export const farmhouseLandmark = landmarks.length - 1;
+const farmBounds = new T.Box3(
+  new T.Vector3(farmSite.x - 4, farmSite.floor - 0.25, farmSite.z - 4.8),
+  new T.Vector3(farmSite.x + 4, farmSite.floor + 6.9, farmSite.z + 4.8),
+);
 const lighting = {
   morning: {
     sun: 0xffe0b7,
@@ -81,6 +97,7 @@ export interface ValleyEvents {
   status: (message: string) => void;
   warning: (message: string) => void;
   inspect: (index: number) => void;
+  farmMode: (mode: FarmMode) => void;
   marker: (i: number, x: number, y: number, visible: boolean) => void;
 }
 
@@ -88,6 +105,8 @@ export class Valley {
   readonly renderer: T.WebGLRenderer;
   readonly scene = new T.Scene();
   readonly camera: ValleyCamera;
+  readonly farm: FarmVisit;
+  readonly house: T.Group;
   readonly flora: ReturnType<typeof createFlora>;
   readonly river: ReturnType<typeof createRiver>;
   readonly sun = new T.DirectionalLight();
@@ -95,6 +114,7 @@ export class Valley {
   private readonly probe = new T.Vector3();
   private readonly observer: ResizeObserver;
   private readonly listeners = new AbortController();
+  private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   private sky?: T.Texture;
   private readonly skies = new Map<Light, T.Texture | null>();
   private last = 0;
@@ -111,6 +131,7 @@ export class Valley {
   private times = new Float32Array(240);
   private frames = 0;
   private submitMs = 0;
+  private input = false;
   paused = false;
   markers = false;
   fixedTime: number | undefined;
@@ -127,6 +148,13 @@ export class Valley {
     this.renderer.shadowMap.autoUpdate = false;
     this.camera = new ValleyCamera(canvas);
     this.camera.frame(trailhead, true);
+    this.farm = new FarmVisit(canvas, this.camera, (mode) => {
+      this.camera.active = this.input && mode === 'strategy';
+      this.farm.active = this.input && mode === 'inside';
+      this.fitShadow();
+      this.resetViewCaches();
+      events.farmMode(mode);
+    });
     this.scene.fog = new T.FogExp2(0xc2d5db, 0.00225);
     this.sun.castShadow = true;
     Object.assign(this.sun.shadow.camera, { near: 1, far: 300 });
@@ -144,11 +172,13 @@ export class Valley {
     this.river = createRiver(seed);
     const land = createLand(this.flora.footprints, this.river.footprints);
     this.flora.setGroundOcclusion(land.groundOcclusion);
+    this.house = createFarmhouse();
     this.scene.add(
       land,
       this.flora.group,
       this.river.group,
       createHurdles(),
+      this.house,
       this.sun,
       this.sun.target,
       this.hemi,
@@ -158,28 +188,54 @@ export class Valley {
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
     const down = new T.Vector2();
-    canvas.addEventListener('pointerdown', e => down.set(e.clientX,e.clientY), {signal:this.listeners.signal});
-    canvas.addEventListener('pointerup', e => {
-      if (!this.camera.active || e.button !== 0 || e.shiftKey || Math.hypot(e.clientX-down.x,e.clientY-down.y)>4) return;
-      const bounds=canvas.getBoundingClientRect();
-      const ndc=new T.Vector2((e.clientX-bounds.left)/bounds.width*2-1,1-(e.clientY-bounds.top)/bounds.height*2);
-      const ray=new T.Raycaster();
-      ray.setFromCamera(ndc,this.camera.lens);
-      // Intersect the actual ground once per click; the ray stops at an intervening hillside.
-      for(let distance=0;distance<220;distance+=.5){
-        const p=ray.ray.at(distance,this.probe);
-        if(p.y>heightAt(p.x,p.z)+.25)continue;
-        const index=landmarks.findIndex((v,i)=>Math.hypot(p.x-v.x,p.z-v.z)<[6,10,3][i]);
-        if(index!==-1)this.events.inspect(index);
-        break;
-      }
-    }, {signal:this.listeners.signal});
+    canvas.addEventListener('pointerdown', (e) => down.set(e.clientX, e.clientY), {
+      signal: this.listeners.signal,
+    });
+    canvas.addEventListener(
+      'pointerup',
+      (e) => {
+        if (
+          !this.camera.active ||
+          e.button !== 0 ||
+          e.shiftKey ||
+          Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4
+        )
+          return;
+        const bounds = canvas.getBoundingClientRect();
+        const ndc = new T.Vector2(
+          ((e.clientX - bounds.left) / bounds.width) * 2 - 1,
+          1 - ((e.clientY - bounds.top) / bounds.height) * 2,
+        );
+        const ray = new T.Raycaster();
+        ray.setFromCamera(ndc, this.camera.lens);
+        const hit = ray.ray.intersectsBox(farmBounds)
+          ? ray.intersectObject(this.house).find((v) => farmBounds.containsPoint(v.point))
+          : undefined;
+        const farmDistance = hit?.distance ?? Infinity;
+        // Intersect the actual ground once per click; the ray stops at an intervening hillside.
+        for (let distance = 0; distance < 220; distance += 0.5) {
+          if (distance >= farmDistance) {
+            this.events.inspect(farmhouseLandmark);
+            break;
+          }
+          const p = ray.ray.at(distance, this.probe);
+          if (p.y > heightAt(p.x, p.z) + 0.25) continue;
+          const index = landmarks.findIndex(
+            (v, i) => i !== farmhouseLandmark && Math.hypot(p.x - v.x, p.z - v.z) < [6, 10, 3][i],
+          );
+          if (index !== -1) this.events.inspect(index);
+          break;
+        }
+      },
+      { signal: this.listeners.signal },
+    );
     canvas.addEventListener(
       'webglcontextlost',
       (e) => {
         e.preventDefault();
         this.contextLost = true;
         this.camera.clear();
+        this.farm.clear();
         this.events.status('Graphics paused. Waiting for the browser to restore WebGL.');
       },
       { signal: this.listeners.signal },
@@ -208,21 +264,35 @@ export class Valley {
     this.renderer.setSize(w, h, false);
     this.camera.lens.aspect = w / h;
     this.camera.lens.updateProjectionMatrix();
+    this.farm.lens.aspect = w / h;
+    this.farm.lens.updateProjectionMatrix();
+  }
+  setInput(active: boolean) {
+    this.input = active;
+    this.camera.active = active && this.farm.mode === 'strategy';
+    this.farm.active = active && this.farm.mode === 'inside';
+    this.camera.clear();
+    this.farm.clear();
   }
   applyQuality(q: Quality) {
     this.quality = q;
-    const { shadow, radius } = budgets[q];
+    const { shadow } = budgets[q];
     if (this.sun.shadow.mapSize.x !== shadow) {
       this.sun.shadow.map?.dispose();
       this.sun.shadow.map = null;
       this.sun.shadow.mapSize.set(shadow, shadow);
     }
-    Object.assign(this.sun.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius });
-    this.sun.shadow.camera.updateProjectionMatrix();
+    this.fitShadow();
     this.flora.setQuality(q);
     this.river.setQuality(q);
     this.renderer.shadowMap.needsUpdate = true;
     this.resize();
+  }
+  private fitShadow() {
+    const radius = this.farm.mode === 'inside' ? 10 : budgets[this.quality].radius;
+    Object.assign(this.sun.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius });
+    this.sun.shadow.camera.updateProjectionMatrix();
+    this.renderer.shadowMap.needsUpdate = true;
   }
   applyLight(light: Light) {
     this.light = light;
@@ -266,7 +336,7 @@ export class Valley {
     this.moveShadow();
   }
   private moveShadow() {
-    const { x, z } = this.camera.current;
+    const { x, z } = this.farm.mode === 'inside' ? farmSite : this.camera.current;
     if (Math.hypot(x - this.followX, z - this.followZ) < 9) return;
     this.followX = Math.round(x / 4) * 4;
     this.followZ = Math.round(z / 4) * 4;
@@ -290,12 +360,14 @@ export class Valley {
     this.times[this.frames++ % this.times.length] = ms;
     const dt = Math.min(0.1, ms / 1000);
     if (!this.paused) this.elapsed += dt;
-    this.camera.update(dt);
+    if (this.farm.mode === 'strategy') this.camera.update(dt);
+    else if (!this.paused) this.farm.update(dt, this.reducedMotion.matches);
     this.moveShadow();
     const t = this.fixedTime ?? this.elapsed;
-    this.flora.update(t, this.camera.lens);
-    this.river.update(t, this.camera.lens);
-    if (this.markers)
+    const lens = this.farm.mode === 'strategy' ? this.camera.lens : this.farm.lens;
+    this.flora.update(t, lens);
+    this.river.update(t, lens);
+    if (this.markers && this.farm.mode === 'strategy')
       landmarks.forEach((v, i) => {
         this.probe.set(v.x, v.y, v.z).project(this.camera.lens);
         const { x, y, z } = this.probe;
@@ -306,7 +378,7 @@ export class Valley {
           z > -1 && z < 1 && Math.abs(x) < 0.96 && Math.abs(y) < 0.86,
         );
       });
-    this.renderer.render(this.scene, this.camera.lens);
+    this.renderer.render(this.scene, lens);
     this.submitMs += (performance.now() - start - this.submitMs) * 0.045;
     if (this.loaded && !this.presented) {
       this.presented = true;
@@ -341,6 +413,7 @@ export class Valley {
       quality: this.quality,
       light: this.light,
       camera: { ...this.camera.current },
+      farmhouse: this.farm.stats(),
     };
   }
   dispose() {
@@ -349,6 +422,7 @@ export class Valley {
     this.listeners.abort();
     this.observer.disconnect();
     this.camera.dispose();
+    this.farm.dispose();
     const done = new Set<T.Texture | T.Material | T.BufferGeometry>();
     this.scene.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return;

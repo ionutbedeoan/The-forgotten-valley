@@ -8,6 +8,7 @@ React owns menus, preferences, field notes and accessible controls. A single Web
 | Land | The deterministic height service supplies bed, banks, paths, moisture and forest suitability. A render mesh samples this surface. Future walkability and buildability layers can query it without accessing the renderer. |
 | Vegetation and river | Independent seeded generators use land queries and return scene groups with per-frame and quality hooks. World seed 1873 defines this chapter. |
 | Camera and selection | One damped orbit target and a separate lens. Terrain clearance, zoom and target bounds apply to navigation. Landmark positions project to accessible buttons. |
+| Farmhouse | Shared metre-scale placement and footprint in `farm-site.ts`. The open doorway, wall boundaries and furniture use the same local axes as the house geometry. `FarmVisit` owns the bounded eye-level camera, transition and saved strategy pose. The same renderer, lights and scene remain active. |
 | Atmosphere | Sun, hemisphere fill, HDR environment, tone mapping and distance fog share a lighting preset. Shadow coverage follows the camera target. |
 | Assets | Runtime files under `public/assets/`. The loading manager reports failures. Terrain texture slots have local fallback pixels. The sky can fall back to the fog color. |
 | Preferences | A versioned JSON object in localStorage. Validate each field and tolerate unavailable or invalid storage. |

@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  DoorOpen,
   EyeOff,
   MapPin,
   Menu,
@@ -26,7 +27,8 @@ import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-600.css';
 import './style.css';
 import { views, trailhead, type View } from './engine/camera';
-import { Valley, landmarks } from './engine/valley';
+import { Valley, farmhouseLandmark, landmarks } from './engine/valley';
+import type { FarmMode } from './engine/farm-visit';
 import { RiverSound } from './engine/sound';
 import { readSettings, saveSettings, qualityNames, lightNames } from './engine/settings';
 import type { Settings } from './engine/settings';
@@ -54,6 +56,13 @@ const cameraHints = [
   ['H', 'Hide interface'],
   ['Esc', 'Pause / return'],
 ];
+const farmhouseHints = [
+  ['W A S D / arrows', 'Walk'],
+  ['Drag', 'Look around'],
+  ['Q / E', 'Turn'],
+  ['H', 'Hide interface'],
+  ['Esc', 'Pause'],
+];
 function Seal() {
   return (
     <svg className="seal" viewBox="0 0 64 64" aria-hidden="true">
@@ -76,6 +85,7 @@ function App() {
   const [hidden, setHidden] = useState(false),
     [spot, setSpot] = useState(-1),
     [selected, select] = useState<number | null>(null);
+  const [farmMode, setFarmMode] = useState<FarmMode>('strategy');
   const [showMarkers, setShowMarkers] = useState(true),
     [performanceOpen, setPerformanceOpen] = useState(false),
     [stats, setStats] = useState('');
@@ -100,6 +110,7 @@ function App() {
         setHidden(false);
         setSpot(-1);
         select(null);
+        setFarmMode('strategy');
       }
       setSmall(mq.matches);
     };
@@ -128,6 +139,7 @@ function App() {
             status: setStatus,
             warning: setWarning,
             inspect: select,
+            farmMode: setFarmMode,
             marker(i, x, y, visible) {
               const el = pins.current[i];
               if (el) {
@@ -184,8 +196,7 @@ function App() {
   }, [settings.light, ready]);
   useEffect(() => {
     if (!engine.current) return;
-    engine.current.camera.active = playing && !panel;
-    engine.current.camera.clear();
+    engine.current.setInput(playing && !panel);
     engine.current.paused = panel === 'pause';
     engine.current.markers = playing && !panel && !hidden && showMarkers;
   }, [playing, panel, ready, hidden, showMarkers]);
@@ -244,11 +255,12 @@ function App() {
     function key(e: KeyboardEvent) {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !playing || panel) return;
       if (e.code === 'Escape') {
+        e.preventDefault();
         if (hidden) setHidden(false);
         else if (selected !== null) select(null);
         else setPanel('pause');
       } else if (e.code === 'KeyH') setHidden(!hidden);
-      else if (e.code === 'KeyR') {
+      else if (e.code === 'KeyR' && farmMode === 'strategy') {
         setSpot(0);
         engine.current?.camera.goto(0);
         select(null);
@@ -256,13 +268,23 @@ function App() {
     }
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [playing, hidden, selected, panel]);
+  }, [playing, hidden, selected, panel, farmMode]);
+  function visitFarmhouse() {
+    select(null);
+    engine.current?.farm.enter(matchMedia('(prefers-reduced-motion: reduce)').matches);
+    canvas.current?.focus();
+  }
+  function leaveFarmhouse() {
+    engine.current?.farm.leave(matchMedia('(prefers-reduced-motion: reduce)').matches);
+    canvas.current?.focus();
+  }
   const leave = () => {
     setPlaying(false);
     setPanel(null);
     setHidden(false);
     select(null);
     setSpot(-1);
+    engine.current?.farm.restore();
     engine.current?.camera.frame(trailhead, true);
     void sound.current?.set(false);
   };
@@ -299,7 +321,11 @@ function App() {
     );
   return (
     <main className={playing ? 'game' : 'cover'}>
-      <canvas ref={canvas} tabIndex={0} aria-label="Interactive alpine valley" />
+      <canvas
+        ref={canvas}
+        tabIndex={0}
+        aria-label={farmMode === 'inside' ? 'Interactive farmhouse interior' : 'Interactive alpine valley'}
+      />
       {!playing && <div className="scrim" />}
       {!hidden && (
         <>
@@ -365,7 +391,7 @@ function App() {
             </section>
           ) : (
             <>
-              {showMarkers && !panel && (
+              {showMarkers && !panel && farmMode === 'strategy' && (
                 <div className="pins">
                   {landmarks.map((v, i) => (
                     <button
@@ -383,7 +409,7 @@ function App() {
                   ))}
                 </div>
               )}
-              {selected !== null && !panel && (
+              {selected !== null && !panel && farmMode === 'strategy' && (
                 <article className="note">
                   <div className="note-line">
                     <span className="micro">
@@ -395,7 +421,26 @@ function App() {
                   </div>
                   <h2>{landmarks[selected].name}</h2>
                   <p>{landmarks[selected].text}</p>
+                  {selected === farmhouseLandmark && (
+                    <button className="primary farmhouse-entry" onClick={visitFarmhouse}>
+                      <DoorOpen size={17} /> Enter farmhouse <ArrowRight size={17} />
+                    </button>
+                  )}
                 </article>
+              )}
+              {farmMode === 'inside' && !panel && (
+                <section className="farmhouse-room" aria-label="Farmhouse controls">
+                  <h2>The forgotten farmhouse</h2>
+                  <p>WASD to walk · Drag to look</p>
+                  <button className="primary" onClick={leaveFarmhouse}>
+                    <DoorOpen size={17} /> Leave farmhouse
+                  </button>
+                </section>
+              )}
+              {(farmMode === 'entering' || farmMode === 'leaving') && (
+                <p className="farmhouse-travel" role="status">
+                  {farmMode === 'entering' ? 'Approaching the farmhouse…' : 'Returning to the valley…'}
+                </p>
               )}
             </>
           )}
@@ -405,17 +450,19 @@ function App() {
                 <button onClick={() => setPanel('guide')} title="Field guide" aria-label="Field guide">
                   <BookOpen />
                 </button>
-                <button
-                  aria-pressed={showMarkers}
-                  onClick={() => {
-                    setShowMarkers(!showMarkers);
-                    select(null);
-                  }}
-                  aria-label="Landmark markers"
-                  title="Landmark markers"
-                >
-                  <MapPin />
-                </button>
+                {farmMode === 'strategy' && (
+                  <button
+                    aria-pressed={showMarkers}
+                    onClick={() => {
+                      setShowMarkers(!showMarkers);
+                      select(null);
+                    }}
+                    aria-label="Landmark markers"
+                    title="Landmark markers"
+                  >
+                    <MapPin />
+                  </button>
+                )}
                 <button
                   onClick={() => setHidden(true)}
                   aria-label="Hide interface"
@@ -430,7 +477,7 @@ function App() {
                 <span>{lightNames[settings.light]}</span>
               </div>
             )}
-            {viewSelector}
+            {farmMode === 'strategy' && viewSelector}
           </footer>
         </>
       )}
@@ -508,9 +555,13 @@ function App() {
         )}
         {panel === 'guide' && (
           <>
-            <p>Follow the river and inspect the map pins to read your grandfather’s field notes.</p>
+            <p>
+              {farmMode === 'inside'
+                ? 'Walk through the open door or choose Leave farmhouse to return.'
+                : 'Follow the river and inspect the map pins to read your grandfather’s field notes. Select the farmhouse to visit its interior.'}
+            </p>
             <dl>
-              {cameraHints.map(([key, act]) => (
+              {(farmMode === 'inside' ? farmhouseHints : cameraHints).map(([key, act]) => (
                 <div key={act}>
                   <dt>{act}</dt>
                   <dd>{key}</dd>

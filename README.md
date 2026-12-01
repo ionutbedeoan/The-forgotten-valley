@@ -12,6 +12,8 @@ Run `npm run build` and `npm run preview` to play the production build.
 
 Select **Enter valley**. Move with WASD, the arrow keys or a left drag. Scroll to zoom, right-drag to rotate and tilt, or turn with Q/E. R returns to the overlook. The bottom-right arrows visit six authored viewpoints. Click a map pin to read the corresponding field note. H toggles the interface. Esc returns from a note, cinematic mode or the pause menu.
 
+Visit **The hay meadow** from the viewpoint arrows, then select the farmhouse or its pin. **Enter farmhouse** takes you through the door. Inside, use WASD or the arrow keys to walk and drag to look. Walk back through the doorway or choose **Leave farmhouse** to return to the same strategy view.
+
 Settings hold three graphics tiers, three lighting conditions, river ambience and an optional frame counter. The graphics, lighting and audio preferences persist in this browser.
 
 ## Verification
@@ -22,6 +24,7 @@ Settings hold three graphics tiers, three lighting conditions, river ambience an
 | `npm run test:browser` | Playwright launches local Chrome and starts Vite if needed |
 | `npm run capture -- current medium` | Six fixed browser views, title, HUD and diagnostics |
 | `npm run capture:river` | A browser recording of the moving cascade |
+| `npm run capture:farmhouse` | Exterior, doorway, interior and return screenshots, with camera data |
 | `npm run benchmark` | Three presets at overlook, falls and meadow |
 | `npm run benchmark -- --stability` | 15 minutes of navigated rendering and settings changes |
 

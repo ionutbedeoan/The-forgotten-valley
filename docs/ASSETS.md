@@ -13,3 +13,16 @@
 | Sound | Original filtered stereo noise loop synthesized in Web Audio after a user gesture. |
 
 The nine user-supplied reference files serve private visual review and are excluded from Git and the build. No reference screenshot, video frame or ThreeUI scene is used as runtime artwork.
+
+## Farmhouse
+
+The farmhouse and its furnishings are original procedural meshes. Local PBR WebPs in `public/assets/farm` are 1K color and 512 px normal and roughness derivatives. The lime albedo was desaturated for the meadow's light. The design board under `design/farmhouse/` was generated from a previously rendered meadow view with ImageGen. The game uses its own 3D geometry.
+
+| Runtime material | Scan source |
+|---|---|
+| Lime plaster | [Medieval Wall 01](https://polyhaven.com/a/medieval_wall_01), Rob Tuytel |
+| Stone and fireplace | [Medieval Wall 02](https://polyhaven.com/a/medieval_wall_02), Rob Tuytel |
+| Slate roof | [Grey Roof Tiles 02](https://polyhaven.com/a/grey_roof_tiles_02), Rob Tuytel |
+| Timber and floor | [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey), Rob Tuytel |
+
+All four scans use the Poly Haven CC0 asset license. Flagstones reuse the existing Rock Face 03 albedo credited in [LAND.md](LAND.md). [Poly Haven license](https://polyhaven.com/license)

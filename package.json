@@ -13,7 +13,8 @@
     "test:browser": "playwright test",
     "capture": "node scripts/capture.mjs",
     "benchmark": "node scripts/bench.mjs",
-    "capture:river": "node scripts/record-river.mjs"
+    "capture:river": "node scripts/record-river.mjs",
+    "capture:farmhouse": "node scripts/capture-farmhouse.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.0",

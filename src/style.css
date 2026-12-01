@@ -420,6 +420,43 @@ h1 em {
   margin: 9px 0;
   font-size: 32px;
 }
+.farmhouse-entry {
+  margin-top: 16px;
+  width: 100%;
+}
+.farmhouse-room {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  display: grid;
+  gap: 7px;
+  padding: 14px 16px;
+  background: #192921ed;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 3px 18px #131c1c38;
+}
+.farmhouse-room h2 {
+  font-size: 24px;
+}
+.farmhouse-room p {
+  color: #e0e1d3;
+  font-size: 13px;
+}
+.farmhouse-room .primary {
+  margin-top: 5px;
+  min-height: 39px;
+}
+.farmhouse-travel {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  background: #192921ed;
+  padding: 10px 15px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+}
 .note p,
 dialog p,
 .small p {

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { farmPathDistance } from './farm-site';
 import ridge from './ridge-data.json';
 import surveyProfile from './survey-profile.json';
 import { bakeGroundOcclusion, type Footprint } from './contact-shading';
@@ -47,7 +48,7 @@ export function pathDistance(x: number, z: number) {
   const east = 20 + 6.5 * Math.sin((z - 12) * 0.043) + 2.6 * Math.sin(z * 0.096 + 0.8)
     + 0.67 * Math.sin(0.26*z) + 0.23 * Math.sin(0.58*z);
   const west = -29 + 4.7 * Math.sin((z + 20) * 0.054);
-  return Math.min(Math.abs(x - east), Math.hypot(x - west, Math.max(-z - 56, z - 10, 0)));
+  return Math.min(Math.abs(x - east), Math.hypot(x - west, Math.max(-z - 56, z - 10, 0)), farmPathDistance(x,z) * 1.75);
 }
 
 function meadow(x: number, z: number) {

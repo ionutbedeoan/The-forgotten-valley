@@ -11,6 +11,7 @@ import {
 import { views } from '../src/engine/camera';
 import { readSettings, initialSettings } from '../src/engine/settings';
 import { bakeGroundOcclusion } from '../src/world/contact-shading';
+import { farmSite, roomAllows, furnishings, farmPathDistance } from '../src/world/farm-site';
 
 describe('world surfaces in metres', () => {
   it('keeps both shorelines at the visual water level with a submerged channel', () => {
@@ -58,5 +59,23 @@ describe('world surfaces in metres', () => {
     expect(at(13, -21, 2)).toBe(255);
     expect(at(-60, -60, 0)).toBe(255);
     map.dispose();
+  });
+  it('connects level farm terrain to the real threshold', () => {
+    const { x, z, floor, halfWidth, halfDepth } = farmSite;
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1]) {
+        const ground = heightAt(x + sx * halfDepth, z + sz * halfWidth);
+        expect(floor - ground).toBeGreaterThan(0);
+        expect(floor - ground).toBeLessThan(0.31);
+      }
+    expect(floor - heightAt(x - halfDepth, z)).toBeCloseTo(0.15, 2);
+    expect(farmPathDistance(x - halfDepth, z)).toBeLessThan(0.1);
+  });
+  it('leaves the central corridor passable and stops at walls and furniture', () => {
+    for (let z = -1.5; z <= 3.9; z += 0.1) expect(roomAllows(0, z)).toBe(true);
+    expect(roomAllows(0.5, 3.55)).toBe(false);
+    expect(roomAllows(4.0, 1.5)).toBe(false);
+    expect(roomAllows(0, -3.15)).toBe(false);
+    for (const f of Object.values(furnishings)) expect(roomAllows(f.x, f.z)).toBe(false);
   });
 });

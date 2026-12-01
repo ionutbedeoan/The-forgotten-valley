@@ -1,5 +1,6 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { heightAt, riverCenter } from '../world/land';
+import { farmRoofAt } from '../world/farm-site';
 
 export interface View {
   id: string;
@@ -25,7 +26,7 @@ export const views: View[] = [
     lift: 0.02,
   },
   { id: 'forest', name: 'Larchwood edge', x: -29, z: -21, radius: 15, pitch: 0.34, yaw: -1.18, lift: 0.01 },
-  { id: 'farm', name: 'The hay meadow', x: 24, z: 12, radius: 27, pitch: 0.42, yaw: 0.49, lift: 0 },
+  { id: 'farm', name: 'The hay meadow', x: 27, z: 7.5, radius: 35, pitch: 0.32, yaw: -0.25, lift: 0.052 },
   { id: 'mountain', name: 'The high pass', x: -6, z: -39, radius: 84, pitch: 0.19, yaw: 0.1, lift: 0.23 },
   {
     id: 'golden',
@@ -78,7 +79,14 @@ export class ValleyCamera {
     window.addEventListener(
       'keydown',
       (event) => {
-        if (!this.active || event.altKey || event.ctrlKey || event.metaKey || !moveKeys.has(event.code))
+        if (
+          !this.active ||
+          event.repeat ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          !moveKeys.has(event.code)
+        )
           return;
         event.preventDefault();
         this.keys.add(event.code);
@@ -174,7 +182,11 @@ export class ValleyCamera {
     const horizontal = radius * Math.cos(pitch);
     const px = x + Math.sin(yaw) * horizontal,
       pz = z + Math.cos(yaw) * horizontal;
-    const py = Math.max(this.aim.y + radius * Math.sin(pitch), heightAt(px, pz) + 2.4);
+    const py = Math.max(
+      this.aim.y + radius * Math.sin(pitch),
+      heightAt(px, pz) + 2.4,
+      farmRoofAt(px, pz) + 0.9,
+    );
     this.lens.position.set(px, py, pz);
     this.lens.lookAt(x, this.aim.y + radius * this.current.lift, z);
     this.lens.updateMatrixWorld();
