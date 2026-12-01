@@ -1,0 +1,259 @@
+import * as THREE from 'three';
+import ridge from './ridge-data.json';
+
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+function smooth(a: number, b: number, value: number) {
+  const t = clamp((value - a) / (b - a));
+  return t * t * (3 - 2 * t);
+}
+
+function hash(x: number, z: number) {
+  let n = Math.imul(x, 374761393) + Math.imul(z, 668265263);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+function noise(x: number, z: number) {
+  const i = Math.floor(x), j = Math.floor(z);
+  const u = smooth(0, 1, x - i), v = smooth(0, 1, z - j);
+  return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v);
+}
+
+// Upstream is negative Z. The authored bend leaves a terrace on its east bank.
+export function riverCenter(z: number) {
+  return 9.3 * Math.sin((z - 21) * 0.065) + 4.8 * Math.sin((z - 60) * 0.035) + 1.3
+    + 0.74 * Math.sin(0.31*z+1) + 0.26 * Math.sin(0.8*z);
+}
+
+export function riverWidth(z: number) {
+  const pool = 1.55 * Math.exp(-(((z + 23) / 9) ** 2));
+  const throat = 1.65 * Math.exp(-(((z + 34) / 5.5) ** 2));
+  return 6.3 + pool - throat + 1.35 * Math.sin(z * 0.105 + 0.6) + 0.64 * Math.sin(z * 0.28)
+    + 0.53 * Math.sin(z * 0.53 + 0.4) + 0.2 * Math.sin(z * 1.1 + 1.7);
+}
+
+export function riverDistance(x: number, z: number) {
+  return Math.abs(x - riverCenter(z)) - riverWidth(z);
+}
+
+export function waterHeight(z: number) {
+  return -0.018 * z + 2.8 * (1 - smooth(-34, -30, z));
+}
+
+export function pathDistance(x: number, z: number) {
+  const east = 20 + 6.5 * Math.sin((z - 12) * 0.043) + 2.6 * Math.sin(z * 0.096 + 0.8)
+    + 0.67 * Math.sin(0.26*z) + 0.23 * Math.sin(0.58*z);
+  const west = -29 + 4.7 * Math.sin((z + 20) * 0.054);
+  return Math.min(Math.abs(x - east), Math.hypot(x - west, Math.max(-z - 56, z - 10, 0)));
+}
+
+function meadow(x: number, z: number) {
+  return 1 - smooth(0.65, 1.35, Math.hypot((x - 26) / 18, (z - 12) / 24));
+}
+
+export function forestDensity(x: number, z: number) {
+  const dry = smooth(1.0, 7.2, riverDistance(x, z));
+  if (dry === 0) return 0;
+  const grove = noise(x * 0.035 + 19, z * 0.035 - 7);
+  const broad = smooth(10, 46, Math.abs(x - riverCenter(z)));
+  const northWood = smooth(12, 47, -z) * 0.29;
+  const shade = smooth(0.23, 0.85, 0.2 * broad + 0.73 * grove + northWood);
+  const waymark = smooth(3.2, 9.8, Math.hypot(x + 29, z + 20));
+  return dry * shade * (1 - meadow(x, z)) * waymark * smooth(1.2, 4.4, pathDistance(x, z));
+}
+
+const mapScale = 15;
+const extent = ridge.width / (2 * mapScale);
+function massifHeight(x: number, z: number) {
+  const limit = ridge.size - 1;
+  const col = clamp(0.5 - z / (2 * extent)) * limit;
+  const row = clamp(0.5 + x / (2 * extent)) * limit;
+  const i = Math.min(Math.floor(col), limit - 1), j = Math.min(Math.floor(row), limit - 1);
+  const start = j * ridge.size + i;
+  return mix(mix(ridge.height[start], ridge.height[start + 1], col - i),
+    mix(ridge.height[start + ridge.size], ridge.height[start + ridge.size + 1], col - i), row - j);
+}
+const valleyDatum = massifHeight(0, 0);
+
+function mountainBlend(x: number, z: number) {
+  return smooth(103, 210, Math.hypot(x * 1.1, z));
+}
+
+export function heightAt(x: number, z: number) {
+  const distant = mountainBlend(x, z);
+  const mountain = (massifHeight(x, z) - valleyDatum) / mapScale * 1.22;
+  if (distant >= 1) return mountain;
+  const border = riverDistance(x, z);
+  const water = waterHeight(z);
+  if (border < 0 && !distant) {
+    return water - smooth(0, 0.8, -border / riverWidth(z)) * (1.13 + 0.36 * Math.sin(z * 0.12))
+      - Math.min(-border * 0.21, 0.23);
+  }
+  const broad = noise(x * 0.036 + 7, z * 0.032 - 11);
+  const bend = Math.sign(x-riverCenter(z))*Math.sin((z-21)*.065);
+  const bank = 0.67 + 0.66 * broad + 0.51 * Math.sin(z * 0.19 + (x > riverCenter(z) ? 2 : 0)) + .61*bend;
+  const shelf = bank * smooth(0, 2.25 + broad * 1.8 - bend*1.65, border) + 0.11 * Math.max(0, Math.min(5, border));
+  const flank = smooth(7, 68, border) * (4 + 8.5 * broad + 2.5 * Math.sin(z * 0.054 + 1));
+  const ridgeWest = 12 * Math.exp(-(((x + 56) / 19) ** 2 + ((z + 12) / 32) ** 2));
+  // Successive diagonal rock shelves break the western hillside into ribs.
+  const w = x + 0.52 * z + 2.3*Math.sin(z*.12);
+  const scarp = ridgeWest * (.38*Math.exp(-(((w+55)/3.1)**2)) + .26*Math.exp(-(((w+67)/2.8)**2)));
+  const micro = (noise(x * 0.29, z * 0.29) - 0.5) * 0.33 + (noise(x * 0.115, z * 0.11) - 0.5) * 1.1;
+  const local = water + shelf + (flank + ridgeWest + scarp + micro) * smooth(0, 5.5, border);
+  const terrace = 2.24 + 0.011 * (x - 26) - 0.009 * (z - 12) + (broad - 0.5) * 0.32;
+  return mix(mix(local, terrace, meadow(x, z) * smooth(0, 6, border)), mountain, distant);
+}
+
+function loadMap(file: string, color: boolean, clampEdge = false) {
+  const loader = new THREE.TextureLoader();
+  const texture = loader.load(`/assets/land/${file}.webp`, undefined, undefined, () => {
+    // Keep landmarks and controls usable if an individual image is unavailable.
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 1;
+    const ctx = tile.getContext('2d')!;
+    ctx.fillStyle = !color ? '#8080cd' : file.startsWith('sward') ? '#879265' : '#968e80';
+    ctx.fillRect(0, 0, 1, 1);
+    texture.image = tile;
+    texture.needsUpdate = true;
+  });
+  texture.name = file;
+  texture.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  texture.wrapS = texture.wrapT = clampEdge ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function landMaterial() {
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0 });
+  const maps = {
+    sward: loadMap('sward-color', true), gravel: loadMap('gravel-color', true),
+    stone: loadMap('limestone-color', true), turfDetail: loadMap('sward-surface', false),
+    gravelDetail: loadMap('gravel-surface', false), stoneDetail: loadMap('limestone-surface', false),
+    massif: loadMap('alpine-ridges', true, true), litter: loadMap('litter-color', true), moor: loadMap('moor-color', true),
+  };
+  material.name = 'Meadow, schist, gravel and glacial peaks';
+  material.userData.textures = Object.values(maps);
+  material.addEventListener('dispose', () => Object.values(maps).forEach(texture => texture.dispose()));
+  material.onBeforeCompile = shader => {
+    for (const [name, tex] of Object.entries(maps)) shader.uniforms[name] = {value: tex};
+    shader.vertexShader = `
+      attribute vec4 environment;
+      varying vec4 vBiome;
+      varying vec3 vGround;
+      varying vec3 vGroundNormal;
+    ` + shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      vBiome = environment;
+      vGround = position;
+      vGroundNormal = normal;
+    `);
+    shader.fragmentShader = `
+      uniform sampler2D sward, gravel, stone, turfDetail, gravelDetail, stoneDetail, massif, litter, moor;
+      varying vec4 vBiome;
+      varying vec3 vGround;
+      varying vec3 vGroundNormal;
+    ` + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      vec2 p = vGround.xz;
+      vec2 swardUv = mat2(.91,-.41,.41,.91) * p * .29;
+      vec2 gravelUv = mat2(.98,.20,-.20,.98) * p * .37;
+      vec2 rockUv = vec2(p.x*.72+p.y*.46, vGround.y*.82 + p.y*.43-p.x*.21)*.19;
+      vec2 ridgeUV = vec2(.5-p.y/${(2*extent).toFixed(5)},.5-p.x/${(2*extent).toFixed(5)});
+      vec3 alpine = texture2D(massif,ridgeUV).rgb;
+      float distant = smoothstep(97.,184.,length(p*vec2(1.1,1.)));
+      vec3 detail = vec3(.5,.5,.92);
+      if (distant < .999) {
+        vec3 meadowFine = texture2D(sward,swardUv).rgb;
+        vec3 meadowWide = texture2D(sward,mat2(.76,.65,-.65,.76)*p*.087).rgb;
+        vec3 heath = texture2D(moor,p*.036+meadowWide.gb*.075).rgb;
+        float exposure = smoothstep(.032,.19,heath.g);
+        float breakup = (meadowWide.g-.19)*2. + (exposure-.5)*.8;
+        float pointBar = smoothstep(-.4,.85,-sin((p.y-21.)*.065)*sign(p.x-1.3-9.3*sin((p.y-21.)*.065)-4.8*sin((p.y-60.)*.035)));
+        float bank = 1.-smoothstep(.12,1.55+pointBar*3.2,vBiome.y+breakup*1.3);
+        float wear = clamp(.52+.28*sin(p.y*.35)+.25*sin(p.y*.13+2.)+.5*(vBiome.w-.5),.18,1.15);
+        float path = 1.-smoothstep(.17*wear,1.67*wear+.23,vBiome.x+breakup*.83);
+        float soilWeight = max(bank,path);
+        float cliff = 1.-smoothstep(.65,.93,normalize(vGroundNormal).y+breakup*.11);
+        vec3 turf = mix(meadowFine,meadowWide,.30)*mix(vec3(.58,.65,.41),vec3(1.03,1.,.69),exposure);
+        turf *= mix(.71,1.21,vBiome.w);
+        float understory = smoothstep(.14,.81,vBiome.z+breakup*.24);
+        vec3 duff = texture2D(litter, p*.27).rgb * vec3(.54,.65,.45);
+        turf = mix(turf,duff,understory*.86);
+        vec3 pebbles = texture2D(gravel,gravelUv).rgb;
+        float wet = 1.-smoothstep(-.05,1.32,vBiome.y+breakup*.52);
+        vec3 soil = pebbles * mix(vec3(1.03,.96,.78),vec3(.43,.48,.41),wet);
+        soil *= mix(.88,1.06,exposure);
+        vec3 limestone = texture2D(stone,rockUv).rgb;
+        vec3 local = mix(mix(turf,soil,soilWeight),limestone,cliff);
+        diffuseColor.rgb *= mix(local,alpine,distant);
+        detail = mix(mix(texture2D(turfDetail,swardUv).rgb,texture2D(gravelDetail,gravelUv).rgb,soilWeight),
+          texture2D(stoneDetail,rockUv).rgb,cliff);
+        detail.xy = mix(vec2(.5),detail.xy,1.-distant);
+      } else {
+        diffuseColor.rgb *= alpine;
+      }
+    `).replace('#include <roughnessmap_fragment>', `
+      #include <roughnessmap_fragment>
+      roughnessFactor = clamp(detail.z,.58,.98);
+    `).replace('#include <normal_fragment_maps>', `
+      #include <normal_fragment_maps>
+      vec3 tangentGround = normalize(mat3(viewMatrix)*vec3(1.,0.,0.));
+      vec3 bitangentGround = normalize(mat3(viewMatrix)*vec3(0.,0.,-1.));
+      normal = normalize(normal + (tangentGround*(detail.x-.5) + bitangentGround*(detail.y-.5)) * .7);
+    `);
+  };
+  return material;
+}
+
+function sampleAxis() {
+  const positive = [0];
+  for (const [end, steps] of [[85, 80], [190, 31], [extent, 54]]) {
+    const start = positive[positive.length - 1];
+    for (let i = 1; i <= steps; i++) positive.push(mix(start, end, i / steps));
+  }
+  return [...positive.slice(1).reverse().map(v => -v), ...positive];
+}
+
+export function createLand() {
+  const group = new THREE.Group();
+  group.name = 'Kander ridge and valley floor';
+  const axis = sampleAxis(), size = axis.length;
+  const height = Float32Array.from({ length: size * size }, (_, i) => heightAt(axis[i % size], axis[Math.floor(i / size)]));
+  const material = landMaterial();
+  const chunk = 55;
+  for (let z0 = 0; z0 < size - 1; z0 += chunk) {
+    for (let x0 = 0; x0 < size - 1; x0 += chunk) {
+      const positions: number[] = [], normals: number[] = [], biome: number[] = [], indices: number[] = [];
+      const x1 = Math.min(size - 1, x0 + chunk), z1 = Math.min(size - 1, z0 + chunk);
+      for (let j = z0; j <= z1; j++) {
+        for (let i = x0; i <= x1; i++) {
+          const x = axis[i], z = axis[j];
+          positions.push(x, height[j * size + i], z);
+          const left = Math.max(i - 1, 0), right = Math.min(i + 1, size - 1);
+          const up = Math.max(j - 1, 0), down = Math.min(j + 1, size - 1);
+          const nx = (height[j * size + left] - height[j * size + right]) / (axis[right] - axis[left]);
+          const nz = (height[up * size + i] - height[down * size + i]) / (axis[down] - axis[up]);
+          const len = Math.hypot(nx, 1, nz);
+          normals.push(nx / len, 1 / len, nz / len);
+          biome.push(pathDistance(x,z), riverDistance(x,z), forestDensity(x,z), noise(x*.077+22,z*.077));
+          if (j === z1 || i === x1) continue;
+          const a = (j - z0) * (x1 - x0 + 1) + i - x0, b = a + x1 - x0 + 1;
+          indices.push(a,b,a+1,a+1,b,b+1);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+      geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+      geometry.setAttribute('environment',new THREE.Float32BufferAttribute(biome,4));
+      geometry.setIndex(indices);
+      geometry.computeBoundingSphere();
+      const mesh = new THREE.Mesh(geometry,material);
+      mesh.name = 'Terrain';
+      mesh.receiveShadow = true;
+      mesh.castShadow = Math.abs(axis[(x0+x1)>>1]) < 100 && Math.abs(axis[(z0+z1)>>1]) < 100;
+      group.add(mesh);
+    }
+  }
+  return group;
+}
