@@ -1,0 +1,217 @@
+{
+  "browser": "158.0.8127.88",
+  "viewport": [
+    1366,
+    768
+  ],
+  "initial": {
+    "world": {
+      "fps": 7.8349382180441784,
+      "p50": 16.700000762939453,
+      "p95": 383.5,
+      "p99": 3266.800048828125,
+      "frames": 73,
+      "loaded": true,
+      "loadMs": 7124.4000000059605,
+      "cpuSubmitMs": 17.457110606866227,
+      "calls": 145,
+      "triangles": 1675088,
+      "textures": 33,
+      "geometries": 93,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1707,
+        960
+      ],
+      "quality": "ultra",
+      "light": "day",
+      "camera": {
+        "id": "overview",
+        "name": "Valley overlook",
+        "x": 4,
+        "z": -23,
+        "radius": 76,
+        "pitch": 0.16,
+        "yaw": -0.38,
+        "lift": 0.15
+      }
+    },
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "navigation": {
+      "name": "http://127.0.0.1:4173/?review=1",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 114.10000002384186,
+      "navigationId": 4238,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedRouterSource": "",
+      "workerFinalRouterSource": "",
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.7000000178813934,
+      "domainLookupStart": 0.7000000178813934,
+      "domainLookupEnd": 0.7000000178813934,
+      "connectStart": 0.7000000178813934,
+      "secureConnectionStart": 0,
+      "connectEnd": 0.7000000178813934,
+      "requestStart": 2,
+      "responseStart": 4.9000000059604645,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 4.9000000059604645,
+      "responseEnd": 5.9000000059604645,
+      "transferSize": 936,
+      "encodedBodySize": 636,
+      "decodedBodySize": 636,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 18.600000023841858,
+      "domContentLoadedEventStart": 113.90000000596046,
+      "domContentLoadedEventEnd": 114,
+      "domComplete": 114.10000002384186,
+      "loadEventStart": 114.10000002384186,
+      "loadEventEnd": 114.10000002384186,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "high"
+      }
+    },
+    "heap": 43948452
+  },
+  "samples": [
+    {
+      "seconds": 12.007699999976158,
+      "fps": 59.79496489764282,
+      "p50": 16.69999999999891,
+      "p95": 16.80000000000109,
+      "p99": 17,
+      "world": {
+        "fps": 59.9954990902558,
+        "p50": 16.700000762939453,
+        "p95": 16.799999237060547,
+        "p99": 17,
+        "frames": 798,
+        "loaded": true,
+        "loadMs": 7124.4000000059605,
+        "cpuSubmitMs": 3.616062124474297,
+        "calls": 145,
+        "triangles": 1675088,
+        "textures": 33,
+        "geometries": 93,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1707,
+          960
+        ],
+        "quality": "ultra",
+        "light": "day",
+        "camera": {
+          "id": "overview",
+          "name": "Valley overlook",
+          "x": 4,
+          "z": -23,
+          "radius": 76,
+          "pitch": 0.16,
+          "yaw": -0.38,
+          "lift": 0.15
+        }
+      },
+      "heap": 39314488
+    },
+    {
+      "seconds": 12.008899999982118,
+      "fps": 56.20831216855875,
+      "p50": 16.69999999999709,
+      "p95": 33.29999999999927,
+      "p99": 33.5,
+      "world": {
+        "fps": 54.75076869389807,
+        "p50": 16.700000762939453,
+        "p95": 33.400001525878906,
+        "p99": 33.5,
+        "frames": 1479,
+        "loaded": true,
+        "loadMs": 7124.4000000059605,
+        "cpuSubmitMs": 2.7733909468285405,
+        "calls": 92,
+        "triangles": 969146,
+        "textures": 33,
+        "geometries": 94,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1707,
+          960
+        ],
+        "quality": "ultra",
+        "light": "day",
+        "camera": {
+          "id": "river",
+          "name": "The millrace",
+          "x": 3.2510552184638075,
+          "z": -31,
+          "radius": 21,
+          "pitch": 0.3,
+          "yaw": -0.39,
+          "lift": 0.02
+        }
+      },
+      "heap": 39535277
+    },
+    {
+      "seconds": 12.00019999997616,
+      "fps": 53.83243612617151,
+      "p50": 16.69999999999709,
+      "p95": 33.30000000000291,
+      "p99": 33.400000000001455,
+      "world": {
+        "fps": 54.5417346535809,
+        "p50": 16.700000762939453,
+        "p95": 33.29999923706055,
+        "p99": 33.400001525878906,
+        "frames": 2132,
+        "loaded": true,
+        "loadMs": 7124.4000000059605,
+        "cpuSubmitMs": 5.334069726803004,
+        "calls": 145,
+        "triangles": 1619488,
+        "textures": 33,
+        "geometries": 97,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1707,
+          960
+        ],
+        "quality": "ultra",
+        "light": "day",
+        "camera": {
+          "id": "farm",
+          "name": "The hay meadow",
+          "x": 24,
+          "z": 12,
+          "radius": 27,
+          "pitch": 0.42,
+          "yaw": 0.49,
+          "lift": 0
+        }
+      },
+      "heap": 40118533
+    }
+  ],
+  "errors": []
+}

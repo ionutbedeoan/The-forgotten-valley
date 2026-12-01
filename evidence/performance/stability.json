@@ -1,0 +1,1930 @@
+{
+  "browser": "158.0.8127.88",
+  "viewport": [
+    1366,
+    768
+  ],
+  "initial": {
+    "world": {
+      "fps": 14.02988538560198,
+      "p50": 16.700000762939453,
+      "p95": 350.1000061035156,
+      "p99": 1666.699951171875,
+      "frames": 76,
+      "loaded": true,
+      "loadMs": 5215.5,
+      "cpuSubmitMs": 7.751004084706209,
+      "calls": 98,
+      "triangles": 752092,
+      "textures": 32,
+      "geometries": 85,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1120,
+        629
+      ],
+      "quality": "low",
+      "light": "day",
+      "camera": {
+        "id": "overview",
+        "name": "Valley overlook",
+        "x": 4,
+        "z": -23,
+        "radius": 76,
+        "pitch": 0.16,
+        "yaw": -0.38,
+        "lift": 0.15
+      }
+    },
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "navigation": {
+      "name": "http://127.0.0.1:4173/?review=1",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 129.90000000596046,
+      "navigationId": 2056,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedRouterSource": "",
+      "workerFinalRouterSource": "",
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 1.2000000178813934,
+      "domainLookupStart": 1.2000000178813934,
+      "domainLookupEnd": 1.2000000178813934,
+      "connectStart": 1.2000000178813934,
+      "secureConnectionStart": 0,
+      "connectEnd": 1.2000000178813934,
+      "requestStart": 2.9000000059604645,
+      "responseStart": 7.800000011920929,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 7.800000011920929,
+      "responseEnd": 8.5,
+      "transferSize": 936,
+      "encodedBodySize": 636,
+      "decodedBodySize": 636,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 25,
+      "domContentLoadedEventStart": 129.7000000178814,
+      "domContentLoadedEventEnd": 129.7000000178814,
+      "domComplete": 129.90000000596046,
+      "loadEventStart": 129.90000000596046,
+      "loadEventEnd": 129.90000000596046,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "high"
+      }
+    },
+    "heap": 43289551
+  },
+  "samples": [
+    {
+      "seconds": 30.00369999998212,
+      "fps": 57.65955532154471,
+      "p50": 16.69999999999891,
+      "p95": 17,
+      "p99": 33.400000000001455,
+      "world": {
+        "fps": 47.99807942865543,
+        "p50": 16.700000762939453,
+        "p95": 33.400001525878906,
+        "p99": 50,
+        "frames": 1823,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.3951192745019267,
+        "calls": 116,
+        "triangles": 1152882,
+        "textures": 32,
+        "geometries": 87,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "overview",
+          "name": "Valley overlook",
+          "x": 4,
+          "z": -23,
+          "radius": 76,
+          "pitch": 0.16,
+          "yaw": -0.38,
+          "lift": 0.15
+        }
+      },
+      "heap": 32490595,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 9197124,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 245763140
+        },
+        "resources": {
+          "buffer": 539,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 204,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.013399999982123,
+      "fps": 59.973211965357876,
+      "p50": 16.69999999999709,
+      "p95": 16.900000000001455,
+      "p99": 17.099999999998545,
+      "world": {
+        "fps": 59.99549949073892,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17,
+        "frames": 3629,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.1069785665955494,
+        "calls": 84,
+        "triangles": 709124,
+        "textures": 32,
+        "geometries": 91,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "river",
+          "name": "The millrace",
+          "x": 3.2510552184638075,
+          "z": -31,
+          "radius": 21,
+          "pitch": 0.3,
+          "yaw": -0.39,
+          "lift": 0.02
+        }
+      },
+      "heap": 34376677,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 9483692,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 246049708
+        },
+        "resources": {
+          "buffer": 580,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 210,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.012499999982115,
+      "fps": 56.276551436934824,
+      "p50": 16.69999999999709,
+      "p95": 33.19999999999709,
+      "p99": 33.5,
+      "world": {
+        "fps": 59.743104326635326,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17.100000381469727,
+        "frames": 5324,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 3.395257850300804,
+        "calls": 114,
+        "triangles": 1038440,
+        "textures": 32,
+        "geometries": 94,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "forest",
+          "name": "Larchwood edge",
+          "x": -29,
+          "z": -21,
+          "radius": 15,
+          "pitch": 0.34,
+          "yaw": -1.18,
+          "lift": 0.01
+        }
+      },
+      "heap": 36741837,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10105924,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 246671940
+        },
+        "resources": {
+          "buffer": 596,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 216,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.011699999982113,
+      "fps": 59.976609122477996,
+      "p50": 16.69999999999709,
+      "p95": 16.89999999999418,
+      "p99": 17,
+      "world": {
+        "fps": 59.99699948058008,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17,
+        "frames": 7131,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 3.6128672057709306,
+        "calls": 121,
+        "triangles": 1101818,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "farm",
+          "name": "The hay meadow",
+          "x": 24,
+          "z": 12,
+          "radius": 27,
+          "pitch": 0.42,
+          "yaw": 0.49,
+          "lift": 0
+        }
+      },
+      "heap": 35045107,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10488304,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247054320
+        },
+        "resources": {
+          "buffer": 608,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.028999999988066,
+      "fps": 59.7422491591699,
+      "p50": 16.699999999982538,
+      "p95": 16.800000000017462,
+      "p99": 17,
+      "world": {
+        "fps": 59.256331809496864,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17.100000381469727,
+        "frames": 8932,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 1.8812444522912262,
+        "calls": 101,
+        "triangles": 854482,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "mountain",
+          "name": "The high pass",
+          "x": -6,
+          "z": -39,
+          "radius": 84,
+          "pitch": 0.19,
+          "yaw": 0.1,
+          "lift": 0.23
+        }
+      },
+      "heap": 35962897,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10552144,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247118160
+        },
+        "resources": {
+          "buffer": 612,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.01379999998212,
+      "fps": 58.03996828129187,
+      "p50": 16.699999999982538,
+      "p95": 16.89999999999418,
+      "p99": 33.40000000002328,
+      "world": {
+        "fps": 50.524187899359525,
+        "p50": 16.700000762939453,
+        "p95": 33.5,
+        "p99": 49.900001525878906,
+        "frames": 10692,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 3.498618249886929,
+        "calls": 86,
+        "triangles": 615686,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "golden",
+          "name": "Evening on the Tarn",
+          "x": -4,
+          "z": -23,
+          "radius": 43,
+          "pitch": 0.22,
+          "yaw": -0.22,
+          "lift": 0.1
+        }
+      },
+      "heap": 37757761,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.002499999994033,
+      "fps": 59.161736521968265,
+      "p50": 16.699999999982538,
+      "p95": 16.800000000017462,
+      "p99": 33.29999999998836,
+      "world": {
+        "fps": 59.996998965647464,
+        "p50": 16.700000762939453,
+        "p95": 16.799999237060547,
+        "p99": 16.899999618530273,
+        "frames": 12475,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.3853020129811218,
+        "calls": 98,
+        "triangles": 752092,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "overview",
+          "name": "Valley overlook",
+          "x": 4,
+          "z": -23,
+          "radius": 76,
+          "pitch": 0.16,
+          "yaw": -0.38,
+          "lift": 0.15
+        }
+      },
+      "heap": 33845476,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.013100000000005,
+      "fps": 58.6410600704359,
+      "p50": 16.699999999982538,
+      "p95": 16.89999999999418,
+      "p99": 33.30000000001746,
+      "world": {
+        "fps": 59.50019700599573,
+        "p50": 16.700000762939453,
+        "p95": 16.799999237060547,
+        "p99": 16.899999618530273,
+        "frames": 14241,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 1.7458723588793574,
+        "calls": 77,
+        "triangles": 542834,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "river",
+          "name": "The millrace",
+          "x": 3.2510552184638075,
+          "z": -31,
+          "radius": 21,
+          "pitch": 0.3,
+          "yaw": -0.39,
+          "lift": 0.02
+        }
+      },
+      "heap": 34021390,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.013200000000012,
+      "fps": 57.6079858195727,
+      "p50": 16.699999999982538,
+      "p95": 16.900000000023283,
+      "p99": 33.5,
+      "world": {
+        "fps": 58.06217405495734,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 33.400001525878906,
+        "frames": 15978,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 3.7243599526227538,
+        "calls": 98,
+        "triangles": 699022,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "forest",
+          "name": "Larchwood edge",
+          "x": -29,
+          "z": -21,
+          "radius": 15,
+          "pitch": 0.34,
+          "yaw": -1.18,
+          "lift": 0.01
+        }
+      },
+      "heap": 34423116,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.01179999999405,
+      "fps": 59.40996541361576,
+      "p50": 16.70000000001164,
+      "p95": 16.800000000046566,
+      "p99": 33.100000000034925,
+      "world": {
+        "fps": 59.50019703413129,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17.100000381469727,
+        "frames": 17768,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.8356309594702176,
+        "calls": 96,
+        "triangles": 711238,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "farm",
+          "name": "The hay meadow",
+          "x": 24,
+          "z": 12,
+          "radius": 27,
+          "pitch": 0.42,
+          "yaw": 0.49,
+          "lift": 0
+        }
+      },
+      "heap": 35076366,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.01289999998809,
+      "fps": 60.00753009541613,
+      "p50": 16.70000000001164,
+      "p95": 16.79999999998836,
+      "p99": 16.900000000023283,
+      "world": {
+        "fps": 59.99549897583204,
+        "p50": 16.700000762939453,
+        "p95": 16.799999237060547,
+        "p99": 16.799999237060547,
+        "frames": 19586,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.8155042645177613,
+        "calls": 101,
+        "triangles": 854482,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "mountain",
+          "name": "The high pass",
+          "x": -6,
+          "z": -39,
+          "radius": 84,
+          "pitch": 0.19,
+          "yaw": 0.1,
+          "lift": 0.23
+        }
+      },
+      "heap": 35211805,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10635212,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247201228
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.01240000000596,
+      "fps": 52.14511335313701,
+      "p50": 16.70000000001164,
+      "p95": 33.40000000002328,
+      "p99": 50.09999999997672,
+      "world": {
+        "fps": 47.68148725045675,
+        "p50": 16.700000762939453,
+        "p95": 33.400001525878906,
+        "p99": 50.099998474121094,
+        "frames": 21158,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 3.9572239945056156,
+        "calls": 107,
+        "triangles": 906564,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "golden",
+          "name": "Evening on the Tarn",
+          "x": -4,
+          "z": -23,
+          "radius": 43,
+          "pitch": 0.22,
+          "yaw": -0.22,
+          "lift": 0.1
+        }
+      },
+      "heap": 35844419,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10635212,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247201228
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.008599999999976,
+      "fps": 54.41773358303957,
+      "p50": 16.70000000001164,
+      "p95": 33.29999999998836,
+      "p99": 50.09999999997672,
+      "world": {
+        "fps": 58.5308740346534,
+        "p50": 16.700000762939453,
+        "p95": 16.799999237060547,
+        "p99": 33.29999923706055,
+        "frames": 22798,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 3.3719713116979344,
+        "calls": 116,
+        "triangles": 1152882,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "overview",
+          "name": "Valley overlook",
+          "x": 4,
+          "z": -23,
+          "radius": 76,
+          "pitch": 0.16,
+          "yaw": -0.38,
+          "lift": 0.15
+        }
+      },
+      "heap": 38321207,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10635212,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247201228
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.01029999998212,
+      "fps": 53.71489122071291,
+      "p50": 16.70000000001164,
+      "p95": 33.399999999965075,
+      "p99": 50,
+      "world": {
+        "fps": 51.61179290947751,
+        "p50": 16.700000762939453,
+        "p95": 33.400001525878906,
+        "p99": 50,
+        "frames": 24418,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.543287497310146,
+        "calls": 84,
+        "triangles": 709124,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "river",
+          "name": "The millrace",
+          "x": 3.2510552184638075,
+          "z": -31,
+          "radius": 21,
+          "pitch": 0.3,
+          "yaw": -0.39,
+          "lift": 0.02
+        }
+      },
+      "heap": 32561045,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10635212,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247201228
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.010900000000024,
+      "fps": 49.78191257176555,
+      "p50": 16.70000000001164,
+      "p95": 33.5,
+      "p99": 50.100000000034925,
+      "world": {
+        "fps": 40.44693829008805,
+        "p50": 16.799999237060547,
+        "p95": 50,
+        "p99": 50.099998474121094,
+        "frames": 25918,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 3.9918489554046017,
+        "calls": 114,
+        "triangles": 1038440,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "forest",
+          "name": "Larchwood edge",
+          "x": -29,
+          "z": -21,
+          "radius": 15,
+          "pitch": 0.34,
+          "yaw": -1.18,
+          "lift": 0.01
+        }
+      },
+      "heap": 34894183,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10635212,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247201228
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.010999999988066,
+      "fps": 59.744760254597075,
+      "p50": 16.70000000001164,
+      "p95": 16.800000000046566,
+      "p99": 17,
+      "world": {
+        "fps": 59.013006210475965,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 33.29999923706055,
+        "frames": 27730,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.001184852434967,
+        "calls": 97,
+        "triangles": 727974,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "farm",
+          "name": "The hay meadow",
+          "x": 24,
+          "z": 12,
+          "radius": 27,
+          "pitch": 0.42,
+          "yaw": 0.49,
+          "lift": 0
+        }
+      },
+      "heap": 37106113,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.01359999999404,
+      "fps": 59.57299357625727,
+      "p50": 16.70000000001164,
+      "p95": 16.800000000046566,
+      "p99": 17.20000000001164,
+      "world": {
+        "fps": 58.77311006623325,
+        "p50": 16.700000762939453,
+        "p95": 16.799999237060547,
+        "p99": 33.29999923706055,
+        "frames": 29524,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.732464906809691,
+        "calls": 81,
+        "triangles": 582586,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "mountain",
+          "name": "The high pass",
+          "x": -6,
+          "z": -39,
+          "radius": 84,
+          "pitch": 0.19,
+          "yaw": 0.1,
+          "lift": 0.23
+        }
+      },
+      "heap": 37472633,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.012899999988033,
+      "fps": 44.88070129845956,
+      "p50": 16.699999999953434,
+      "p95": 66.59999999997672,
+      "p99": 83.40000000002328,
+      "world": {
+        "fps": 56.91384582024968,
+        "p50": 16.700000762939453,
+        "p95": 33.099998474121094,
+        "p99": 33.5,
+        "frames": 30879,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.946214358009963,
+        "calls": 84,
+        "triangles": 610838,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "golden",
+          "name": "Evening on the Tarn",
+          "x": -4,
+          "z": -23,
+          "radius": 43,
+          "pitch": 0.22,
+          "yaw": -0.22,
+          "lift": 0.1
+        }
+      },
+      "heap": 37539789,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.011399999988033,
+      "fps": 43.11694889277128,
+      "p50": 16.699999999953434,
+      "p95": 66.59999999997672,
+      "p99": 83.5,
+      "world": {
+        "fps": 54.33429092746424,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 67,
+        "frames": 32180,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.4011861947486595,
+        "calls": 98,
+        "triangles": 752092,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "overview",
+          "name": "Valley overlook",
+          "x": 4,
+          "z": -23,
+          "radius": 76,
+          "pitch": 0.16,
+          "yaw": -0.38,
+          "lift": 0.15
+        }
+      },
+      "heap": 38507773,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.011099999982164,
+      "fps": 19.492787668574216,
+      "p50": 33.29999999993015,
+      "p95": 166.5,
+      "p99": 266.69999999995343,
+      "world": {
+        "fps": 14.529955913719995,
+        "p50": 49.900001525878906,
+        "p95": 200.1999969482422,
+        "p99": 283.29998779296875,
+        "frames": 32773,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.892780898575678,
+        "calls": 77,
+        "triangles": 542834,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "river",
+          "name": "The millrace",
+          "x": 3.2510552184638075,
+          "z": -31,
+          "radius": 21,
+          "pitch": 0.3,
+          "yaw": -0.39,
+          "lift": 0.02
+        }
+      },
+      "heap": 38964329,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.067199999994017,
+      "fps": 16.263569604090083,
+      "p50": 50,
+      "p95": 133.40000000002328,
+      "p99": 200.10000000009313,
+      "world": {
+        "fps": 14.172419262930344,
+        "p50": 66.69999694824219,
+        "p95": 183.3000030517578,
+        "p99": 233.1999969482422,
+        "frames": 33280,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 3.584011746859811,
+        "calls": 114,
+        "triangles": 1038440,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "forest",
+          "name": "Larchwood edge",
+          "x": -29,
+          "z": -21,
+          "radius": 15,
+          "pitch": 0.34,
+          "yaw": -1.18,
+          "lift": 0.01
+        }
+      },
+      "heap": 33655727,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10635212,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247201228
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.0385999999881,
+      "fps": 9.521082873373368,
+      "p50": 99.90000000002328,
+      "p95": 233.5,
+      "p99": 300,
+      "world": {
+        "fps": 10.810226479445511,
+        "p50": 83.19999694824219,
+        "p95": 233.5,
+        "p99": 266.6000061035156,
+        "frames": 33573,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 4.027334727064516,
+        "calls": 121,
+        "triangles": 1101818,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "farm",
+          "name": "The hay meadow",
+          "x": 24,
+          "z": 12,
+          "radius": 27,
+          "pitch": 0.42,
+          "yaw": 0.49,
+          "lift": 0
+        }
+      },
+      "heap": 33686911,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10635212,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247201228
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.025499999994064,
+      "fps": 24.412582638095785,
+      "p50": 16.900000000023283,
+      "p95": 100.19999999995343,
+      "p99": 150,
+      "world": {
+        "fps": 24.61412229973593,
+        "p50": 16.899999618530273,
+        "p95": 100.0999984741211,
+        "p99": 149.89999389648438,
+        "frames": 34313,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.837756739549855,
+        "calls": 101,
+        "triangles": 854482,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "mountain",
+          "name": "The high pass",
+          "x": -6,
+          "z": -39,
+          "radius": 84,
+          "pitch": 0.19,
+          "yaw": 0.1,
+          "lift": 0.23
+        }
+      },
+      "heap": 34115027,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10635212,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247201228
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.010799999988055,
+      "fps": 13.595105761931118,
+      "p50": 66.59999999997672,
+      "p95": 199.90000000002328,
+      "p99": 233.40000000002328,
+      "world": {
+        "fps": 12.223444509919993,
+        "p50": 66.80000305175781,
+        "p95": 200,
+        "p99": 250,
+        "frames": 34728,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 3.3425414404296476,
+        "calls": 107,
+        "triangles": 906564,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "golden",
+          "name": "Evening on the Tarn",
+          "x": -4,
+          "z": -23,
+          "radius": 43,
+          "pitch": 0.22,
+          "yaw": -0.22,
+          "lift": 0.1
+        }
+      },
+      "heap": 34779279,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10635212,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247201228
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.012099999999975,
+      "fps": 38.48447792723604,
+      "p50": 16.699999999953434,
+      "p95": 83.40000000002328,
+      "p99": 133.30000000004657,
+      "world": {
+        "fps": 59.996998593751684,
+        "p50": 16.700000762939453,
+        "p95": 16.799999237060547,
+        "p99": 16.899999618530273,
+        "frames": 35890,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.240202657548327,
+        "calls": 116,
+        "triangles": 1152882,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "overview",
+          "name": "Valley overlook",
+          "x": 4,
+          "z": -23,
+          "radius": 76,
+          "pitch": 0.16,
+          "yaw": -0.38,
+          "lift": 0.15
+        }
+      },
+      "heap": 35262427,
+      "gpu": {
+        "memory": {
+          "texture": 188319232,
+          "buffer": 10635212,
+          "renderbuffer": 23068672,
+          "drawingbuffer": 25178112,
+          "total": 247201228
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.007199999994015,
+      "fps": 41.356741048823196,
+      "p50": 16.699999999953434,
+      "p95": 16.800000000046566,
+      "p99": 33.40000000002328,
+      "world": {
+        "fps": 18.30509986657326,
+        "p50": 16.700000762939453,
+        "p95": 18.100000381469727,
+        "p99": 100.19999694824219,
+        "frames": 37150,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.834205456537958,
+        "calls": 79,
+        "triangles": 569214,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "river",
+          "name": "The millrace",
+          "x": 3.2510552184638075,
+          "z": -31,
+          "radius": 21,
+          "pitch": 0.3,
+          "yaw": -0.39,
+          "lift": 0.02
+        }
+      },
+      "heap": 32682315,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.013999999994063,
+      "fps": 59.37229292997776,
+      "p50": 16.699999999953434,
+      "p95": 16.800000000046566,
+      "p99": 17.20000000006985,
+      "world": {
+        "fps": 59.50019725921582,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17.200000762939453,
+        "frames": 38938,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.285403501387536,
+        "calls": 98,
+        "triangles": 699022,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "forest",
+          "name": "Larchwood edge",
+          "x": -29,
+          "z": -21,
+          "radius": 15,
+          "pitch": 0.34,
+          "yaw": -1.18,
+          "lift": 0.01
+        }
+      },
+      "heap": 34714545,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.013700000006008,
+      "fps": 59.172977673517245,
+      "p50": 16.699999999953434,
+      "p95": 16.800000000046566,
+      "p99": 33.29999999993015,
+      "world": {
+        "fps": 59.99699873678853,
+        "p50": 16.700000762939453,
+        "p95": 16.799999237060547,
+        "p99": 16.899999618530273,
+        "frames": 40721,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 2.160807965745617,
+        "calls": 96,
+        "triangles": 711238,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "farm",
+          "name": "The hay meadow",
+          "x": 24,
+          "z": 12,
+          "radius": 27,
+          "pitch": 0.42,
+          "yaw": 0.49,
+          "lift": 0
+        }
+      },
+      "heap": 33993583,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.014699999994015,
+      "fps": 60.00393140695589,
+      "p50": 16.699999999953434,
+      "p95": 17,
+      "p99": 17.100000000093132,
+      "world": {
+        "fps": 59.999998626709015,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17,
+        "frames": 42528,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 1.3612308481205577,
+        "calls": 81,
+        "triangles": 582586,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "mountain",
+          "name": "The high pass",
+          "x": -6,
+          "z": -39,
+          "radius": 84,
+          "pitch": 0.19,
+          "yaw": 0.1,
+          "lift": 0.23
+        }
+      },
+      "heap": 33682069,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    },
+    {
+      "seconds": 30.01449999999406,
+      "fps": 60.00433123991258,
+      "p50": 16.699999999953434,
+      "p95": 17,
+      "p99": 17.199999999953434,
+      "world": {
+        "fps": 59.99699847932222,
+        "p50": 16.700000762939453,
+        "p95": 16.799999237060547,
+        "p99": 17,
+        "frames": 44335,
+        "loaded": true,
+        "loadMs": 5215.5,
+        "cpuSubmitMs": 1.3577776882580885,
+        "calls": 84,
+        "triangles": 610838,
+        "textures": 32,
+        "geometries": 96,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "golden",
+          "name": "Evening on the Tarn",
+          "x": -4,
+          "z": -23,
+          "radius": 43,
+          "pitch": 0.22,
+          "yaw": -0.22,
+          "lift": 0.1
+        }
+      },
+      "heap": 35788989,
+      "gpu": {
+        "memory": {
+          "texture": 175736320,
+          "buffer": 10635212,
+          "renderbuffer": 10485760,
+          "drawingbuffer": 16907520,
+          "total": 213764812
+        },
+        "resources": {
+          "buffer": 618,
+          "framebuffer": 12,
+          "renderbuffer": 7,
+          "program": 38,
+          "query": 0,
+          "shader": 0,
+          "sampler": 0,
+          "texture": 36,
+          "transformFeedback": 0,
+          "vertexArray": 219,
+          "sync": 0
+        }
+      }
+    }
+  ],
+  "errors": []
+}
