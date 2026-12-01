@@ -1,0 +1,107 @@
+{
+  "browser": "158.0.8127.88",
+  "exterior": {
+    "fps": 33.996978046395895,
+    "p50": 16.700000000000728,
+    "p95": 83.30000000000291,
+    "p99": 100.29999999999927,
+    "stats": {
+      "fps": 9.432592605230676,
+      "p50": 16.799999237060547,
+      "p95": 100.30000305175781,
+      "p99": 2666.800048828125,
+      "frames": 233,
+      "loaded": true,
+      "loadMs": 15469.300000011921,
+      "cpuSubmitMs": 3.157062014261577,
+      "calls": 116,
+      "triangles": 944826,
+      "textures": 45,
+      "geometries": 102,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "quality": "medium",
+      "light": "day",
+      "camera": {
+        "id": "farm",
+        "name": "The hay meadow",
+        "x": 27,
+        "z": 7.5,
+        "radius": 35,
+        "pitch": 0.32,
+        "yaw": -0.25,
+        "lift": 0.052
+      },
+      "farmhouse": {
+        "mode": "strategy",
+        "x": 0,
+        "z": 1.74,
+        "yaw": 0.12,
+        "pitch": -0.075,
+        "eye": [
+          32.26,
+          4.1,
+          12
+        ]
+      }
+    }
+  },
+  "interior": {
+    "fps": 47.554498788915815,
+    "p50": 16.69999999999709,
+    "p95": 50,
+    "p99": 83.39999999999418,
+    "stats": {
+      "fps": 41.37859648258931,
+      "p50": 16.700000762939453,
+      "p95": 83.0999984741211,
+      "p99": 100.0999984741211,
+      "frames": 826,
+      "loaded": true,
+      "loadMs": 15469.300000011921,
+      "cpuSubmitMs": 2.9496788989538167,
+      "calls": 89,
+      "triangles": 842374,
+      "textures": 45,
+      "geometries": 118,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "quality": "medium",
+      "light": "day",
+      "camera": {
+        "id": "farm",
+        "name": "The hay meadow",
+        "x": 27,
+        "z": 7.5,
+        "radius": 35,
+        "pitch": 0.32,
+        "yaw": -0.25,
+        "lift": 0.052
+      },
+      "farmhouse": {
+        "mode": "inside",
+        "x": 0,
+        "z": 1.74,
+        "yaw": 0.12,
+        "pitch": -0.075,
+        "eye": [
+          32.26,
+          4.1,
+          12
+        ]
+      }
+    }
+  },
+  "playback": {
+    "width": 1366,
+    "height": 768,
+    "changed": 4985
+  },
+  "errors": []
+}

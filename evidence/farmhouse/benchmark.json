@@ -1,0 +1,206 @@
+{
+  "low": {
+    "browser": "158.0.8127.88",
+    "exterior": {
+      "fps": 59.99625023436035,
+      "p50": 16.69999999999891,
+      "p95": 16.899999999999636,
+      "p99": 17.100000000000364,
+      "stats": {
+        "fps": 59.996998794003254,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17.100000381469727,
+        "frames": 637,
+        "loaded": true,
+        "loadMs": 5316.0999999940395,
+        "cpuSubmitMs": 1.7951771743371558,
+        "calls": 97,
+        "triangles": 701408,
+        "textures": 45,
+        "geometries": 101,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "farm",
+          "name": "The hay meadow",
+          "x": 27,
+          "z": 7.5,
+          "radius": 35,
+          "pitch": 0.32,
+          "yaw": -0.25,
+          "lift": 0.052
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        }
+      }
+    },
+    "interior": {
+      "fps": 59.997750084371845,
+      "p50": 16.700000000000728,
+      "p95": 17,
+      "p99": 17.200000000000728,
+      "stats": {
+        "fps": 59.99849874438138,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17,
+        "frames": 1403,
+        "loaded": true,
+        "loadMs": 5316.0999999940395,
+        "cpuSubmitMs": 1.8844761282350846,
+        "calls": 86,
+        "triangles": 645934,
+        "textures": 45,
+        "geometries": 106,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1120,
+          629
+        ],
+        "quality": "low",
+        "light": "day",
+        "camera": {
+          "id": "farm",
+          "name": "The hay meadow",
+          "x": 27,
+          "z": 7.5,
+          "radius": 35,
+          "pitch": 0.32,
+          "yaw": -0.25,
+          "lift": 0.052
+        },
+        "farmhouse": {
+          "mode": "inside",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        }
+      }
+    },
+    "errors": []
+  },
+  "medium": {
+    "browser": "158.0.8127.88",
+    "exterior": {
+      "fps": 59.997000149992516,
+      "p50": 16.69999999999891,
+      "p95": 16.900000000001455,
+      "p99": 17.200000000000728,
+      "stats": {
+        "fps": 59.996999080076925,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17.100000381469727,
+        "frames": 635,
+        "loaded": true,
+        "loadMs": 5825.5999999940395,
+        "cpuSubmitMs": 2.2014396389620403,
+        "calls": 116,
+        "triangles": 944826,
+        "textures": 45,
+        "geometries": 108,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "farm",
+          "name": "The hay meadow",
+          "x": 27,
+          "z": 7.5,
+          "radius": 35,
+          "pitch": 0.32,
+          "yaw": -0.25,
+          "lift": 0.052
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        }
+      }
+    },
+    "interior": {
+      "fps": 59.99625023436035,
+      "p50": 16.700000000000728,
+      "p95": 16.900000000001455,
+      "p99": 17.299999999999272,
+      "stats": {
+        "fps": 59.99699873678853,
+        "p50": 16.700000762939453,
+        "p95": 16.899999618530273,
+        "p99": 17.299999237060547,
+        "frames": 1409,
+        "loaded": true,
+        "loadMs": 5825.5999999940395,
+        "cpuSubmitMs": 2.528579227485818,
+        "calls": 89,
+        "triangles": 842374,
+        "textures": 45,
+        "geometries": 113,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          1366,
+          768
+        ],
+        "quality": "medium",
+        "light": "day",
+        "camera": {
+          "id": "farm",
+          "name": "The hay meadow",
+          "x": 27,
+          "z": 7.5,
+          "radius": 35,
+          "pitch": 0.32,
+          "yaw": -0.25,
+          "lift": 0.052
+        },
+        "farmhouse": {
+          "mode": "inside",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        }
+      }
+    },
+    "errors": []
+  }
+}
