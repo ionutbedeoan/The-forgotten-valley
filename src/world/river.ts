@@ -1,5 +1,5 @@
-﻿import * as T from 'three';
-import { addDeadfall, addWaymark, makeStones } from './river/scenery';
+import * as T from 'three';
+import { addDeadfall, addStoneLandmarks, makeStones } from './river/scenery';
 import { makeWater, type RiverQuality } from './river/water';
 
 export function createRiver(seed: number) {
@@ -10,13 +10,13 @@ export function createRiver(seed: number) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
     return state / 4294967296;
   }
-  const {wakes,gravelMesh} = makeStones(random,group);
+  const {wakes,gravelMesh,footprints} = makeStones(random,group);
   addDeadfall(random,group);
-  addWaymark(group);
+  addStoneLandmarks(group);
   const water = makeWater(wakes);
-  group.add(water.mesh);
+  group.add(water.mesh,water.sheets);
   return {
-    group,
+    group, footprints,
     update(time: number, camera: T.Camera) {
       water.update(time);
       gravelMesh.visible = camera.position.y < 65;

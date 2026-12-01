@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import ridge from './ridge-data.json';
+import surveyProfile from './survey-profile.json';
+import { bakeGroundOcclusion, type Footprint } from './contact-shading';
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -80,9 +82,10 @@ function mountainBlend(x: number, z: number) {
   return smooth(103, 210, Math.hypot(x * 1.1, z));
 }
 
-export function heightAt(x: number, z: number) {
+function baseHeight(x: number, z: number) {
   const distant = mountainBlend(x, z);
-  const mountain = (massifHeight(x, z) - valleyDatum) / mapScale * 1.22;
+  const relief = mix(.91, 1.14, smooth(170, 455, Math.hypot(x, z)));
+  const mountain = (massifHeight(x, z) - valleyDatum) / mapScale * relief;
   if (distant >= 1) return mountain;
   const border = riverDistance(x, z);
   const water = waterHeight(z);
@@ -105,6 +108,25 @@ export function heightAt(x: number, z: number) {
   return mix(mix(local, terrace, meadow(x, z) * smooth(0, 6, border)), mountain, distant);
 }
 
+const filmHorizon = 295, filmFocal = 535;
+function surveyFrame(angle: number) {
+  const u = .5+(angle-.19)/2.22;
+  const continuous = clamp(u)*(surveyProfile.length-1);
+  const i = Math.min(surveyProfile.length-2,Math.floor(continuous));
+  const f = continuous-i;
+  return {u, top:mix(surveyProfile[i][0],surveyProfile[i+1][0],f),
+    bottom:mix(surveyProfile[i][1],surveyProfile[i+1][1],f)};
+}
+
+export function heightAt(x: number, z: number) {
+  const original = baseHeight(x,z), distance = Math.hypot(x,z);
+  if (distance < 122) return original;
+  const u = .5+(Math.atan2(x,-z)-.19)/2.22;
+  const blend = smooth(122,214,distance) * (1.-smooth(.36,.50,Math.abs(u-.5)));
+  // The scanned DEM becomes the visible foothills beneath the outer cirque.
+  return 4 + (original-4)*mix(1,.33,blend);
+}
+
 function loadMap(file: string, color: boolean, clampEdge = false) {
   const loader = new THREE.TextureLoader();
   const texture = loader.load(`/assets/land/${file}.webp`, undefined, undefined, () => {
@@ -124,13 +146,14 @@ function loadMap(file: string, color: boolean, clampEdge = false) {
   return texture;
 }
 
-function landMaterial() {
+function landMaterial(groundOcclusion: THREE.Texture) {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0 });
   const maps = {
     sward: loadMap('sward-color', true), gravel: loadMap('gravel-color', true),
     stone: loadMap('limestone-color', true), turfDetail: loadMap('sward-surface', false),
     gravelDetail: loadMap('gravel-surface', false), stoneDetail: loadMap('limestone-surface', false),
-    massif: loadMap('alpine-ridges', true, true), litter: loadMap('litter-color', true), moor: loadMap('moor-color', true),
+    massif: loadMap('alpine-ridges', true, true), relief: loadMap('ridge-detail', false, true),
+    litter: loadMap('litter-color', true), moor: loadMap('moor-color', true), groundOcclusion,
   };
   material.name = 'Meadow, schist, gravel and glacial peaks';
   material.userData.textures = Object.values(maps);
@@ -149,7 +172,8 @@ function landMaterial() {
       vGroundNormal = normal;
     `);
     shader.fragmentShader = `
-      uniform sampler2D sward, gravel, stone, turfDetail, gravelDetail, stoneDetail, massif, litter, moor;
+      uniform sampler2D sward, gravel, stone, turfDetail, gravelDetail, stoneDetail, massif, relief, litter, moor;
+      uniform sampler2D groundOcclusion;
       varying vec4 vBiome;
       varying vec3 vGround;
       varying vec3 vGroundNormal;
@@ -163,7 +187,43 @@ function landMaterial() {
       vec3 alpine = texture2D(massif,ridgeUV).rgb;
       float distant = smoothstep(97.,184.,length(p*vec2(1.1,1.)));
       vec3 detail = vec3(.5,.5,.92);
+      vec2 ridgeBump = vec2(0.);
+      vec3 contact = vec3(1.);
+      if (distant > .001) {
+        vec3 creases = texture2D(relief,ridgeUV).rgb * 2. - 1.;
+        ridgeBump = creases.rg * distant;
+        // Orthophotography sees cliff faces at grazing incidence. Reconstruct their
+        // surface from fracture patterns projected sideways, preserving snowfields.
+        vec3 n = abs(normalize(vGroundNormal));
+        float exposure = smoothstep(.10,.59,1.-n.y);
+        float pale = dot(alpine,vec3(.22,.62,.16));
+        float snow = smoothstep(.29,.64,pale) * smoothstep(77.,137.,vGround.y)
+                   * (1.-.7*smoothstep(.55,.9,1.-n.y));
+        float vegetation = smoothstep(.0,.052,alpine.g-alpine.b*.98)
+                         * (1.-exposure*.84) * (1.-snow);
+        vec2 face = vec2(mix(p.x,p.y,n.x/(n.x+n.z+.001)),vGround.y);
+        vec2 strataUV = mat2(.96,-.27,.27,.96)*face*.073;
+        float coarse = texture2D(stone,strataUV*.28+vec2(.34,.62)).g;
+        vec3 fracture = texture2D(stone,strataUV+coarse*.17).rgb;
+        float block = clamp((fracture.g-.12)*2.8 + (coarse-.13)*1.6, -.35, .76);
+        float strata = .94 + .13*sin(face.y*.72 + face.x*.095 + 1.9*sin(face.x*.07) + coarse*13. + fracture.g*4.);
+        vec3 bedrock = vec3(.102,.117,.127) * (.69+.48*sqrt(pale)) * (1.+block) * strata;
+        bedrock *= 1.+clamp(creases.b,-.4,.4)*.36;
+        vec3 heather = mix(vec3(.073,.092,.052),vec3(.164,.181,.104),clamp(alpine.g*2.7,0.,1.));
+        vec3 shoulder = mix(bedrock, heather * (.93+block*.35), vegetation);
+        float detailWeight = (.36+.51*exposure)*(1.-.78*smoothstep(245.,465.,length(p)));
+        float nearRock = exposure * (1.-vegetation) * (1.-snow) * (1.-smoothstep(230.,465.,length(p)));
+        alpine = mix(mix(alpine*(.84-.20*nearRock),shoulder,detailWeight),
+                     alpine*vec3(.90,.96,1.04)+vec3(.028,.038,.045),snow);
+        float azimuth = atan(p.x,-p.y);
+        float northApron = (1.-smoothstep(.80,1.07,abs(azimuth-.19))) *
+                           smoothstep(122.,235.,length(p)) * (1.-smoothstep(49.,85.,vGround.y));
+        float paleApron = smoothstep(.16,.53,dot(alpine,vec3(.22,.62,.16)));
+        vec3 alpineScrub = mix(vec3(.042,.073,.052),vec3(.106,.133,.079),paleApron);
+        alpine = mix(alpine, mix(alpineScrub,shoulder,.26) * (.65+.75*coarse), northApron*.92);
+      }
       if (distant < .999) {
+        contact = texture2D(groundOcclusion,p/256.+.5).rgb;
         vec3 meadowFine = texture2D(sward,swardUv).rgb;
         vec3 meadowWide = texture2D(sward,mat2(.76,.65,-.65,.76)*p*.087).rgb;
         vec3 heath = texture2D(moor,p*.036+meadowWide.gb*.075).rgb;
@@ -179,13 +239,16 @@ function landMaterial() {
         turf *= mix(.71,1.21,vBiome.w);
         float understory = smoothstep(.14,.81,vBiome.z+breakup*.24);
         vec3 duff = texture2D(litter, p*.27).rgb * vec3(.54,.65,.45);
-        turf = mix(turf,duff,understory*.86);
+        float leafLitter = max(understory*.86,(1.-contact.b)*.94);
+        turf = mix(turf,duff,leafLitter);
         vec3 pebbles = texture2D(gravel,gravelUv).rgb;
         float wet = 1.-smoothstep(-.05,1.32,vBiome.y+breakup*.52);
         vec3 soil = pebbles * mix(vec3(1.03,.96,.78),vec3(.43,.48,.41),wet);
         soil *= mix(.88,1.06,exposure);
         vec3 limestone = texture2D(stone,rockUv).rgb;
         vec3 local = mix(mix(turf,soil,soilWeight),limestone,cliff);
+        local *= mix(vec3(.63,.60,.52),vec3(1.),contact.g);
+        local *= mix(.69,1.,contact.r);
         diffuseColor.rgb *= mix(local,alpine,distant);
         detail = mix(mix(texture2D(turfDetail,swardUv).rgb,texture2D(gravelDetail,gravelUv).rgb,soilWeight),
           texture2D(stoneDetail,rockUv).rgb,cliff);
@@ -201,6 +264,17 @@ function landMaterial() {
       vec3 tangentGround = normalize(mat3(viewMatrix)*vec3(1.,0.,0.));
       vec3 bitangentGround = normalize(mat3(viewMatrix)*vec3(0.,0.,-1.));
       normal = normalize(normal + (tangentGround*(detail.x-.5) + bitangentGround*(detail.y-.5)) * .7);
+      normal = normalize(normal + mat3(viewMatrix)*vec3(ridgeBump.x,0.,ridgeBump.y)*.86);
+    `).replace('#include <aomap_fragment>', `
+      #include <aomap_fragment>
+      reflectedLight.indirectDiffuse *= contact.r;
+      reflectedLight.indirectSpecular *= contact.r;
+    `).replace('#include <fog_fragment>', `
+      #include <fog_fragment>
+      #ifdef USE_FOG
+        float mountainAir = .075 * distant * smoothstep(75.,420.,vFogDepth);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb,fogColor,mountainAir);
+      #endif
     `);
   };
   return material;
@@ -215,12 +289,53 @@ function sampleAxis() {
   return [...positive.slice(1).reverse().map(v => -v), ...positive];
 }
 
-export function createLand() {
-  const group = new THREE.Group();
+function outerCirque() {
+  const texture = loadMap('oeschinen-cliffs',true,true);
+  const material = new THREE.MeshStandardMaterial({map:texture,color:0xbbc5c6,roughness:1,
+    emissive:0x9ca9b1,emissiveMap:texture,emissiveIntensity:.70,side:THREE.DoubleSide});
+  material.name = 'Terrestrial survey of the high north cirque';
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace('#include <fog_vertex>',`
+      #include <fog_vertex>
+      #ifdef USE_FOG
+        vFogDepth *= .52;
+      #endif
+    `);
+  };
+  const cols=400, rows=34;
+  const pos:number[] = [], uv:number[] = [], index:number[] = [];
+  for (let j=0;j<=rows;j++) for(let i=0;i<=cols;i++){
+    const u=i/cols, v=j/rows, angle=(u-.5)*2.22+.19;
+    const frame=surveyFrame(angle);
+    const yPixel=mix(frame.bottom,frame.top,v);
+    const r=550+35*v+16*Math.sin(u*8-.65);
+    // The full face uses one angular film scale, with independent distances
+    // for the glacier and nearer rock spurs. Camera motion supplies parallax.
+    const taper=1-smooth(.40,.50,Math.abs(u-.5));
+    const y = mix(-29,4+r*(filmHorizon-yPixel)/filmFocal,taper);
+    pos.push(Math.sin(angle)*r,y,-Math.cos(angle)*r);
+    uv.push(u,v);
+    if(i===cols||j===rows)continue;
+    const a=j*(cols+1)+i,b=a+cols+1;
+    index.push(a,a+1,b,a+1,b+1,b);
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry,material);
+  mesh.name = 'Blüemlisalp and Doldenhorn';
+  return mesh;
+}
+
+export function createLand(trees: readonly Footprint[] = [], rocks: readonly Footprint[] = []) {
+  const groundOcclusion = bakeGroundOcclusion(trees,rocks);
+  const group = Object.assign(new THREE.Group(),{groundOcclusion});
   group.name = 'Kander ridge and valley floor';
   const axis = sampleAxis(), size = axis.length;
   const height = Float32Array.from({ length: size * size }, (_, i) => heightAt(axis[i % size], axis[Math.floor(i / size)]));
-  const material = landMaterial();
+  const material = landMaterial(groundOcclusion);
   const chunk = 55;
   for (let z0 = 0; z0 < size - 1; z0 += chunk) {
     for (let x0 = 0; x0 < size - 1; x0 += chunk) {
@@ -229,7 +344,8 @@ export function createLand() {
       for (let j = z0; j <= z1; j++) {
         for (let i = x0; i <= x1; i++) {
           const x = axis[i], z = axis[j];
-          positions.push(x, height[j * size + i], z);
+          const y = height[j * size + i];
+          positions.push(x, y, z);
           const left = Math.max(i - 1, 0), right = Math.min(i + 1, size - 1);
           const up = Math.max(j - 1, 0), down = Math.min(j + 1, size - 1);
           const nx = (height[j * size + left] - height[j * size + right]) / (axis[right] - axis[left]);
@@ -255,5 +371,6 @@ export function createLand() {
       group.add(mesh);
     }
   }
+  group.add(outerCirque());
   return group;
 }

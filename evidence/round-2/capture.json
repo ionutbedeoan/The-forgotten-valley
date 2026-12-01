@@ -1,0 +1,185 @@
+{
+  "reports": [
+    {
+      "fps": 11.04595175704276,
+      "p50": 16.700000762939453,
+      "p95": 716.7000122070312,
+      "p99": 1416.800048828125,
+      "frames": 51,
+      "loaded": true,
+      "loadMs": 3478.699999988079,
+      "calls": 102,
+      "triangles": 703124,
+      "textures": 29,
+      "geometries": 84,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "quality": "medium",
+      "light": "day",
+      "camera": {
+        "id": "overview",
+        "name": "Valley overlook",
+        "x": 4,
+        "z": -23,
+        "radius": 76,
+        "pitch": 0.16,
+        "yaw": -0.38,
+        "lift": 0.15
+      }
+    },
+    {
+      "fps": 14.998706251122728,
+      "p50": 16.700000762939453,
+      "p95": 350.1000061035156,
+      "p99": 1416.800048828125,
+      "frames": 77,
+      "loaded": true,
+      "loadMs": 3478.699999988079,
+      "calls": 78,
+      "triangles": 587150,
+      "textures": 29,
+      "geometries": 86,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "quality": "medium",
+      "light": "day",
+      "camera": {
+        "id": "river",
+        "name": "The millrace",
+        "x": 3.2510552184638075,
+        "z": -31,
+        "radius": 21,
+        "pitch": 0.3,
+        "yaw": -0.39,
+        "lift": 0.02
+      }
+    },
+    {
+      "fps": 18.391293463773465,
+      "p50": 16.700000762939453,
+      "p95": 33.5,
+      "p99": 1316.8060302734375,
+      "frames": 103,
+      "loaded": true,
+      "loadMs": 3478.699999988079,
+      "calls": 96,
+      "triangles": 654013,
+      "textures": 29,
+      "geometries": 87,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "quality": "medium",
+      "light": "day",
+      "camera": {
+        "id": "forest",
+        "name": "Larchwood edge",
+        "x": -29,
+        "z": -21,
+        "radius": 15,
+        "pitch": 0.34,
+        "yaw": -1.18,
+        "lift": 0.01
+      }
+    },
+    {
+      "fps": 21.19412205963035,
+      "p50": 16.700000762939453,
+      "p95": 33.400001525878906,
+      "p99": 1316.8060302734375,
+      "frames": 130,
+      "loaded": true,
+      "loadMs": 3478.699999988079,
+      "calls": 100,
+      "triangles": 685092,
+      "textures": 29,
+      "geometries": 91,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "quality": "medium",
+      "light": "day",
+      "camera": {
+        "id": "farm",
+        "name": "The hay meadow",
+        "x": 24,
+        "z": 12,
+        "radius": 27,
+        "pitch": 0.42,
+        "yaw": 0.49,
+        "lift": 0
+      }
+    },
+    {
+      "fps": 23.63862418306253,
+      "p50": 16.700000762939453,
+      "p95": 33.400001525878906,
+      "p99": 1316.8060302734375,
+      "frames": 158,
+      "loaded": true,
+      "loadMs": 3478.699999988079,
+      "calls": 91,
+      "triangles": 646668,
+      "textures": 29,
+      "geometries": 91,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "quality": "medium",
+      "light": "day",
+      "camera": {
+        "id": "mountain",
+        "name": "The high pass",
+        "x": -6,
+        "z": -39,
+        "radius": 84,
+        "pitch": 0.19,
+        "yaw": 0.1,
+        "lift": 0.23
+      }
+    },
+    {
+      "fps": 25.26798271847276,
+      "p50": 16.700000762939453,
+      "p95": 49.900001525878906,
+      "p99": 1316.8060302734375,
+      "frames": 195,
+      "loaded": true,
+      "loadMs": 3478.699999988079,
+      "calls": 94,
+      "triangles": 648526,
+      "textures": 32,
+      "geometries": 92,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "quality": "medium",
+      "light": "golden",
+      "camera": {
+        "id": "golden",
+        "name": "Evening on the Tarn",
+        "x": -4,
+        "z": -23,
+        "radius": 43,
+        "pitch": 0.22,
+        "yaw": -0.22,
+        "lift": 0.1
+      }
+    }
+  ],
+  "errors": []
+}

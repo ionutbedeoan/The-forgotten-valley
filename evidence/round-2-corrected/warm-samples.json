@@ -1,0 +1,101 @@
+[
+  {
+    "fps": 58.8673913893875,
+    "stats": {
+      "fps": 55.59416128653645,
+      "p50": 16.700000762939453,
+      "p95": 17,
+      "p99": 50,
+      "frames": 247,
+      "loaded": true,
+      "loadMs": 5755.9000000059605,
+      "calls": 85,
+      "triangles": 1323904,
+      "textures": 32,
+      "geometries": 85,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1120,
+        629
+      ],
+      "quality": "low",
+      "light": "day",
+      "camera": {
+        "id": "overview",
+        "name": "Valley overlook",
+        "x": 4,
+        "z": -23,
+        "radius": 76,
+        "pitch": 0.16,
+        "yaw": -0.38,
+        "lift": 0.15
+      }
+    }
+  },
+  {
+    "fps": 52.563338822952694,
+    "stats": {
+      "fps": 37.6943610210263,
+      "p50": 16.700000762939453,
+      "p95": 33.400001525878906,
+      "p99": 33.5,
+      "frames": 245,
+      "loaded": true,
+      "loadMs": 5407.799999982119,
+      "calls": 103,
+      "triangles": 1983929,
+      "textures": 32,
+      "geometries": 91,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "quality": "medium",
+      "light": "day",
+      "camera": {
+        "id": "overview",
+        "name": "Valley overlook",
+        "x": 4,
+        "z": -23,
+        "radius": 76,
+        "pitch": 0.16,
+        "yaw": -0.38,
+        "lift": 0.15
+      }
+    }
+  },
+  {
+    "fps": 44.56195597270858,
+    "stats": {
+      "fps": 17.327333842697442,
+      "p50": 16.799999237060547,
+      "p95": 50.20000076293945,
+      "p99": 666.9000244140625,
+      "frames": 241,
+      "loaded": true,
+      "loadMs": 8830,
+      "calls": 127,
+      "triangles": 2973728,
+      "textures": 33,
+      "geometries": 92,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1707,
+        960
+      ],
+      "quality": "ultra",
+      "light": "day",
+      "camera": {
+        "id": "overview",
+        "name": "Valley overlook",
+        "x": 4,
+        "z": -23,
+        "radius": 76,
+        "pitch": 0.16,
+        "yaw": -0.38,
+        "lift": 0.15
+      }
+    }
+  }
+]

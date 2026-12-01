@@ -1,0 +1,9 @@
+# Progress
+
+Chapter I has a playable desktop build. The 150 × 150 m camera area includes a winding glacial river, a 2.8 m cascade, a hay meadow with chestnut boundary hurdles, dense woodland, ridges and a carved waymark. The opening screen runs on the live scene. Players can enter the valley, move the strategy lens, inspect three landmarks, switch three graphics and lighting presets, hear river ambience or hide the interface.
+
+The landscape has deterministic generation and a shared height service. The browser uses local scanned terrain materials, tree and rock assets, near and far vegetation detail, shadow maps and a baked ground-contact mask. Ultra adds a planar water reflection. The three presets use different device-pixel ratios, shadow coverage, plant density and water costs.
+
+Visual development and review are logged in [VISUAL_REVIEW.md](VISUAL_REVIEW.md). [PERFORMANCE.md](PERFORMANCE.md) and [TEST_REPORT.md](TEST_REPORT.md) record checks and limitations. The scorecard keeps several reference-level details open, especially the contact between water and turf, shade under the broadleaf canopy, and consistency of mountain and tree rendering during free orbit.
+
+The next visual pass can focus on bank vegetation and light penetration in the canopy. If Chapter II is approved, use the authored meadow height service to place a scale-accurate alpine farmhouse and verify a route to its interior before building the surrounding kit. The roadmap defines the remaining chapter gates.

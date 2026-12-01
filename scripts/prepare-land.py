@@ -1,11 +1,13 @@
-"""Rebuild local terrain assets. Requires Python 3 and Pillow. Sources in docs/LAND.md."""
+﻿"""Rebuild local terrain assets. Requires Python 3 and Pillow. Sources in docs/LAND.md."""
 
 import concurrent.futures
+import hashlib
 import io
 import json
 import math
 import pathlib
 import tempfile
+import urllib.parse
 import urllib.request
 
 from PIL import Image, ImageEnhance
@@ -43,8 +45,56 @@ def prepare_surface(spec):
         OUT / f"{name}-surface.webp", quality=89, method=5)
 
 
+def terrestrial_cliffs():
+    name = "20190725_Oeschinensee-Panorama,_Kandersteg_(06540-42_stitch).jpg"
+    checksum = hashlib.md5(name.encode()).hexdigest()
+    url = f"https://upload.wikimedia.org/wikipedia/commons/{checksum[0]}/{checksum[:2]}/{urllib.parse.quote(name)}"
+    photo = Image.open(io.BytesIO(fetch(url,"swiss-photo-1.jpg"))).convert("RGB")
+    # Two surveyed polylines, measured on a 1200 px proof. The strip consists
+    # only of the mountain face, between its skyline and the lake's upper edge.
+    skyline = [(8,150),(30,143),(53,123),(72,120),(91,131),(105,123),
+               (120,104),(130,115),(143,110),(151,121),(167,98),(186,82),(207,67),
+               (220,71),(229,86),(241,78),(255,70),(269,73),(284,87),(301,93),
+               (312,94),(321,86),(332,90),(351,107),(379,124),(393,129),
+               (409,111),(429,107),(443,94),(456,96),(475,114),(498,118),
+               (517,128),(531,133),(546,110),(568,86),(588,75),(606,77),
+               (625,68),(638,68),(650,61),(667,69),(682,73),(696,77),
+               (710,70),(719,70),(737,85),(752,84),(765,82),(780,90),(795,103),
+               (811,117),(833,126)]
+    bottom = [(8,272),(60,252),(116,291),(185,299),(241,334),(315,345),
+              (377,340),(473,340),(557,348),(628,346),(682,267),(728,304),
+              (775,290),(833,260)]
+    def at(curve,x):
+        for (a,y0),(b,y1) in zip(curve,curve[1:]):
+            if x<=b:
+                return y0+(y1-y0)*(x-a)/(b-a)
+        return curve[-1][1]
+    width,height = 3072,1024
+    scale = photo.width/1200
+    proof = photo.resize((1200,round(photo.height/scale)),Image.Resampling.LANCZOS).convert("L")
+    profile = []
+    for i in range(513):
+        x = 8+825*i/512
+        estimate = at(skyline,x)
+        edge = max(range(round(estimate)-8,round(estimate)+4),
+                   key=lambda y: proof.getpixel((round(x),y-2))-proof.getpixel((round(x),y+3))-.9*abs(y-estimate))
+        profile.append([edge+3,round(at(bottom,x))])
+    (ROOT/"src/world/survey-profile.json").write_text(json.dumps(profile,separators=(",",":"))+"\n",encoding="utf-8")
+    quads = []
+    for i in range(0,width,4):
+        a = 8+825*i/width
+        b = 8+825*(i+4)/width
+        topA,topB=profile[round(i/width*512)][0],profile[round((i+4)/width*512)][0]
+        corners = (a,topA,a,at(bottom,a),b,at(bottom,b),b,topB)
+        quads.append(((i,0,i+4,height),tuple(s*scale for s in corners)))
+    strip = photo.transform((width,height),Image.Transform.MESH,quads,Image.Resampling.BICUBIC)
+    strip = ImageEnhance.Color(strip).enhance(.81)
+    strip = Image.merge("RGB",tuple(ch.point(lambda c,k=k:round(c*k)) for ch,k in zip(strip.split(),(1.05,1.,.90))))
+    strip.save(OUT/"oeschinen-cliffs.webp",quality=89,method=5)
+
+
 def mountains():
-    # A fictional valley looking geographically east towards the Blüemlisalp massif.
+    # A fictional valley looking geographically east towards the BlĂĽemlisalp massif.
     lon, lat = 7.6785, 46.493
     height_m = 16400
     dy = height_m / 2 / 111160
@@ -120,5 +170,6 @@ if __name__ == "__main__":
             ("gravel_ground_01","gravel",(0.98,0.97,0.93)),
             ("rock_face_03","limestone",(0.87,0.98,1.04)))]
         jobs.append(pool.submit(mountains))
+        jobs.append(pool.submit(terrestrial_cliffs))
         for job in jobs:
             job.result()

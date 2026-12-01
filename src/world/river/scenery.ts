@@ -93,6 +93,21 @@ export function makeStones(random: Random, group: T.Group) {
     }
   }
 
+  // Glacial cobbles collect just downstream of the plunge pool.
+  // Three emergent stones shelter the finer, submerged gravel in their lee.
+  for(const [across,z,radius,clearance] of [
+    [-.70,-23.9,.78,.28],[-.59,-23.6,.41,-.09],[-.80,-23,.35,.08],
+    [.76,-24.3,.54,.22],[.66,-24.4,.34,-.16],[.88,-25.1,.37,.09],
+    [.26,-22,.48,-.38],[-.16,-21.6,.53,-.42],[-.26,-20.4,.38,-.46],
+  ]){
+    const x=riverCenter(z)+across*riverWidth(z);
+    const depth=waterHeight(z)-heightAt(x,z);
+    place(x,z,radius,Math.max(radius*.48,Math.min(radius*1.2,depth+clearance)));
+    for(let i=0;i<6;i++){
+      const drift=(i+1)*.23, r=.08+.15*random();
+      place(x+(random()-.5)*1.3,z+drift,r,r*.57,true);
+    }
+  }
   const colorMap=texture('boulders-color.webp'), normalMap=texture('boulders-normal.webp',false);
   const roughnessMap=texture('boulders-rough.webp',false);
   colorMap.flipY=normalMap.flipY=roughnessMap.flipY=false;
@@ -119,7 +134,9 @@ export function makeStones(random: Random, group: T.Group) {
   }
   specimens.forEach((stones,i)=>batch(scanGeometry(scans[i]),rockMaterial,stones));
   const gravelMesh=batch(new T.IcosahedronGeometry(1,0),pebbleMat,pebbles,true);
-  return {wakes,gravelMesh};
+  const footprints = specimens.flat().filter(s => riverDistance(s.x,s.z) > -.35 && s.a > .25)
+    .map(s => ({x:s.x,z:s.z,radius:(s.a+s.c)*.5,height:s.b+s.y-heightAt(s.x,s.z)}));
+  return {wakes,gravelMesh,footprints};
 }
 
 export function addDeadfall(random:Random,group:T.Group){
@@ -163,14 +180,60 @@ export function addDeadfall(random:Random,group:T.Group){
   }
 }
 
-export function addWaymark(group:T.Group) {
+// Water crosses a buried band of bedrock. Three resistant ribs reach its surface.
+function addSill(group:T.Group, map:T.Texture) {
+  const pos:number[]=[], uv:number[]=[], indices:number[]=[];
+  const ribs=[[-.79,.48,.41],[.36,.27,.25],[-.13,.14,.12]];
+  const rows=27, cols=11;
+  for(const [center,width,relief] of ribs){
+    const base=pos.length/3;
+    for(let i=0;i<=rows;i++){
+      const along=i/rows, z=-35.6+along*8.15;
+      const shape=Math.pow(Math.max(0,Math.sin(along*Math.PI)),.58);
+      for(let j=0;j<=cols;j++){
+        const across=j/cols*2-1;
+        const shelf=.78+.25*Math.sin(z*1.96+center*8)+.13*Math.sin(z*3.1);
+        const offset=center+.12*Math.sin(z*.87+center*3)+across*width*shelf;
+        const x=riverCenter(z)+offset*riverWidth(z);
+        const rock=(1-T.MathUtils.smoothstep(Math.abs(across),.47,1))*Math.min(1,shape*1.6);
+        const bed=heightAt(x,z)-.18;
+        const strata=.23*Math.sin(z*2.6+x*.56)+.07*Math.sin(x*5.2+z);
+        const top=waterHeight(z+.25*Math.sin(x*1.5))-.31+relief+.45*strata+.19*Math.floor(strata*5.1);
+        const y=bed+rock*Math.max(0,top-bed);
+        pos.push(x,y,z);uv.push(x*.44,(z-y*.82)*.44);
+        if(i && j){
+          const d=base+i*(cols+1)+j, c=d-1,b=d-cols-1,a=b-1;
+          indices.push(a,c,b,b,c,d);
+        }
+      }
+    }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+  const mat=new T.MeshStandardMaterial({map,color:0x778383,bumpMap:map,bumpScale:.036,roughness:.67,flatShading:true});
+  mat.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      float lum=dot(diffuseColor.rgb,vec3(.24,.62,.14));
+      diffuseColor.rgb=mix(vec3(lum)*vec3(.86,.95,1.),diffuseColor.rgb,.08);`);
+  };
+  const sill=new T.Mesh(geo,mat);sill.name='Striated granite sill';sill.receiveShadow=true;sill.castShadow=true;group.add(sill);
+}
+
+function addWaymark(group:T.Group, map:T.Texture) {
   const mark=new T.Group();
   mark.name='The lost survey stone';
   mark.position.set(-29,heightAt(-29,-20)-.08,-20);
-  mark.rotation.set(.059,.47,-.099);
-  const map=texture('chipped-granite.webp');map.wrapS=map.wrapT=T.RepeatWrapping;
+  mark.rotation.set(.059,-.96,-.099);
   const stone=new T.MeshStandardMaterial({map,color:0xcac1ab,roughness:.94,bumpMap:map,bumpScale:.042});
-  const cap=new T.MeshStandardMaterial({map,color:0xa8a085,roughness:.88});
+  const cap=new T.MeshStandardMaterial({map,color:0xa8ada3,roughness:.88});
+  for(const surface of [cap,stone]){
+    surface.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        float luma=dot(diffuseColor.rgb,vec3(.24,.62,.14));
+        diffuseColor.rgb=mix(vec3(luma)*vec3(.92,.97,.94),diffuseColor.rgb,.21);`);
+    };
+  }
   const slate=new T.MeshStandardMaterial({color:0x393e38,roughness:.86});
   const bronze=new T.MeshStandardMaterial({color:0xb39763,metalness:.27,roughness:.76});
   const strata=new Map<T.Material,T.BufferGeometry[]>();
@@ -220,4 +283,11 @@ export function addWaymark(group:T.Group) {
     mesh.castShadow=true;mesh.receiveShadow=true;mark.add(mesh);
   });
   group.add(mark);
+}
+
+export function addStoneLandmarks(group:T.Group) {
+  const granite=texture('chipped-granite.webp');
+  granite.wrapS=granite.wrapT=T.RepeatWrapping;
+  addWaymark(group,granite);
+  addSill(group,granite);
 }

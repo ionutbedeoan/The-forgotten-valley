@@ -1,6 +1,6 @@
 ﻿# Vegetation assets
 
-The forest uses eight original tree meshes generated from metre-scale trunks, whorled conifer limbs and forked broadleaf branches. Fir and larch have different crown envelopes and branch spacing. Ash and aspen have different crown proportions and leaf arrangements. Coppiced shrubs reuse the ash leaf texture on a shorter, broader skeleton.
+The forest combines original branch meshes with textured needle sprays and cutouts baked from high-resolution scanned trees. The conifer stands vary crown height, width and branch spacing. Broadleaf groves and coppiced shrubs use shorter, wider silhouettes.
 
 ## Image provenance
 
@@ -11,6 +11,9 @@ The forest uses eight original tree meshes generated from metre-scale trunks, wh
 | `aspen.webp` | Daniel Greenheck, EZ-Tree aspen leaf texture, MIT | Converted autumn leaves to a summer palette, retained source luminance and assembled a new branch. |
 | `bark.webp` | ambientCG Bark007, CC0 1.0, downloaded from the EZ-Tree demo texture mirror | Downsampled to 512 px and compressed to WebP. |
 | `understory.webp` | Original project artwork | Seeded raster illustration of six cutouts. Meadow grass, tawny grass, sedge, fern, purple wildflowers and daisies use individually shaped blades, fronds and seed heads. |
+| `fir-volume.webp`, `larch-volume.webp`, `spruce-0.json` | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01), Rob Tuytel and Rico Cilliers, [CC0](https://polyhaven.com/license) | Baked full-crown views and slices from dense and sparse variants. Extracted branch poses for the close-range needle mesh. The sparse variant stands in for larch. |
+| `young-fir.webp`, `spruce-1.json` | [Fir Sapling Medium](https://polyhaven.com/a/fir_sapling_medium), Rob Tuytel and Rico Cilliers, [CC0](https://polyhaven.com/license) | Baked crown views and extracted a second set of branch poses for younger trees. |
+| `wild-broadleaf.webp` | [Tree Small 02](https://polyhaven.com/a/tree_small_02), Rico Cilliers, [CC0](https://polyhaven.com/license) | Baked silhouette and crown slices. Regraded the atlas for late summer. |
 
 The three MIT leaf derivatives ship with the original license in `public/assets/flora/EZ-Tree-LICENSE.txt`. Source revision `dcf309bd86bd521083d9c70f01f2de45fdc7c457`. [Source texture-specific license](https://github.com/dgreenheck/ez-tree/blob/dcf309bd86bd521083d9c70f01f2de45fdc7c457/src/app/public/textures/LICENSE.md), [leaf source files](https://github.com/dgreenheck/ez-tree/tree/dcf309bd86bd521083d9c70f01f2de45fdc7c457/src/app/public/textures/leaves), [Bark007](https://ambientcg.com/view?id=Bark007), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
@@ -18,4 +21,4 @@ The executable Meng To landscape example demonstrates root-anchored, spatially v
 
 ## Rendering
 
-The near conifers retain their curved midribs and tapered secondary limbs. At distance, each bough becomes two textured triangles and each bole retains its main silhouette. Tree distributions use the same seed across quality levels. A small hysteresis band stabilizes detail changes during camera movement. Ground plants use one atlas with per-instance tile offsets, shader wind and a distance fade. Sixteen spatial tiles permit frustum and distance culling across the meadow and river corridor.
+The close conifers use instanced stems and needle sprays. Distant crowns use camera-facing full-tree cutouts. Tree distributions use the same seed across quality levels. A small hysteresis band stabilizes detail changes during camera movement. The grass uses GPU-bent geometric blades, with separate fern and sedge cutouts and geometric flower clusters. Spatial tiles permit frustum and distance culling across the meadow and river corridor. Ground plants sample the shared contact mask once at their roots.
