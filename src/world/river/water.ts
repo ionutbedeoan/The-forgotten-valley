@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { heightAt, riverCenter, riverWidth, waterHeight } from '../land';
+import { cascadeClearanceGLSL } from './cascade-clearance';
 
 export type RiverQuality = 'low' | 'medium' | 'ultra';
 export interface Obstacle { x: number; z: number; radius: number }
@@ -12,8 +13,8 @@ function spillOffset(across:number,z:number){
 }
 
 // Thin fast streams leave the rock lip before hitting the shallower water below.
-function cascadeSheets(normalMap:T.Texture) {
-  const pos:number[]=[],uv:number[]=[],indices:number[]=[];
+function cascadeSheets(normalMap:T.Texture, rockTop:T.Texture) {
+  const pos:number[]=[],uv:number[]=[],surface:number[]=[],indices:number[]=[];
   const jets=[[-.62,.26,-.46],[-.37,.46,.32],[-.23,.22,.07],[.01,.57,-.25],[.41,.22,.31],[.59,.41,-.14],[.76,.25,.48]];
   const rows=22,cols=4;
   for(const [across,span,ledge] of jets){
@@ -29,9 +30,12 @@ function cascadeSheets(normalMap:T.Texture) {
         // Gravity stretches each sheet vertically while the sides develop ragged braids.
         const ballistic=lip+(tail-lip)*t*t;
         const water=waterHeight(z+spillOffset(x-riverCenter(z),z))+.035;
-        const y=T.MathUtils.lerp(water,ballistic,T.MathUtils.smoothstep(t,0,.24))+.015;
+        // A jet follows the main spill through the rocks, then opens into spray near the pool.
+        const loft=.07+.14*T.MathUtils.smoothstep(t,.5,1.);
+        const y=Math.min(water+loft,T.MathUtils.lerp(water,ballistic,T.MathUtils.smoothstep(t,0,.24)))+.015;
         pos.push(x,y+.027*w*Math.sin(t*8.+across*7),z);
         uv.push(w,t);
+        surface.push(water);
         if(i && j){
           const d=base+i*(cols+1)+j,c=d-1,b=d-cols-1,a=b-1;
           indices.push(a,c,b,b,c,d);
@@ -41,16 +45,19 @@ function cascadeSheets(normalMap:T.Texture) {
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('spillHeight',new T.Float32BufferAttribute(surface,1));
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);
   const material=new T.ShaderMaterial({
-    uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{uCurrent:{value:null},uTime:{value:0},uTint:{value:new T.Color(0xffefd7)}}]),
+    uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{uCurrent:{value:null},uRockTop:{value:null},uTime:{value:0},uTint:{value:new T.Color(0xffefd7)}}]),
     fog:true,transparent:true,side:T.DoubleSide,depthWrite:false,
     vertexShader:`
       #include <fog_pars_vertex>
+      attribute float spillHeight;
       varying vec2 vJet;varying vec3 vWorld;
+      varying float vSpill;
       uniform float uTime;
       void main(){
-        vJet=uv;vWorld=position;
+        vJet=uv;vWorld=position;vSpill=spillHeight;
         float flicker=sin(uv.y*29.-uTime*7.+position.x*5.);
         vWorld.z+=flicker*.024*sin(uv.y*3.1416);
         vec4 mvPosition=modelViewMatrix*vec4(vWorld,1.);
@@ -62,7 +69,11 @@ function cascadeSheets(normalMap:T.Texture) {
       uniform sampler2D uCurrent;
       uniform float uTime;uniform vec3 uTint;
       varying vec2 vJet;varying vec3 vWorld;
+      varying float vSpill;
+      ${cascadeClearanceGLSL}
       void main(){
+        float rockEdge=rockClearance(vec3(vWorld.x,min(vWorld.y,vSpill),vWorld.z));
+        if(rockEdge<=0.) discard;
         float fall=clamp(vJet.y,0.,1.);
         vec2 st=vec2(vWorld.x*.82,vWorld.z*.18-uTime*.44);
         vec4 run=texture2D(uCurrent,st);
@@ -71,7 +82,7 @@ function cascadeSheets(normalMap:T.Texture) {
         float taper=smoothstep(.0,.13,fall)*(1.-smoothstep(.88,1.,fall));
         float fray=1.-smoothstep(.51+run.a*.18,1.,abs(vJet.x));
         float air=fall*.11+filaments*.43+.12;
-        float opacity=taper*fray*air;
+        float opacity=taper*fray*air*rockEdge;
         vec3 wet=mix(vec3(.145,.245,.21),vec3(.76,.84,.76),filaments*.78+fall*.15);
         gl_FragColor=vec4(wet*uTint,opacity);
         #include <tonemapping_fragment>
@@ -80,6 +91,7 @@ function cascadeSheets(normalMap:T.Texture) {
       }`,
   });
   material.uniforms.uCurrent.value=normalMap;
+  material.uniforms.uRockTop.value=rockTop;
   const mesh=new T.Mesh(geo,material);mesh.name='Millrace spill curtains';mesh.renderOrder=3;
   return mesh;
 }
@@ -125,16 +137,17 @@ function ribbon(obstacles: Obstacle[]) {
   return geom;
 }
 
-export function makeWater(obstacles: Obstacle[]) {
+export function makeWater(obstacles: Obstacle[], rockTop:T.Texture) {
   const normalMap = new T.TextureLoader().load('/assets/river/ripples.png');
   normalMap.wrapS = normalMap.wrapT = T.RepeatWrapping;
   normalMap.anisotropy = 4;
   const uniforms = T.UniformsUtils.merge([T.UniformsLib.fog, T.UniformsLib.lights, {
-    uTime: { value: 0 }, uQuality: { value: 1 }, uRipples: { value: null },
+    uTime: { value: 0 }, uQuality: { value: 1 }, uRipples: { value: null }, uRockTop: { value: null },
     uReflection: { value: null }, uSky: { value: null }, uSkyYaw: { value: 0 }, uSkyGain: { value: 0 }, uMirror: { value: new T.Matrix4() },
     uSun: { value: new T.Vector3(-0.5, 0.7, -0.3).normalize() }, uSunColor: { value: new T.Color(0xffedc4) },
   }]);
   uniforms.uRipples.value = normalMap;
+  uniforms.uRockTop.value = rockTop;
   const material = new T.ShaderMaterial({
     uniforms, fog: true, lights: true, transparent: true, depthWrite: false,
     vertexShader: `
@@ -175,7 +188,10 @@ export function makeWater(obstacles: Obstacle[]) {
       varying vec4 vHydro;
       varying vec2 vStream;
       varying vec3 vWorld, vNormal;
+      ${cascadeClearanceGLSL}
       void main(){
+        float rockEdge=rockClearance(vWorld);
+        if(rockEdge<=0.) discard;
         float depth = max(0.,vHydro.x);
         float rapid = vHydro.z;
         float reach = .5+.5*sin(vStream.y*.094+1.1*sin(vStream.y*.038));
@@ -242,7 +258,7 @@ export function makeWater(obstacles: Obstacle[]) {
         water += vec3(.008,.010,.008)*crest*bank*current;
         water = mix(water, vec3(.54,.62,.56)*mix(.65,1.,shade), min(.78,froth));
         float alpha = min(.97,.07+opticalDepth*.82+fresnel*.49+froth*.39+spec*.18);
-        alpha *= smoothstep(-.14,.07,vHydro.x);
+        alpha *= smoothstep(-.14,.07,vHydro.x) * rockEdge;
         gl_FragColor=vec4(water,alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -255,7 +271,7 @@ export function makeWater(obstacles: Obstacle[]) {
   mesh.renderOrder = 2;
   const reflector = new Reflector(new T.PlaneGeometry(1, 1), { textureWidth: 512, textureHeight: 384, multisample: 0, clipBias: 0.006 });
   reflector.rotation.x = -Math.PI / 2;
-  const sheets=cascadeSheets(normalMap);
+  const sheets=cascadeSheets(normalMap,rockTop);
   const mirrorMaterial = reflector.material as T.ShaderMaterial;
   const toLocal = new T.Matrix4();
   uniforms.uReflection.value = reflector.getRenderTarget().texture;
@@ -281,6 +297,6 @@ export function makeWater(obstacles: Obstacle[]) {
     update(time: number) { uniforms.uTime.value = time; sheets.material.uniforms.uTime.value=time; },
     setQuality(q: RiverQuality) { uniforms.uQuality.value = q === 'ultra' ? 2 : q === 'medium' ? 1 : 0; frame = 0; },
     setSun(direction: T.Vector3, color: T.Color) { uniforms.uSun.value.copy(direction).normalize(); uniforms.uSunColor.value.copy(color); sheets.material.uniforms.uTint.value.copy(color); },
-    dispose() { reflector.geometry.dispose(); reflector.dispose(); normalMap.dispose(); },
+    dispose() { reflector.geometry.dispose(); reflector.dispose(); normalMap.dispose(); rockTop.dispose(); },
   };
 }

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { addDeadfall, addStoneLandmarks, makeStones } from './river/scenery';
 import { makeWater, type RiverQuality } from './river/water';
+import { bakeCascadeClearance } from './river/cascade-clearance';
 
 export function createRiver(seed: number) {
   const group = new T.Group();
@@ -10,10 +11,10 @@ export function createRiver(seed: number) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
     return state / 4294967296;
   }
-  const {wakes,gravelMesh,footprints} = makeStones(random,group);
+  const {wakes,boulders,gravelMesh,footprints} = makeStones(random,group);
   addDeadfall(random,group);
-  addStoneLandmarks(group);
-  const water = makeWater(wakes);
+  const sill = addStoneLandmarks(group);
+  const water = makeWater(wakes, bakeCascadeClearance([sill, ...boulders]));
   group.add(water.mesh,water.sheets);
   return {
     group, footprints, ripples: water.ripples,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BoxGeometry, Group, InstancedMesh, Matrix4, MeshBasicMaterial } from 'three';
 import {
   forestDensity,
   heightAt,
@@ -14,6 +15,7 @@ import { bakeGroundOcclusion, occlusionSpan, occlusionNorthOffset } from '../src
 import { northTrailDistance, overlook, tarn, valleyBounds } from '../src/world/valley-layout';
 import { eastTrailX } from '../src/world/land';
 import { farmSite, roomAllows, furnishings, farmPathDistance } from '../src/world/farm-site';
+import { bakeCascadeClearance, cascadeBounds } from '../src/world/river/cascade-clearance';
 import {
   flumeClearance,
   millAllows,
@@ -25,6 +27,31 @@ import {
 } from '../src/world/mill-site';
 
 describe('world surfaces in metres', () => {
+  it('uses the visible tops of overlapping rock instances in the cascade mask', () => {
+    const stone = new InstancedMesh(new BoxGeometry(1.2, 1, 1.4), new MeshBasicMaterial(), 2);
+    const bank = new Group();
+    bank.position.set(1, 0.3, -33);
+    bank.add(stone);
+    stone.setMatrixAt(0, new Matrix4().makeTranslation(1.85, 0.7, 0.5));
+    stone.setMatrixAt(1, new Matrix4().makeTranslation(2.65, 1.7, 0.5));
+    const texture = bakeCascadeClearance([stone]);
+    const { data, width, height } = texture.image;
+    const lookup = (x: number, z: number) => {
+      const col = Math.floor(((x - cascadeBounds.x) / cascadeBounds.width) * width);
+      const row = Math.floor(((z - cascadeBounds.z) / cascadeBounds.length) * height);
+      const offset = (row * width + col) * 2;
+      return -4 + ((data[offset] * 256 + data[offset + 1]) / 65535) * 10;
+    };
+    expect(lookup(2.7, -32.5)).toBeCloseTo(1.5, 3);
+    expect(lookup(3.2, -32.5)).toBeCloseTo(2.5, 3);
+    expect(lookup(3.65, -31.58)).toBeGreaterThan(2.3);
+    expect(lookup(3.65, -31.3)).toBe(-4);
+    expect(lookup(8, -32.5)).toBe(-4);
+    texture.dispose();
+    stone.geometry.dispose();
+    stone.material.dispose();
+    stone.dispose();
+  });
   it('keeps both shorelines at the visual water level with a submerged channel', () => {
     for (let z = -75; z <= 75; z += 0.75) {
       const center = riverCenter(z),

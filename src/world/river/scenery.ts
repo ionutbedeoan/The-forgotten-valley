@@ -149,11 +149,11 @@ export function makeStones(random: Random, group: T.Group) {
     group.add(mesh);
     return mesh;
   }
-  specimens.forEach((stones,i)=>batch(scanGeometry(scans[i]),rockMaterial,stones));
+  const boulders=specimens.map((stones,i)=>batch(scanGeometry(scans[i]),rockMaterial,stones));
   const gravelMesh=batch(new T.IcosahedronGeometry(1,0),pebbleMat,pebbles,true);
   const footprints = specimens.flat().filter(s => riverDistance(s.x,s.z) > -.35 && s.a > .25)
     .map(s => ({x:s.x,z:s.z,radius:(s.a+s.c)*.5,height:s.b+s.y-heightAt(s.x,s.z)}));
-  return {wakes,gravelMesh,footprints};
+  return {wakes,boulders,gravelMesh,footprints};
 }
 
 export function addDeadfall(random:Random,group:T.Group){
@@ -235,6 +235,7 @@ function addSill(group:T.Group, map:T.Texture) {
       diffuseColor.rgb=mix(vec3(lum)*vec3(.86,.95,1.),diffuseColor.rgb,.08);`);
   };
   const sill=new T.Mesh(geo,mat);sill.name='Striated granite sill';sill.receiveShadow=true;sill.castShadow=true;group.add(sill);
+  return sill;
 }
 
 function addWaymark(group:T.Group, map:T.Texture) {
@@ -306,5 +307,5 @@ export function addStoneLandmarks(group:T.Group) {
   const granite=texture('chipped-granite.webp');
   granite.wrapS=granite.wrapT=T.RepeatWrapping;
   addWaymark(group,granite);
-  addSill(group,granite);
+  return addSill(group,granite);
 }

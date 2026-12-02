@@ -1,0 +1,61 @@
+{
+  "stats": {
+    "fps": 6.594462775933765,
+    "p50": 16.700000762939453,
+    "p95": 116.5999984741211,
+    "p99": 5617.18994140625,
+    "frames": 143,
+    "loaded": true,
+    "loadMs": 20218,
+    "cpuSubmitMs": 6.261460911931184,
+    "calls": 101,
+    "triangles": 806306,
+    "textures": 57,
+    "geometries": 148,
+    "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "resolution": [
+      1366,
+      768
+    ],
+    "quality": "medium",
+    "light": "day",
+    "camera": {
+      "id": "falls-top",
+      "name": "Cascade from above",
+      "x": 4,
+      "z": -32,
+      "radius": 15,
+      "pitch": 0.66,
+      "yaw": 0.36,
+      "lift": 0.045
+    },
+    "farmhouse": {
+      "mode": "strategy",
+      "place": "farmhouse",
+      "x": 0,
+      "z": 1.74,
+      "yaw": 0.12,
+      "pitch": -0.075,
+      "eye": [
+        32.26,
+        4.1,
+        12
+      ]
+    },
+    "visit": {
+      "mode": "strategy",
+      "place": "farmhouse",
+      "x": 0,
+      "z": 1.74,
+      "yaw": 0.12,
+      "pitch": -0.075,
+      "eye": [
+        32.26,
+        4.1,
+        12
+      ]
+    },
+    "wheelAngle": 1.38
+  },
+  "errors": []
+}

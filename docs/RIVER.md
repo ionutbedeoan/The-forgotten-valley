@@ -18,6 +18,10 @@ The river shares its centerline, channel width and elevation with the land. Shor
 
 The crest atlas is shared across presets. Instanced gravel density changes with quality, and the camera suppresses gravel above 65 m. The river renderer retains a single reflection target across preset switches. The owner calls its explicit disposal hook on teardown.
 
+At Millrace Falls, the surface and translucent spill sheets share a 416 × 256 rock-height texture. The bake uses the rendered sill triangles and transformed boulder instances, then leaves a short sheltered strip below exposed rocks. The sheets follow the main spill height near the rocks and fan away closer to the pool. The 208 KiB texture is baked once and released with the river. [Before](../evidence/cascade-clearance/before/medium-falls-close.jpg) · [After](../evidence/cascade-clearance/final/medium-falls-close.jpg) · [Above the falls](../evidence/cascade-clearance/final/medium-falls-top.jpg)
+
+The production screenshots cover the close angle on Low, Medium and Ultra, plus two oblique views of the same rocks. The three capture sessions logged no browser errors. The build, lint, 12 world tests, 12 Chrome scenarios and three focused Edge scenarios passed.
+
 ## Source study
 
 The Three.js Water2 implementation derives its local normal from moving source fields, then samples reflection and refraction using a projective transform. The valley uses original moving fields in river coordinates and one reflection pass on Ultra. Lower presets combine a bank approximation with the current HDR sky, sampled at the perturbed reflection direction. [Three.js Water2](https://github.com/mrdoob/three.js/blob/r180/examples/jsm/objects/Water2.js)

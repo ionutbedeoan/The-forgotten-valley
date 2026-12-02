@@ -1,0 +1,61 @@
+{
+  "stats": {
+    "fps": 1.5744237091170168,
+    "p50": 16.700000762939453,
+    "p95": 5133.60009765625,
+    "p99": 13850.7001953125,
+    "frames": 56,
+    "loaded": true,
+    "loadMs": 30168.90000000596,
+    "cpuSubmitMs": 135.14037997269025,
+    "calls": 132,
+    "triangles": 1191754,
+    "textures": 58,
+    "geometries": 148,
+    "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "resolution": [
+      1707,
+      960
+    ],
+    "quality": "ultra",
+    "light": "day",
+    "camera": {
+      "id": "falls-close",
+      "name": "Cascade close-up",
+      "x": 3.85,
+      "z": -31.15,
+      "radius": 8.5,
+      "pitch": 0.16,
+      "yaw": -0.31,
+      "lift": 0.065
+    },
+    "farmhouse": {
+      "mode": "strategy",
+      "place": "farmhouse",
+      "x": 0,
+      "z": 1.74,
+      "yaw": 0.12,
+      "pitch": -0.075,
+      "eye": [
+        32.26,
+        4.1,
+        12
+      ]
+    },
+    "visit": {
+      "mode": "strategy",
+      "place": "farmhouse",
+      "x": 0,
+      "z": 1.74,
+      "yaw": 0.12,
+      "pitch": -0.075,
+      "eye": [
+        32.26,
+        4.1,
+        12
+      ]
+    },
+    "wheelAngle": 1.38
+  },
+  "errors": []
+}
