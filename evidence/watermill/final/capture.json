@@ -1,0 +1,61 @@
+{
+  "stats": {
+    "fps": 59.9954990902558,
+    "p50": 16.700000762939453,
+    "p95": 16.799999237060547,
+    "p99": 16.899999618530273,
+    "frames": 708,
+    "loaded": true,
+    "loadMs": 7853.4000000059605,
+    "cpuSubmitMs": 3.774836135090943,
+    "calls": 123,
+    "triangles": 917570,
+    "textures": 56,
+    "geometries": 153,
+    "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "resolution": [
+      1366,
+      768
+    ],
+    "quality": "medium",
+    "light": "day",
+    "camera": {
+      "id": "mill",
+      "name": "The watermill",
+      "x": -7.5,
+      "z": -25,
+      "radius": 36,
+      "pitch": 0.55,
+      "yaw": 0.54,
+      "lift": 0.065
+    },
+    "farmhouse": {
+      "mode": "inside",
+      "place": "watermill",
+      "x": 0,
+      "z": 2.44860000000011,
+      "yaw": -0.7451999999999999,
+      "pitch": -0.2422,
+      "eye": [
+        -16.55139999999989,
+        4.23,
+        -21.2
+      ]
+    },
+    "visit": {
+      "mode": "inside",
+      "place": "watermill",
+      "x": 0,
+      "z": 2.44860000000011,
+      "yaw": -0.7451999999999999,
+      "pitch": -0.2422,
+      "eye": [
+        -16.55139999999989,
+        4.23,
+        -21.2
+      ]
+    },
+    "wheelAngle": 1.38
+  },
+  "errors": []
+}

@@ -28,8 +28,8 @@ import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-600.css';
 import './style.css';
 import { views, trailhead, type View } from './engine/camera';
-import { Valley, farmhouseLandmark, landmarks } from './engine/valley';
-import type { FarmMode } from './engine/farm-visit';
+import { Valley, farmhouseLandmark, landmarks, millLandmark } from './engine/valley';
+import type { VisitMode, VisitPlace } from './engine/building-visit';
 import { ValleyMap } from './valley-map';
 import { RiverSound } from './engine/sound';
 import { readSettings, saveSettings, qualityNames, lightNames } from './engine/settings';
@@ -46,7 +46,7 @@ declare global {
     };
   }
 }
-const pages = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const pages = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 const review = new URLSearchParams(location.search);
 const cameraHints = [
   ['W A S D / arrows', 'Move'],
@@ -88,7 +88,13 @@ function App() {
   const [hidden, setHidden] = useState(false),
     [spot, setSpot] = useState(-1),
     [selected, select] = useState<number | null>(null);
-  const [farmMode, setFarmMode] = useState<FarmMode>('strategy');
+  const [{ place: visitPlace, mode: visitMode }, setVisit] = useState<{ place: VisitPlace; mode: VisitMode }>(
+    {
+      place: 'farmhouse',
+      mode: 'strategy',
+    },
+  );
+  const atMill = visitPlace === 'watermill';
   const [showMarkers, setShowMarkers] = useState(true),
     [performanceOpen, setPerformanceOpen] = useState(false),
     [stats, setStats] = useState('');
@@ -113,7 +119,7 @@ function App() {
         setHidden(false);
         setSpot(-1);
         select(null);
-        setFarmMode('strategy');
+        setVisit({ place: 'farmhouse', mode: 'strategy' });
       }
       setSmall(mq.matches);
     };
@@ -142,7 +148,7 @@ function App() {
             status: setStatus,
             warning: setWarning,
             inspect: select,
-            farmMode: setFarmMode,
+            visitMode: (place, mode) => setVisit({ place, mode }),
             marker(i, x, y, visible) {
               const el = pins.current[i];
               if (el) {
@@ -262,9 +268,9 @@ function App() {
         if (hidden) setHidden(false);
         else if (selected !== null) select(null);
         else setPanel('pause');
-      } else if (e.code === 'KeyM' && farmMode === 'strategy') setPanel('map');
+      } else if (e.code === 'KeyM' && visitMode === 'strategy') setPanel('map');
       else if (e.code === 'KeyH') setHidden(!hidden);
-      else if (e.code === 'KeyR' && farmMode === 'strategy') {
+      else if (e.code === 'KeyR' && visitMode === 'strategy') {
         setSpot(0);
         engine.current?.camera.goto(0);
         select(null);
@@ -272,14 +278,14 @@ function App() {
     }
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [playing, hidden, selected, panel, farmMode]);
-  function visitFarmhouse() {
+  }, [playing, hidden, selected, panel, visitMode]);
+  function enterBuilding(place: VisitPlace) {
     select(null);
-    engine.current?.farm.enter(matchMedia('(prefers-reduced-motion: reduce)').matches);
+    engine.current?.visit.enter(place, matchMedia('(prefers-reduced-motion: reduce)').matches);
     canvas.current?.focus();
   }
-  function leaveFarmhouse() {
-    engine.current?.farm.leave(matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function leaveBuilding() {
+    engine.current?.visit.leave(matchMedia('(prefers-reduced-motion: reduce)').matches);
     canvas.current?.focus();
   }
   const leave = () => {
@@ -288,7 +294,7 @@ function App() {
     setHidden(false);
     select(null);
     setSpot(-1);
-    engine.current?.farm.restore();
+    engine.current?.visit.restore();
     engine.current?.camera.frame(trailhead, true);
     void sound.current?.set(false);
   };
@@ -330,7 +336,13 @@ function App() {
       <canvas
         ref={canvas}
         tabIndex={0}
-        aria-label={farmMode === 'inside' ? 'Interactive farmhouse interior' : 'Interactive alpine valley'}
+        aria-label={
+          visitMode === 'inside'
+            ? atMill
+              ? 'Interactive watermill route'
+              : 'Interactive farmhouse interior'
+            : 'Interactive alpine valley'
+        }
       />
       {!playing && <div className="scrim" />}
       {!hidden && (
@@ -397,7 +409,7 @@ function App() {
             </section>
           ) : (
             <>
-              {showMarkers && !panel && farmMode === 'strategy' && (
+              {showMarkers && !panel && visitMode === 'strategy' && (
                 <div className="pins">
                   {landmarks.map((v, i) => (
                     <button
@@ -415,7 +427,7 @@ function App() {
                   ))}
                 </div>
               )}
-              {selected !== null && !panel && farmMode === 'strategy' && (
+              {selected !== null && !panel && visitMode === 'strategy' && (
                 <article className="note">
                   <div className="note-line">
                     <span className="micro">
@@ -427,25 +439,40 @@ function App() {
                   </div>
                   <h2>{landmarks[selected].name}</h2>
                   <p>{landmarks[selected].text}</p>
-                  {selected === farmhouseLandmark && (
-                    <button className="primary farmhouse-entry" onClick={visitFarmhouse}>
-                      <DoorOpen size={17} /> Enter farmhouse <ArrowRight size={17} />
+                  {(selected === farmhouseLandmark || selected === millLandmark) && (
+                    <button
+                      className="primary farmhouse-entry"
+                      onClick={() => enterBuilding(selected === millLandmark ? 'watermill' : 'farmhouse')}
+                    >
+                      <DoorOpen size={17} />{' '}
+                      {selected === millLandmark ? 'Walk to the watermill' : 'Enter farmhouse'}{' '}
+                      <ArrowRight size={17} />
                     </button>
                   )}
                 </article>
               )}
-              {farmMode === 'inside' && !panel && (
-                <section className="farmhouse-room" aria-label="Farmhouse controls">
-                  <h2>The forgotten farmhouse</h2>
+              {visitMode === 'inside' && !panel && (
+                <section
+                  className="farmhouse-room"
+                  aria-label={atMill ? 'Watermill controls' : 'Farmhouse controls'}
+                >
+                  <h2>{atMill ? landmarks[millLandmark].name : landmarks[farmhouseLandmark].name}</h2>
                   <p>WASD to walk · Drag to look</p>
-                  <button className="primary" onClick={leaveFarmhouse}>
-                    <DoorOpen size={17} /> Leave farmhouse
+                  {atMill && (
+                    <p>Follow the open doorway to the millstones. Cross the bridge back to return.</p>
+                  )}
+                  <button className="primary" onClick={leaveBuilding}>
+                    <DoorOpen size={17} /> {atMill ? 'Leave watermill' : 'Leave farmhouse'}
                   </button>
                 </section>
               )}
-              {(farmMode === 'entering' || farmMode === 'leaving') && (
+              {(visitMode === 'entering' || visitMode === 'leaving') && (
                 <p className="farmhouse-travel" role="status">
-                  {farmMode === 'entering' ? 'Approaching the farmhouse…' : 'Returning to the valley…'}
+                  {visitMode === 'entering'
+                    ? atMill
+                      ? 'Approaching the bridge…'
+                      : 'Approaching the farmhouse…'
+                    : 'Returning to the valley…'}
                 </p>
               )}
             </>
@@ -453,7 +480,7 @@ function App() {
           <footer>
             {playing ? (
               <div className="hud-tools">
-                {farmMode === 'strategy' && (
+                {visitMode === 'strategy' && (
                   <button onClick={() => setPanel('map')} title="Valley map" aria-label="Valley map">
                     <Map />
                   </button>
@@ -461,7 +488,7 @@ function App() {
                 <button onClick={() => setPanel('guide')} title="Field guide" aria-label="Field guide">
                   <BookOpen />
                 </button>
-                {farmMode === 'strategy' && (
+                {visitMode === 'strategy' && (
                   <button
                     aria-pressed={showMarkers}
                     onClick={() => {
@@ -488,7 +515,7 @@ function App() {
                 <span>{lightNames[settings.light]}</span>
               </div>
             )}
-            {farmMode === 'strategy' && viewSelector}
+            {visitMode === 'strategy' && viewSelector}
           </footer>
         </>
       )}
@@ -592,12 +619,14 @@ function App() {
         {panel === 'guide' && (
           <>
             <p>
-              {farmMode === 'inside'
-                ? 'Walk through the open door or choose Leave farmhouse to return.'
-                : 'Follow the river and inspect the map pins to read your grandfather’s field notes. Select the farmhouse to visit its interior.'}
+              {visitMode === 'inside'
+                ? atMill
+                  ? 'Cross the bridge to visit the watermill. Return across it or choose Leave watermill.'
+                  : 'Walk through the open door or choose Leave farmhouse to return.'
+                : 'Follow the river and inspect the map pins to read your grandfather’s field notes. Visit the farmhouse interior or walk across the bridge to the watermill.'}
             </p>
             <dl>
-              {(farmMode === 'inside' ? farmhouseHints : cameraHints).map(([key, act]) => (
+              {(visitMode === 'inside' ? farmhouseHints : cameraHints).map(([key, act]) => (
                 <div key={act}>
                   <dt>{act}</dt>
                   <dd>{key}</dd>

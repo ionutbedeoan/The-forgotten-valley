@@ -10,4 +10,4 @@
 | VI · Secrets of the Valley | Caves, forgotten buildings, peaceful puzzles, map clues, journals and quest discoveries. |
 | VII · The Valley Reborn | Complete campaign, advanced economy and trade, regional development, saves, balancing and release polish. |
 
-For the next chapter, prototype the farmhouse at the reserved meadow scale and verify the passage from strategy view to an accessible interior. Obtain approval for that phase before implementation.
+Chapter II now includes the farmhouse interior and the walkable watermill crossing. The barn and workshop are still open in this chapter. [Progress](PROGRESS.md)

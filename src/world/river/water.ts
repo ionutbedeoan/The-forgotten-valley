@@ -277,7 +277,7 @@ export function makeWater(obstacles: Obstacle[]) {
     uniforms.uMirror.value.copy(mirrorMaterial.uniforms.textureMatrix.value).multiply(toLocal);
   };
   return {
-    mesh,sheets,
+    mesh,sheets, ripples: normalMap,
     update(time: number) { uniforms.uTime.value = time; sheets.material.uniforms.uTime.value=time; },
     setQuality(q: RiverQuality) { uniforms.uQuality.value = q === 'ultra' ? 2 : q === 'medium' ? 1 : 0; frame = 0; },
     setSun(direction: T.Vector3, color: T.Color) { uniforms.uSun.value.copy(direction).normalize(); uniforms.uSunColor.value.copy(color); sheets.material.uniforms.uTint.value.copy(color); },

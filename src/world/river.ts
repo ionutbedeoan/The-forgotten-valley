@@ -16,7 +16,7 @@ export function createRiver(seed: number) {
   const water = makeWater(wakes);
   group.add(water.mesh,water.sheets);
   return {
-    group, footprints,
+    group, footprints, ripples: water.ripples,
     update(time: number, camera: T.Camera) {
       water.update(time);
       gravelMesh.visible = camera.position.y < 65;

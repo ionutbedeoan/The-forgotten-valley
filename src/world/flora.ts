@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { forestDensity, heightAt, pathDistance, riverCenter, riverDistance, riverWidth } from './land'
 import { farmSite, isFarmGroundCleared } from './farm-site'
+import { isMillGroundCleared, millSite } from './mill-site'
 import { occlusionNorthOffset, occlusionSpan } from './contact-shading'
 import { overlook, tarn } from './valley-layout'
 
@@ -257,6 +258,8 @@ function bladeMaterial(time: {value:number}, limit: {value:number}) {
       #include <clipping_planes_fragment>
       vec2 house = abs(vValleyBlade - vec2(${farmSite.x.toFixed(2)},${farmSite.z.toFixed(2)}));
       if (house.x < ${farmSite.halfDepth.toFixed(2)} && house.y < ${farmSite.halfWidth.toFixed(2)}) discard;
+      vec2 mill = abs(vValleyBlade - vec2(${millSite.x.toFixed(2)},${millSite.z.toFixed(2)}));
+      if (mill.x < 3.6 && mill.y < 3.94) discard;
     `).replace('#include <normal_fragment_begin>',
       '#include <normal_fragment_begin>\nnormal *= faceDirection;')
   }
@@ -429,7 +432,7 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
       }
       transform.position.set(p.x, p.y, p.z)
       const width = p.tile !== undefined ? (p.tile === 3 ? 1.8 : p.tile === 2 ? .98 : 1.48) : aspect
-      const size = isHerb && isFarmGroundCleared(p.x,p.z) ? .0001 : p.size
+      const size = isHerb && (isFarmGroundCleared(p.x,p.z) || isMillGroundCleared(p.x,p.z)) ? .0001 : p.size
       transform.scale.set(size * width, size, size * width)
       transform.updateMatrix()
       mesh.setMatrixAt(index, transform.matrix)
@@ -541,7 +544,7 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
       for (let i = 0; i < 2450; i++) {
         const x = (cx + r()) * 42, z = (cz + r()) * 42
         const edge = riverDistance(x, z)
-        if (edge < -.14 || pathDistance(x, z) < 1.0 + r() * .53) continue
+        if (edge < -.14 || pathDistance(x, z) < 1.0 + r() * .53 || isMillGroundCleared(x,z)) continue
         const forest = forestDensity(x, z)
         const patch = Math.sin(.18 * x + Math.cos(z * .13) * 1.6) * Math.cos(.20 * z - Math.sin(x * .08))
         const damp = edge < 1.1 + (patch + 1) * 1.3

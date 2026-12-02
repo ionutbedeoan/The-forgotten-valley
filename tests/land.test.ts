@@ -14,6 +14,15 @@ import { bakeGroundOcclusion, occlusionSpan, occlusionNorthOffset } from '../src
 import { northTrailDistance, overlook, tarn, valleyBounds } from '../src/world/valley-layout';
 import { eastTrailX } from '../src/world/land';
 import { farmSite, roomAllows, furnishings, farmPathDistance } from '../src/world/farm-site';
+import {
+  flumeClearance,
+  millAllows,
+  millArrivalZ,
+  millExitZ,
+  millObstacles,
+  millSite,
+  millWheel,
+} from '../src/world/mill-site';
 
 describe('world surfaces in metres', () => {
   it('keeps both shorelines at the visual water level with a submerged channel', () => {
@@ -46,7 +55,7 @@ describe('world surfaces in metres', () => {
         return [heightAt(x, z), density, pathDistance(x, z)];
       });
     expect(sample()).toEqual(sample());
-    expect(new Set(views.map((v) => v.id)).size).toBe(8);
+    expect(new Set(views.map((v) => v.id)).size).toBe(9);
   });
   it('supplies safe defaults if local storage is unavailable', () =>
     expect(readSettings()).toEqual(initialSettings));
@@ -103,5 +112,24 @@ describe('world surfaces in metres', () => {
     }
     expect(valleyBounds.east - valleyBounds.west).toBe(200);
     expect(valleyBounds.south - valleyBounds.north).toBe(240);
+  });
+  it('connects both banks to the mill threshold on one level, with clear wheel and flume beds', () => {
+    const { x, z, floor, bridgeStart, bridgeEnd, halfDepth } = millSite;
+    expect(riverDistance(bridgeStart, z)).toBeGreaterThan(2);
+    expect(riverDistance(bridgeEnd, z)).toBeGreaterThan(2);
+    expect(heightAt(bridgeEnd, z)).toBeCloseTo(floor - 0.1, 2);
+    expect(heightAt(x + halfDepth, z)).toBeLessThan(floor);
+    expect(heightAt(millWheel.x, millWheel.z)).toBeLessThan(millWheel.y - millWheel.radius);
+    const flume = flumeClearance(-8.52, -28.35)!;
+    expect(flume.distance).toBeCloseTo(0);
+    expect(heightAt(-8.52, -28.35)).toBeLessThanOrEqual(flume.floor);
+  });
+  it('keeps the complete bridge to mill route traversable and rejects sides and machinery', () => {
+    for (let z = -2; z < millExitZ; z += 0.07) expect(millAllows(0, z)).toBe(true);
+    expect(millAllows(0, millArrivalZ)).toBe(true);
+    expect(millAllows(1.05, 14)).toBe(false);
+    expect(millAllows(0.75, millSite.halfDepth)).toBe(false);
+    expect(millAllows(-0.82, millSite.halfDepth + 0.96)).toBe(false);
+    for (const prop of millObstacles) expect(millAllows(prop.x, prop.z)).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { farmPathDistance } from './farm-site';
+import { flumeClearance, isMillGroundCleared, millPathDistance, millSite, millWheel } from './mill-site';
 import { northTrailDistance, overlook, tarn } from './valley-layout';
 import ridge from './ridge-data.json';
 import surveyProfile from './survey-profile.json';
@@ -58,6 +59,7 @@ export function pathDistance(x: number, z: number) {
     Math.hypot(x - eastTrailX(z), Math.max(0, -z - 78)),
     Math.hypot(x - west, Math.max(-z - 56, z - 10, 0)),
     farmPathDistance(x,z) * 1.75,
+    millPathDistance(x,z) * 1.25,
     northTrailDistance(x,z),
   );
 }
@@ -67,6 +69,9 @@ function meadow(x: number, z: number) {
 }
 
 export function forestDensity(x: number, z: number) {
+  if (isMillGroundCleared(x,z) || Math.hypot(x - millSite.x, z - millSite.z) < 9.8 ||
+      Math.hypot(x - millWheel.x, z - millWheel.z) < 8.6) return 0;
+  if (z > -35.35 && z < -25.23 && (flumeClearance(x,z)?.distance ?? Infinity) < 4.8) return 0;
   const dry = smooth(1.0, 7.2, riverDistance(x, z));
   if (dry === 0) return 0;
   const grove = noise(x * 0.035 + 19, z * 0.035 - 7);
@@ -140,7 +145,25 @@ function surveyFrame(angle: number) {
 }
 
 export function heightAt(x: number, z: number) {
-  const original = baseHeight(x,z), distance = Math.hypot(x,z);
+  let original = baseHeight(x,z);
+  if (x > -25 && x < 14.6 && Math.abs(z - millSite.z) < 6.7) {
+    const pad = (1 - smooth(3.2, 5.2, Math.abs(x - millSite.x))) *
+      (1 - smooth(3.7, 5.7, Math.abs(z - millSite.z)));
+    original = mix(original, millSite.floor - 0.17, pad);
+    const bed = (1 - smooth(1.75, 2.65, Math.abs(z - millWheel.z))) *
+      smooth(-16.1, -15.16, x) * (1 - smooth(-1.6, 0, x - riverCenter(z) + riverWidth(z)));
+    original = mix(original, Math.min(original, -.15), bed);
+    const east = smooth(6.7, 8.2, x) * (1 - smooth(1.23, 3.0, Math.abs(z - millSite.z)));
+    original = mix(original, mix(millSite.floor - 0.1, original, smooth(8.15, 14.5, x)), east);
+  }
+  if (x > -16 && x < 3.5 && z > -35.35 && z < -25.23) {
+    const flume = flumeClearance(x, z);
+    if (flume) {
+      const bank = smooth(0, .8, riverDistance(x,z));
+      original = mix(original, Math.min(original, flume.floor), (1 - smooth(.69, 1.5, flume.distance)) * bank);
+    }
+  }
+  const distance = Math.hypot(x,z);
   if (distance < 122) return original;
   const u = .5+(Math.atan2(x,-z)-.19)/2.22;
   const blend = smooth(122,214,distance) * (1.-smooth(.36,.50,Math.abs(u-.5))) * (1-northFloor(x,z));

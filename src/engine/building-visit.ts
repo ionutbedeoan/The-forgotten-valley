@@ -7,13 +7,38 @@ import {
   interiorArrivalZ,
   roomAllows,
 } from '../world/farm-site';
+import { millAllows, millArrivalZ, millExitZ, millRoofAt, millSite } from '../world/mill-site';
 import { heightAt } from '../world/land';
 import type { ValleyCamera, View } from './camera';
 
-export type FarmMode = 'strategy' | 'entering' | 'inside' | 'leaving';
+export type VisitMode = 'strategy' | 'entering' | 'inside' | 'leaving';
+export type VisitPlace = 'farmhouse' | 'watermill';
 const travelSeconds = 2.04;
 const eye = 1.59;
-const roomYaw = 0.12;
+const plans = {
+  farmhouse: {
+    site: farmSite,
+    outward: -1,
+    approachZ: 7.6,
+    arrivalZ: interiorArrivalZ,
+    yaw: 0.12,
+    allows: roomAllows,
+    exit: exitThreshold,
+    exitWidth: doorPassage,
+    speed: 2.35,
+  },
+  watermill: {
+    site: millSite,
+    outward: 1,
+    approachZ: millArrivalZ,
+    arrivalZ: millArrivalZ,
+    yaw: 0,
+    allows: millAllows,
+    exit: millExitZ,
+    exitWidth: millSite.bridgeHalfWidth - 0.35,
+    speed: 3,
+  },
+};
 const movement = new Set([
   'KeyW',
   'KeyA',
@@ -27,19 +52,20 @@ const movement = new Set([
   'KeyE',
 ]);
 const ease = (value: number) => MathUtils.smoothstep(value, 0, 1);
-const worldPosition = (localX: number, height: number, localZ: number) =>
-  new Vector3(farmSite.x - localZ, farmSite.floor + height, farmSite.z + localX);
-
-export class FarmVisit {
+export class BuildingVisit {
   readonly lens = new PerspectiveCamera(65, 1, 0.055, 1600);
-  mode: FarmMode = 'strategy';
+  mode: VisitMode = 'strategy';
+  place: VisitPlace = 'farmhouse';
+  private get plan() {
+    return plans[this.place];
+  }
   active = false;
   private readonly listeners = new AbortController();
   private readonly keys = new Set<string>();
-  private readonly westPoint = worldPosition(0, eye, 7.6);
-  private readonly arrival = worldPosition(0, eye, interiorArrivalZ);
-  private readonly westRotation = new Quaternion();
-  private readonly eastRotation = new Quaternion();
+  private readonly approachPoint = new Vector3();
+  private readonly arrival = new Vector3();
+  private readonly approachRotation = new Quaternion();
+  private readonly returnRotation = new Quaternion();
   private readonly arrivalRotation = new Quaternion();
   private readonly strategyEye = new Vector3();
   private readonly strategyRotation = new Quaternion();
@@ -49,7 +75,7 @@ export class FarmVisit {
   private pointer: { id: number; x: number; y: number } | null = null;
   private x = 0;
   private z = interiorArrivalZ;
-  private yaw = roomYaw;
+  private yaw = plans.farmhouse.yaw;
   private pitch = -0.075;
   private exitX = 0;
   private exitZ = interiorArrivalZ;
@@ -58,16 +84,9 @@ export class FarmVisit {
   constructor(
     canvas: HTMLCanvasElement,
     private strategy: ValleyCamera,
-    private changed: (mode: FarmMode) => void,
+    private changed: (place: VisitPlace, mode: VisitMode) => void,
   ) {
-    this.westPoint.y = heightAt(this.westPoint.x, this.westPoint.z) + eye + 0.02;
-    this.lens.position.copy(this.westPoint);
-    this.lens.lookAt(this.arrival);
-    this.westRotation.copy(this.lens.quaternion);
-    this.lens.lookAt(this.scratch.copy(this.westPoint).setX(this.westPoint.x - 1));
-    this.eastRotation.copy(this.lens.quaternion);
     this.placeEye();
-    this.arrivalRotation.copy(this.lens.quaternion);
     const options = { signal: this.listeners.signal };
     window.addEventListener(
       'keydown',
@@ -123,23 +142,38 @@ export class FarmVisit {
     this.keys.clear();
     this.pointer = null;
   }
-  private switchMode(mode: FarmMode) {
+  private switchMode(mode: VisitMode) {
     this.mode = mode;
     this.phaseTime = 0;
     this.clear();
-    this.changed(mode);
+    this.changed(this.place, mode);
   }
-  enter(immediate: boolean) {
+  enter(place: VisitPlace, immediate: boolean) {
     if (this.mode !== 'strategy') return;
     this.saved = { ...this.strategy.current };
     this.strategyEye.copy(this.strategy.lens.position);
     this.strategyRotation.copy(this.strategy.lens.quaternion);
     this.strategy.clear();
     this.strategy.active = false;
+    this.place = place;
+    const { site, outward, approachZ, arrivalZ, yaw } = this.plan;
     this.x = 0;
-    this.z = interiorArrivalZ;
-    this.yaw = roomYaw;
+    this.z = arrivalZ;
+    this.yaw = yaw;
     this.pitch = -0.075;
+    this.placeEye();
+    this.arrival.copy(this.lens.position);
+    this.arrivalRotation.copy(this.lens.quaternion);
+    const approachX = site.x + outward * approachZ;
+    const approachY = place === 'farmhouse' ? heightAt(approachX, site.z) + 0.02 : site.floor;
+    this.approachPoint.set(approachX, approachY + eye, site.z);
+    this.lens.position.copy(this.approachPoint);
+    this.lens.lookAt(
+      place === 'farmhouse' ? this.arrival : this.scratch.copy(this.arrival).setX(approachX - 0.9),
+    );
+    this.approachRotation.copy(this.lens.quaternion);
+    this.lens.lookAt(this.scratch.copy(this.approachPoint).setX(approachX + outward));
+    this.returnRotation.copy(this.lens.quaternion);
     if (immediate) {
       this.lens.fov = 65;
       this.lens.updateProjectionMatrix();
@@ -153,13 +187,17 @@ export class FarmVisit {
   }
   leave(immediate: boolean) {
     if (this.mode !== 'inside') return;
-    if (immediate) {
+    if (immediate || (this.place === 'watermill' && this.z < this.plan.site.halfDepth + 1.2)) {
       this.restore();
       return;
     }
     this.exitX = this.x;
     this.exitZ = this.z;
     this.exitRotation.copy(this.lens.quaternion);
+    if (this.place === 'watermill') {
+      this.approachPoint.copy(this.lens.position);
+      this.returnRotation.copy(this.lens.quaternion);
+    }
     this.switchMode('leaving');
   }
   restore() {
@@ -168,20 +206,22 @@ export class FarmVisit {
     if (this.mode !== 'strategy') this.switchMode('strategy');
   }
   private placeEye() {
-    const y = farmSite.floor + eye - 0.15 * MathUtils.smoothstep(this.z, 3.43, 4.14);
-    this.lens.position.set(farmSite.x - this.z, y, farmSite.z + this.x);
-    this.lens.rotation.set(this.pitch, this.yaw - Math.PI / 2, 0, 'YXZ');
+    const { site, outward } = this.plan;
+    const step = this.place === 'farmhouse' ? 0.15 * MathUtils.smoothstep(this.z, 3.43, 4.14) : 0;
+    this.lens.position.set(site.x + outward * this.z, site.floor + eye - step, site.z - outward * this.x);
+    this.lens.rotation.set(this.pitch, this.yaw + (outward * Math.PI) / 2, 0, 'YXZ');
     this.lens.updateMatrixWorld();
   }
   private goThroughDoor(progress: number) {
-    this.lens.position.lerpVectors(this.westPoint, this.arrival, progress);
-    this.lens.quaternion.slerpQuaternions(this.westRotation, this.arrivalRotation, progress);
+    this.lens.position.lerpVectors(this.approachPoint, this.arrival, progress);
+    this.lens.quaternion.slerpQuaternions(this.approachRotation, this.arrivalRotation, progress);
   }
   private approach(progress: number, returning = false) {
-    this.lens.position.lerpVectors(this.strategyEye, this.westPoint, progress);
+    this.lens.position.lerpVectors(this.strategyEye, this.approachPoint, progress);
     this.lens.position.y += Math.sin(Math.PI * progress) * 2.7;
     const { x, z } = this.lens.position;
-    this.lens.position.y = Math.max(this.lens.position.y, heightAt(x, z) + eye, farmRoofAt(x, z) + 0.9);
+    const safeY = Math.max(heightAt(x, z) + eye, farmRoofAt(x, z) + 0.9, millRoofAt(x, z) + 0.9);
+    this.lens.position.y = Math.max(this.lens.position.y, safeY);
     const fov = MathUtils.lerp(this.strategy.lens.fov, 65, progress);
     if (this.lens.fov !== fov) {
       this.lens.fov = fov;
@@ -189,7 +229,7 @@ export class FarmVisit {
     }
     this.lens.quaternion.slerpQuaternions(
       this.strategyRotation,
-      returning ? this.eastRotation : this.westRotation,
+      returning ? this.returnRotation : this.approachRotation,
       progress,
     );
   }
@@ -199,21 +239,34 @@ export class FarmVisit {
       const key = (a: string, b: string) => Number(this.keys.has(a) || this.keys.has(b));
       const walk = key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown');
       const side = key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft');
-      const speed = (2.35 * dt) / Math.max(1, Math.hypot(walk, side));
+      const { speed: metres, allows, exit, exitWidth } = this.plan;
+      const speed = (metres * dt) / Math.max(1, Math.hypot(walk, side));
       this.yaw += (Number(this.keys.has('KeyQ')) - Number(this.keys.has('KeyE'))) * dt * 1.35;
       const sin = Math.sin(this.yaw),
         cos = Math.cos(this.yaw);
       const dx = (-sin * walk + cos * side) * speed,
         dz = (-cos * walk - sin * side) * speed;
-      if (roomAllows(this.x + dx, this.z)) this.x += dx;
-      if (roomAllows(this.x, this.z + dz)) this.z += dz;
+      if (allows(this.x + dx, this.z)) this.x += dx;
+      if (allows(this.x, this.z + dz)) this.z += dz;
       this.placeEye();
-      if (this.z >= exitThreshold && Math.abs(this.x) < doorPassage) this.leave(reducedMotion);
+      if (this.z >= exit && Math.abs(this.x) < exitWidth) this.leave(reducedMotion);
       return;
     }
     if (this.mode === 'strategy') return;
     this.phaseTime += dt;
-    if (this.mode === 'entering') {
+    if (this.place === 'watermill') {
+      const t = ease(this.phaseTime / travelSeconds);
+      if (this.mode === 'entering') {
+        this.approach(t);
+        if (t >= 1) {
+          this.placeEye();
+          this.switchMode('inside');
+        }
+      } else {
+        this.approach(1 - t, true);
+        if (t >= 1) this.restore();
+      }
+    } else if (this.mode === 'entering') {
       const t = this.phaseTime / travelSeconds;
       if (t < 0.42) this.approach(ease(t / 0.42));
       else this.goThroughDoor(ease((t - 0.42) / 0.58));
@@ -226,9 +279,13 @@ export class FarmVisit {
       if (t < 0.55) {
         const x = MathUtils.lerp(this.exitX, 0, ease(t / 0.21));
         const z = MathUtils.lerp(this.exitZ, 7.6, ease((t - 0.16) / 0.39));
-        const y = MathUtils.lerp(farmSite.floor + eye, this.westPoint.y, MathUtils.smoothstep(z, 3.43, 7.6));
+        const y = MathUtils.lerp(
+          farmSite.floor + eye,
+          this.approachPoint.y,
+          MathUtils.smoothstep(z, 3.43, 7.6),
+        );
         this.lens.position.set(farmSite.x - z, y, farmSite.z + x);
-        this.lens.quaternion.slerpQuaternions(this.exitRotation, this.eastRotation, ease(t / 0.25));
+        this.lens.quaternion.slerpQuaternions(this.exitRotation, this.returnRotation, ease(t / 0.25));
       } else this.approach(1 - ease((t - 0.55) / 0.45), true);
       if (t >= 1) this.restore();
     }
@@ -237,6 +294,7 @@ export class FarmVisit {
   stats() {
     return {
       mode: this.mode,
+      place: this.place,
       x: this.x,
       z: this.z,
       yaw: this.yaw,

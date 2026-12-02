@@ -5,10 +5,12 @@ import { createFlora } from '../world/flora';
 import { createHurdles } from '../world/hurdles';
 import { createRiver } from '../world/river';
 import { ValleyCamera, views, trailhead } from './camera';
-import { FarmVisit, type FarmMode } from './farm-visit';
+import { BuildingVisit, type VisitMode, type VisitPlace } from './building-visit';
 import { farmSite } from '../world/farm-site';
 import { createFarmhouse } from '../world/farmhouse';
 import { createNorthTrail } from '../world/north-trail';
+import { createWatermill } from '../world/watermill';
+import { millSite } from '../world/mill-site';
 import { overlook, tarn } from '../world/valley-layout';
 import type { Light, Quality, Settings } from './settings';
 
@@ -63,11 +65,23 @@ export const landmarks = [
     radius: 5,
     text: 'A cairn and a bench mark the end of the survey trail. The notch above the tarn is sketched in your grandfather’s journal.',
   },
+  {
+    ...millSite,
+    y: millSite.floor + 3.9,
+    kind: 'Watermill',
+    radius: 5.5,
+    text: 'The old timber bridge leads to the mill. A wooden race diverts water above the falls to turn the wheel on the west bank.',
+  },
 ];
 export const farmhouseLandmark = 3;
+export const millLandmark = 6;
 const farmBounds = new T.Box3(
   new T.Vector3(farmSite.x - 4, farmSite.floor - 0.25, farmSite.z - 4.8),
   new T.Vector3(farmSite.x + 4, farmSite.floor + 6.9, farmSite.z + 4.8),
+);
+const millBounds = new T.Box3(
+  new T.Vector3(millSite.x - 3.95, millSite.floor - 0.3, millSite.z - 4.3),
+  new T.Vector3(millSite.x + 3.95, millSite.floor + 6.2, millSite.z + 4.3),
 );
 const lighting = {
   morning: {
@@ -117,7 +131,7 @@ export interface ValleyEvents {
   status: (message: string) => void;
   warning: (message: string) => void;
   inspect: (index: number) => void;
-  farmMode: (mode: FarmMode) => void;
+  visitMode: (place: VisitPlace, mode: VisitMode) => void;
   marker: (i: number, x: number, y: number, visible: boolean) => void;
 }
 
@@ -125,8 +139,9 @@ export class Valley {
   readonly renderer: T.WebGLRenderer;
   readonly scene = new T.Scene();
   readonly camera: ValleyCamera;
-  readonly farm: FarmVisit;
+  readonly visit: BuildingVisit;
   readonly house: T.Group;
+  readonly mill: ReturnType<typeof createWatermill>;
   readonly flora: ReturnType<typeof createFlora>;
   readonly river: ReturnType<typeof createRiver>;
   readonly sun = new T.DirectionalLight();
@@ -168,12 +183,12 @@ export class Valley {
     this.renderer.shadowMap.autoUpdate = false;
     this.camera = new ValleyCamera(canvas);
     this.camera.frame(trailhead, true);
-    this.farm = new FarmVisit(canvas, this.camera, (mode) => {
+    this.visit = new BuildingVisit(canvas, this.camera, (place, mode) => {
       this.camera.active = this.input && mode === 'strategy';
-      this.farm.active = this.input && mode === 'inside';
+      this.visit.active = this.input && mode === 'inside';
       this.fitShadow();
       this.resetViewCaches();
-      events.farmMode(mode);
+      events.visitMode(place, mode);
     });
     this.scene.fog = new T.FogExp2(0xc2d5db, 0.00225);
     this.sun.castShadow = true;
@@ -193,6 +208,7 @@ export class Valley {
     const land = createLand(this.flora.footprints, this.river.footprints);
     this.flora.setGroundOcclusion(land.groundOcclusion);
     this.house = createFarmhouse();
+    this.mill = createWatermill(this.river.ripples);
     this.scene.add(
       land,
       this.flora.group,
@@ -200,6 +216,7 @@ export class Valley {
       createHurdles(),
       this.house,
       createNorthTrail(),
+      this.mill.group,
       this.sun,
       this.sun.target,
       this.hemi,
@@ -233,10 +250,14 @@ export class Valley {
           ? ray.intersectObject(this.house).find((v) => farmBounds.containsPoint(v.point))
           : undefined;
         const farmDistance = hit?.distance ?? Infinity;
+        const millHit = ray.ray.intersectsBox(millBounds)
+          ? ray.intersectObject(this.mill.group).find((v) => millBounds.containsPoint(v.point))
+          : undefined;
+        const millDistance = millHit?.distance ?? Infinity;
         // Intersect the actual ground once per click; the ray stops at an intervening hillside.
         for (let distance = 0; distance < 220; distance += 0.5) {
-          if (distance >= farmDistance) {
-            this.events.inspect(farmhouseLandmark);
+          if (distance >= Math.min(farmDistance, millDistance)) {
+            this.events.inspect(farmDistance < millDistance ? farmhouseLandmark : millLandmark);
             break;
           }
           const p = ray.ray.at(distance, this.probe);
@@ -254,7 +275,7 @@ export class Valley {
         e.preventDefault();
         this.contextLost = true;
         this.camera.clear();
-        this.farm.clear();
+        this.visit.clear();
         this.events.status('Graphics paused. Waiting for the browser to restore WebGL.');
       },
       { signal: this.listeners.signal },
@@ -283,15 +304,15 @@ export class Valley {
     this.renderer.setSize(w, h, false);
     this.camera.lens.aspect = w / h;
     this.camera.lens.updateProjectionMatrix();
-    this.farm.lens.aspect = w / h;
-    this.farm.lens.updateProjectionMatrix();
+    this.visit.lens.aspect = w / h;
+    this.visit.lens.updateProjectionMatrix();
   }
   setInput(active: boolean) {
     this.input = active;
-    this.camera.active = active && this.farm.mode === 'strategy';
-    this.farm.active = active && this.farm.mode === 'inside';
+    this.camera.active = active && this.visit.mode === 'strategy';
+    this.visit.active = active && this.visit.mode === 'inside';
     this.camera.clear();
-    this.farm.clear();
+    this.visit.clear();
   }
   applyQuality(q: Quality) {
     this.quality = q;
@@ -308,7 +329,8 @@ export class Valley {
     this.resize();
   }
   private fitShadow() {
-    const radius = this.farm.mode === 'inside' ? 10 : budgets[this.quality].radius;
+    const radius =
+      this.visit.mode === 'inside' && this.visit.place === 'farmhouse' ? 10 : budgets[this.quality].radius;
     Object.assign(this.sun.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius });
     this.sun.shadow.camera.updateProjectionMatrix();
     this.renderer.shadowMap.needsUpdate = true;
@@ -355,7 +377,8 @@ export class Valley {
     this.moveShadow();
   }
   private moveShadow() {
-    const { x, z } = this.farm.mode === 'inside' ? farmSite : this.camera.current;
+    const follow = this.visit.mode === 'strategy' ? this.camera.aim : this.visit.lens.position;
+    const { x, z } = follow;
     if (Math.hypot(x - this.followX, z - this.followZ) < 9) return;
     this.followX = Math.round(x / 4) * 4;
     this.followZ = Math.round(z / 4) * 4;
@@ -379,14 +402,15 @@ export class Valley {
     this.times[this.frames++ % this.times.length] = ms;
     const dt = Math.min(0.1, ms / 1000);
     if (!this.paused) this.elapsed += dt;
-    if (this.farm.mode === 'strategy') this.camera.update(dt);
-    else if (!this.paused) this.farm.update(dt, this.reducedMotion.matches);
+    if (this.visit.mode === 'strategy') this.camera.update(dt);
+    else if (!this.paused) this.visit.update(dt, this.reducedMotion.matches);
     this.moveShadow();
     const t = this.fixedTime ?? this.elapsed;
-    const lens = this.farm.mode === 'strategy' ? this.camera.lens : this.farm.lens;
+    this.mill.update(this.reducedMotion.matches ? 0 : t);
+    const lens = this.visit.mode === 'strategy' ? this.camera.lens : this.visit.lens;
     this.flora.update(t, lens);
     this.river.update(t, lens);
-    if (this.markers && this.farm.mode === 'strategy')
+    if (this.markers && this.visit.mode === 'strategy')
       landmarks.forEach((v, i) => {
         this.probe.set(v.x, v.y, v.z).project(this.camera.lens);
         const { x, y, z } = this.probe;
@@ -414,6 +438,7 @@ export class Valley {
     const mean = times.reduce((a, b) => a + b, 0) / Math.max(1, times.length);
     const p = (n: number) => times[Math.min(times.length - 1, Math.floor(times.length * n))] ?? 0;
     const info = this.renderer.info;
+    const visit = this.visit.stats();
     return {
       fps: 1000 / mean,
       p50: p(0.5),
@@ -432,7 +457,9 @@ export class Valley {
       quality: this.quality,
       light: this.light,
       camera: { ...this.camera.current },
-      farmhouse: this.farm.stats(),
+      farmhouse: visit,
+      visit,
+      wheelAngle: this.mill.wheel.rotation.x,
     };
   }
   dispose() {
@@ -441,7 +468,7 @@ export class Valley {
     this.listeners.abort();
     this.observer.disconnect();
     this.camera.dispose();
-    this.farm.dispose();
+    this.visit.dispose();
     const done = new Set<T.Texture | T.Material | T.BufferGeometry>();
     this.scene.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return;

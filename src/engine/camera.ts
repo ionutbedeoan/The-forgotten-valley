@@ -1,6 +1,7 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { heightAt, riverCenter } from '../world/land';
 import { farmRoofAt } from '../world/farm-site';
+import { millRoofAt } from '../world/mill-site';
 import { overlook, tarn, valleyBounds } from '../world/valley-layout';
 
 export interface View {
@@ -41,6 +42,7 @@ export const views: View[] = [
   },
   { id: 'tarn', name: tarn.name, x: 12, z: -126, radius: 29, pitch: 0.46, yaw: 1.98, lift: 0.03 },
   { id: 'north-rest', name: overlook.name, x: 44, z: -147, radius: 34, pitch: 0.34, yaw: 2.4, lift: 0.15 },
+  { id: 'mill', name: 'The watermill', x: -7.5, z: -25, radius: 36, pitch: 0.55, yaw: 0.54, lift: 0.065 },
 ];
 export const trailhead: View = {
   id: 'trailhead',
@@ -189,6 +191,7 @@ export class ValleyCamera {
       this.aim.y + radius * Math.sin(pitch),
       heightAt(px, pz) + 2.4,
       farmRoofAt(px, pz) + 0.9,
+      millRoofAt(px, pz) + 0.9,
     );
     this.lens.position.set(px, py, pz);
     this.lens.lookAt(x, this.aim.y + radius * this.current.lift, z);
