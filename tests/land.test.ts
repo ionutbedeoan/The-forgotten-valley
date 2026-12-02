@@ -16,6 +16,9 @@ import { northTrailDistance, overlook, tarn, valleyBounds } from '../src/world/v
 import { eastTrailX } from '../src/world/land';
 import { farmSite, roomAllows, furnishings, farmPathDistance } from '../src/world/farm-site';
 import { bakeCascadeClearance, cascadeBounds } from '../src/world/river/cascade-clearance';
+import { barn, barnDoor, farmyardStart, pen } from '../src/world/barn-site';
+import { createNavigation, findRoute, walkStarts } from '../src/world/navigation';
+import { compileSettlement, settleAt } from '../src/world/settlement-plan';
 import {
   flumeClearance,
   millAllows,
@@ -82,7 +85,7 @@ describe('world surfaces in metres', () => {
         return [heightAt(x, z), density, pathDistance(x, z)];
       });
     expect(sample()).toEqual(sample());
-    expect(new Set(views.map((v) => v.id)).size).toBe(9);
+    expect(new Set(views.map((v) => v.id)).size).toBe(10);
   });
   it('supplies safe defaults if local storage is unavailable', () =>
     expect(readSettings()).toEqual(initialSettings));
@@ -158,5 +161,42 @@ describe('world surfaces in metres', () => {
     expect(millAllows(0.75, millSite.halfDepth)).toBe(false);
     expect(millAllows(-0.82, millSite.halfDepth + 0.96)).toBe(false);
     for (const prop of millObstacles) expect(millAllows(prop.x, prop.z)).toBe(false);
+  });
+});
+
+describe('farmyard and settlement navigation', () => {
+  const nav = createNavigation();
+  it('connects the house, both barn doors, open stall and pen entrance', () => {
+    expect(nav.segment([31.5, 12], [farmyardStart.x, farmyardStart.z])).toBe(true);
+    expect(nav.segment([farmyardStart.x, farmyardStart.z], [29.72, 17])).toBe(true);
+    expect(nav.segment([29.72, 17], [barn.x, 17])).toBe(true);
+    expect(nav.segment([barn.x, 17], [barn.x, 29])).toBe(true);
+    expect(nav.segment([barn.x, 20.86], [31.8, 20.86])).toBe(true);
+    expect(nav.surface(barn.x + 2.2, barnDoor.north)).toBeUndefined();
+    expect(nav.surface(barn.x + 3, 23.5)).toBeUndefined();
+    expect(nav.surface(pen.east, 32)).toBeUndefined();
+    expect(nav.surface(riverCenter(-32), -32)).toBeUndefined();
+  });
+  it('solves all six daily routes and preserves walkable positions over a full day', () => {
+    const plan = compileSettlement(nav);
+    expect(plan).toHaveLength(6);
+    for (const resident of plan) {
+      expect(resident.legs.every(Boolean)).toBe(true);
+      for (let hour = 0; hour < 24; hour += 0.08) {
+        const state = settleAt(resident, hour);
+        expect(nav.surface(state.x, state.z)).not.toBeUndefined();
+      }
+    }
+    const miller = plan.find((a) => a.id === 'ansel')!;
+    expect(settleAt(miller, 7).activity).toBe('walk');
+    expect(settleAt(miller, 9.5).activity).toBe('mill');
+    expect(settleAt(miller, 23.2).activity).toBe('rest');
+  });
+  it('connects the meadow footpath to the tarn and the northern overlook', () => {
+    const yard = [farmyardStart.x, farmyardStart.z] as const;
+    const tarnside = [walkStarts.tarn.x, walkStarts.tarn.z] as const;
+    const rest = [walkStarts['north-rest'].x, walkStarts['north-rest'].z] as const;
+    expect(findRoute(nav, yard, tarnside)?.at(-1)).toEqual(tarnside);
+    expect(findRoute(nav, tarnside, rest)?.at(-1)).toEqual(rest);
   });
 });

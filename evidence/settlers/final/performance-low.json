@@ -1,0 +1,39 @@
+{
+  "browser": "158.0.8127.88",
+  "viewport": [
+    1366,
+    768
+  ],
+  "quality": "low",
+  "samples": [
+    {
+      "view": "farmyard",
+      "seconds": 8.0003,
+      "fps": 59.997750084371845,
+      "p95": 16.80000000000291,
+      "p99": 16.900000000001455,
+      "drawCalls": 119,
+      "triangles": 773182,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1120,
+        629
+      ]
+    },
+    {
+      "view": "paddock",
+      "seconds": 8.000599999999999,
+      "fps": 59.9955003374747,
+      "p95": 16.80000000000291,
+      "p99": 17,
+      "drawCalls": 94,
+      "triangles": 677830,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1120,
+        629
+      ]
+    }
+  ],
+  "errors": []
+}

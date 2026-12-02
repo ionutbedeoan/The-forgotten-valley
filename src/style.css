@@ -604,6 +604,42 @@ dialog h2 {
   max-width: 325px;
   margin: 12px auto 0;
 }
+.settlement-clock {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.settlement-roster {
+  padding: 0.5rem 0 0;
+  margin: 0.1rem 0 0;
+  list-style: none;
+}
+.settlement-roster li {
+  display: grid;
+  grid-template-columns: minmax(5rem, 0.73fr) 1.27fr;
+  gap: 0.75rem;
+  border-top: 1px solid #e8dec627;
+  padding: 0.6rem 0;
+}
+.settlement-roster strong,
+.settlement-roster small {
+  display: block;
+}
+.settlement-roster small {
+  opacity: 0.73;
+  margin-top: 0.11rem;
+}
+.resident-note {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.48rem;
+}
+.resident-note kbd {
+  font: inherit;
+  opacity: 0.72;
+}
 fieldset {
   margin: 0 0 19px;
   padding: 0;

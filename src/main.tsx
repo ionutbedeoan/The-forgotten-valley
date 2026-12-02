@@ -11,6 +11,7 @@ import {
   Compass,
   DoorOpen,
   EyeOff,
+  Footprints,
   Map,
   MapPin,
   Menu,
@@ -18,6 +19,7 @@ import {
   Settings2,
   SlidersHorizontal,
   Sun,
+  UsersRound,
   Volume2,
   VolumeX,
   X,
@@ -28,14 +30,23 @@ import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-600.css';
 import './style.css';
 import { views, trailhead, type View } from './engine/camera';
-import { Valley, farmhouseLandmark, landmarks, millLandmark } from './engine/valley';
+import { Valley, barnLandmark, farmhouseLandmark, landmarks, millLandmark } from './engine/valley';
 import type { VisitMode, VisitPlace } from './engine/building-visit';
 import { ValleyMap } from './valley-map';
 import { RiverSound } from './engine/sound';
 import { readSettings, saveSettings, qualityNames, lightNames } from './engine/settings';
 import type { Settings } from './engine/settings';
 
-type Panel = 'settings' | 'guide' | 'pause' | 'map' | null;
+type Panel = 'settings' | 'guide' | 'pause' | 'map' | 'settlement' | 'resident' | null;
+type Nearby = NonNullable<ReturnType<Valley['settlement']['nearby']>>;
+const panelTitles = {
+  settings: 'Settings',
+  guide: 'Field guide',
+  pause: 'Valley paused',
+  map: 'Valley map',
+  settlement: 'The first settlers',
+  resident: 'Field note',
+};
 declare global {
   interface Window {
     valleyReview?: {
@@ -43,10 +54,11 @@ declare global {
       view: (i: number) => void;
       pose: (view: View) => void;
       freeze: (t: number | undefined) => void;
+      settlementHour: (hour: number | undefined) => void;
     };
   }
 }
-const pages = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+const pages = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const review = new URLSearchParams(location.search);
 const cameraHints = [
   ['W A S D / arrows', 'Move'],
@@ -56,6 +68,8 @@ const cameraHints = [
   ['Scroll', 'Zoom'],
   ['R', 'Reset view'],
   ['M', 'Open valley map'],
+  ['F', 'Explore on foot'],
+  ['J', 'Open settlement journal'],
   ['H', 'Hide interface'],
   ['Esc', 'Pause / return'],
 ];
@@ -95,6 +109,16 @@ function App() {
     },
   );
   const atMill = visitPlace === 'watermill';
+  const onFoot = visitPlace === 'valley';
+  const [roster, setRoster] = useState<ReturnType<Valley['settlement']['stats']>>();
+  const [nearby, setNearby] = useState<Nearby>();
+  const [resident, setResident] = useState<Nearby>();
+  const dialogTitle =
+    panel === 'resident'
+      ? (resident?.name ?? panelTitles.resident)
+      : panel
+        ? panelTitles[panel]
+        : panelTitles.settings;
   const [showMarkers, setShowMarkers] = useState(true),
     [performanceOpen, setPerformanceOpen] = useState(false),
     [stats, setStats] = useState('');
@@ -178,6 +202,7 @@ function App() {
             freeze: (t) => {
               world.fixedTime = t;
             },
+            settlementHour: (hour) => world.settlement.setHour(hour),
           };
         }
       } catch (error) {
@@ -217,6 +242,19 @@ function App() {
     }, 750);
     return () => clearInterval(t);
   }, [performanceOpen]);
+  useEffect(() => {
+    const walking = playing && onFoot && visitMode === 'inside' && !panel && !hidden;
+    const world = engine.current;
+    if (!world || (!walking && panel !== 'settlement')) return;
+    function refresh() {
+      if (!world) return;
+      if (walking) setNearby(world.settlement.nearby(world.visit.lens));
+      if (panel === 'settlement') setRoster(world.settlement.stats());
+    }
+    refresh();
+    const id = window.setInterval(refresh, panel === 'settlement' ? 700 : 290);
+    return () => window.clearInterval(id);
+  }, [playing, onFoot, visitMode, panel, hidden]);
   useEffect(() => {
     if (panel) {
       if (!dialog.current?.open) {
@@ -268,7 +306,12 @@ function App() {
         if (hidden) setHidden(false);
         else if (selected !== null) select(null);
         else setPanel('pause');
-      } else if (e.code === 'KeyM' && visitMode === 'strategy') setPanel('map');
+      } else if (e.code === 'KeyM' && (visitMode === 'strategy' || onFoot)) setPanel('map');
+      else if (e.code === 'KeyF') {
+        if (visitMode === 'strategy') enterBuilding('valley');
+        else if (onFoot) leaveBuilding();
+      } else if (e.code === 'KeyJ') setPanel('settlement');
+      else if (e.code === 'KeyI' && onFoot && visitMode === 'inside') openResident();
       else if (e.code === 'KeyH') setHidden(!hidden);
       else if (e.code === 'KeyR' && visitMode === 'strategy') {
         setSpot(0);
@@ -278,15 +321,23 @@ function App() {
     }
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [playing, hidden, selected, panel, visitMode]);
-  function enterBuilding(place: VisitPlace) {
+  }, [playing, hidden, selected, panel, visitMode, onFoot]);
+  function enterBuilding(place: VisitPlace, forceYard = false) {
     select(null);
-    engine.current?.visit.enter(place, matchMedia('(prefers-reduced-motion: reduce)').matches);
+    engine.current?.visit.enter(place, matchMedia('(prefers-reduced-motion: reduce)').matches, forceYard);
     canvas.current?.focus();
   }
   function leaveBuilding() {
     engine.current?.visit.leave(matchMedia('(prefers-reduced-motion: reduce)').matches);
     canvas.current?.focus();
+  }
+  function openResident() {
+    const world = engine.current;
+    const actor = world?.settlement.nearby(world.visit.lens);
+    if (actor) {
+      setResident(actor);
+      setPanel('resident');
+    }
   }
   const leave = () => {
     setPlaying(false);
@@ -338,9 +389,11 @@ function App() {
         tabIndex={0}
         aria-label={
           visitMode === 'inside'
-            ? atMill
-              ? 'Interactive watermill route'
-              : 'Interactive farmhouse interior'
+            ? onFoot
+              ? 'Interactive valley on foot'
+              : atMill
+                ? 'Interactive watermill route'
+                : 'Interactive farmhouse interior'
             : 'Interactive alpine valley'
         }
       />
@@ -439,13 +492,28 @@ function App() {
                   </div>
                   <h2>{landmarks[selected].name}</h2>
                   <p>{landmarks[selected].text}</p>
-                  {(selected === farmhouseLandmark || selected === millLandmark) && (
+                  {(selected === farmhouseLandmark ||
+                    selected === millLandmark ||
+                    selected === barnLandmark) && (
                     <button
                       className="primary farmhouse-entry"
-                      onClick={() => enterBuilding(selected === millLandmark ? 'watermill' : 'farmhouse')}
+                      onClick={() =>
+                        enterBuilding(
+                          selected === barnLandmark
+                            ? 'valley'
+                            : selected === millLandmark
+                              ? 'watermill'
+                              : 'farmhouse',
+                          selected === barnLandmark,
+                        )
+                      }
                     >
                       <DoorOpen size={17} />{' '}
-                      {selected === millLandmark ? 'Walk to the watermill' : 'Enter farmhouse'}{' '}
+                      {selected === barnLandmark
+                        ? 'Walk the farmyard'
+                        : selected === millLandmark
+                          ? 'Walk to the watermill'
+                          : 'Enter farmhouse'}{' '}
                       <ArrowRight size={17} />
                     </button>
                   )}
@@ -454,15 +522,31 @@ function App() {
               {visitMode === 'inside' && !panel && (
                 <section
                   className="farmhouse-room"
-                  aria-label={atMill ? 'Watermill controls' : 'Farmhouse controls'}
+                  aria-label={
+                    onFoot ? 'On-foot controls' : atMill ? 'Watermill controls' : 'Farmhouse controls'
+                  }
                 >
-                  <h2>{atMill ? landmarks[millLandmark].name : landmarks[farmhouseLandmark].name}</h2>
+                  <h2>
+                    {onFoot
+                      ? 'On foot'
+                      : atMill
+                        ? landmarks[millLandmark].name
+                        : landmarks[farmhouseLandmark].name}
+                  </h2>
                   <p>WASD to walk · Drag to look</p>
+                  {onFoot && nearby && (
+                    <button className="resident-note" onClick={openResident}>
+                      {nearby.role === 'Sheep' || nearby.role === 'Pig' ? 'Observe ' : 'Speak to '}
+                      {nearby.name}
+                      <kbd>I</kbd>
+                    </button>
+                  )}
                   {atMill && (
                     <p>Follow the open doorway to the millstones. Cross the bridge back to return.</p>
                   )}
                   <button className="primary" onClick={leaveBuilding}>
-                    <DoorOpen size={17} /> {atMill ? 'Leave watermill' : 'Leave farmhouse'}
+                    <DoorOpen size={17} />{' '}
+                    {onFoot ? 'Return to strategy' : atMill ? 'Leave watermill' : 'Leave farmhouse'}
                   </button>
                 </section>
               )}
@@ -480,13 +564,29 @@ function App() {
           <footer>
             {playing ? (
               <div className="hud-tools">
-                {visitMode === 'strategy' && (
+                {(visitMode === 'strategy' || onFoot) && (
                   <button onClick={() => setPanel('map')} title="Valley map" aria-label="Valley map">
                     <Map />
                   </button>
                 )}
+                {visitMode === 'strategy' && (
+                  <button
+                    onClick={() => enterBuilding('valley')}
+                    title="Explore on foot (F)"
+                    aria-label="Explore on foot"
+                  >
+                    <Footprints />
+                  </button>
+                )}
                 <button onClick={() => setPanel('guide')} title="Field guide" aria-label="Field guide">
                   <BookOpen />
+                </button>
+                <button
+                  onClick={() => setPanel('settlement')}
+                  title="Settlement journal (J)"
+                  aria-label="Settlement journal"
+                >
+                  <UsersRound />
                 </button>
                 {visitMode === 'strategy' && (
                   <button
@@ -536,15 +636,7 @@ function App() {
           e.preventDefault();
           setPanel(null);
         }}
-        aria-label={
-          panel === 'guide'
-            ? 'Field guide'
-            : panel === 'pause'
-              ? 'Paused'
-              : panel === 'map'
-                ? 'Valley map'
-                : 'Settings'
-        }
+        aria-label={panel === 'pause' ? 'Paused' : dialogTitle}
       >
         <div className="dialog-top">
           <Seal />
@@ -553,19 +645,44 @@ function App() {
           </button>
         </div>
         <span className="micro">The valley journal</span>
-        <h2>
-          {panel === 'guide'
-            ? 'Field guide'
-            : panel === 'pause'
-              ? 'Valley paused'
-              : panel === 'map'
-                ? 'Valley map'
-                : 'Settings'}
-        </h2>
+        <h2>{dialogTitle}</h2>
+        {panel === 'settlement' && roster && (
+          <>
+            <output className="settlement-clock" aria-label="Settlement clock">
+              Day {roster.day} · {String(Math.floor(roster.hour)).padStart(2, '0')}:
+              {String(Math.floor((roster.hour % 1) * 60)).padStart(2, '0')}
+            </output>
+            <ul className="settlement-roster">
+              {roster.people.map((actor) => (
+                <li key={actor.id}>
+                  <span>
+                    <strong>{actor.name}</strong>
+                    <small>{actor.role}</small>
+                  </span>
+                  <span>
+                    <strong>{actor.label}</strong>
+                    <small>{actor.place}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {panel === 'resident' && resident && (
+          <>
+            <span className="micro">{resident.role}</span>
+            <p>{resident.line}</p>
+          </>
+        )}
         {panel === 'map' && (
           <ValleyMap
-            current={engine.current?.camera.current ?? trailhead}
+            current={
+              (onFoot && visitMode === 'inside'
+                ? engine.current?.visit.stats()
+                : engine.current?.camera.current) ?? trailhead
+            }
             visit={(view) => {
+              if (onFoot) leaveBuilding();
               go(views.findIndex((v) => v.id === view));
               setPanel(null);
             }}
@@ -620,9 +737,11 @@ function App() {
           <>
             <p>
               {visitMode === 'inside'
-                ? atMill
-                  ? 'Cross the bridge to visit the watermill. Return across it or choose Leave watermill.'
-                  : 'Walk through the open door or choose Leave farmhouse to return.'
+                ? onFoot
+                  ? 'Walk the trails and enter buildings through their doors. Press I near a resident and F to return to the strategy view.'
+                  : atMill
+                    ? 'Cross the bridge to visit the watermill. Return across it or choose Leave watermill.'
+                    : 'Walk through the open door or choose Leave farmhouse to return.'
                 : 'Follow the river and inspect the map pins to read your grandfather’s field notes. Visit the farmhouse interior or walk across the bridge to the watermill.'}
             </p>
             <dl>

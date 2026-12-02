@@ -11,6 +11,10 @@ import { createFarmhouse } from '../world/farmhouse';
 import { createNorthTrail } from '../world/north-trail';
 import { createWatermill } from '../world/watermill';
 import { millSite } from '../world/mill-site';
+import { barn } from '../world/barn-site';
+import { createBarn } from '../world/barn';
+import { createNavigation, type ValleyNavigation } from '../world/navigation';
+import { createSettlement } from '../world/settlers';
 import { overlook, tarn } from '../world/valley-layout';
 import type { Light, Quality, Settings } from './settings';
 
@@ -72,9 +76,17 @@ export const landmarks = [
     radius: 5.5,
     text: 'The old timber bridge leads to the mill. A wooden race diverts water above the falls to turn the wheel on the west bank.',
   },
+  {
+    ...barn,
+    y: barn.floor + 2.5,
+    kind: 'Farmyard',
+    radius: 5.1,
+    text: 'The yard path runs from the farmhouse door to two open stalls. Beyond the hay rack, the rear passage leads to the livestock pen.',
+  },
 ];
 export const farmhouseLandmark = 3;
 export const millLandmark = 6;
+export const barnLandmark = 7;
 const farmBounds = new T.Box3(
   new T.Vector3(farmSite.x - 4, farmSite.floor - 0.25, farmSite.z - 4.8),
   new T.Vector3(farmSite.x + 4, farmSite.floor + 6.9, farmSite.z + 4.8),
@@ -140,6 +152,8 @@ export class Valley {
   readonly scene = new T.Scene();
   readonly camera: ValleyCamera;
   readonly visit: BuildingVisit;
+  readonly navigation: ValleyNavigation;
+  readonly settlement: ReturnType<typeof createSettlement>;
   readonly house: T.Group;
   readonly mill: ReturnType<typeof createWatermill>;
   readonly flora: ReturnType<typeof createFlora>;
@@ -183,13 +197,19 @@ export class Valley {
     this.renderer.shadowMap.autoUpdate = false;
     this.camera = new ValleyCamera(canvas);
     this.camera.frame(trailhead, true);
-    this.visit = new BuildingVisit(canvas, this.camera, (place, mode) => {
-      this.camera.active = this.input && mode === 'strategy';
-      this.visit.active = this.input && mode === 'inside';
-      this.fitShadow();
-      this.resetViewCaches();
-      events.visitMode(place, mode);
-    });
+    this.visit = new BuildingVisit(
+      canvas,
+      this.camera,
+      (place, mode) => {
+        this.camera.active = this.input && mode === 'strategy';
+        this.visit.active = this.input && mode === 'inside';
+        this.fitShadow();
+        this.resetViewCaches();
+        events.visitMode(place, mode);
+      },
+      () => this.navigation,
+      (x, z, toX, toZ) => this.settlement.blocks(x, z, toX, toZ),
+    );
     this.scene.fog = new T.FogExp2(0xc2d5db, 0.00225);
     this.sun.castShadow = true;
     Object.assign(this.sun.shadow.camera, { near: 1, far: 300 });
@@ -205,6 +225,9 @@ export class Valley {
     };
     this.flora = createFlora(seed, [...views, trailhead]);
     this.river = createRiver(seed);
+    const hurdles = createHurdles();
+    this.navigation = createNavigation(this.flora.footprints, this.river.footprints, hurdles.rails);
+    this.settlement = createSettlement(this.renderer, this.navigation, events.warning);
     const land = createLand(this.flora.footprints, this.river.footprints);
     this.flora.setGroundOcclusion(land.groundOcclusion);
     this.house = createFarmhouse();
@@ -213,8 +236,10 @@ export class Valley {
       land,
       this.flora.group,
       this.river.group,
-      createHurdles(),
+      hurdles.group,
       this.house,
+      createBarn(),
+      this.settlement.group,
       createNorthTrail(),
       this.mill.group,
       this.sun,
@@ -408,6 +433,12 @@ export class Valley {
     const t = this.fixedTime ?? this.elapsed;
     this.mill.update(this.reducedMotion.matches ? 0 : t);
     const lens = this.visit.mode === 'strategy' ? this.camera.lens : this.visit.lens;
+    this.settlement.advance(
+      t,
+      this.paused || this.fixedTime !== undefined ? 0 : dt,
+      lens,
+      this.reducedMotion.matches,
+    );
     this.flora.update(t, lens);
     this.river.update(t, lens);
     if (this.markers && this.visit.mode === 'strategy')
@@ -459,6 +490,7 @@ export class Valley {
       camera: { ...this.camera.current },
       farmhouse: visit,
       visit,
+      settlement: this.settlement.stats(),
       wheelAngle: this.mill.wheel.rotation.x,
     };
   }
@@ -469,11 +501,13 @@ export class Valley {
     this.observer.disconnect();
     this.camera.dispose();
     this.visit.dispose();
+    this.settlement.dispose();
     const done = new Set<T.Texture | T.Material | T.BufferGeometry>();
     this.scene.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return;
       done.add(obj.geometry);
       if (obj instanceof T.InstancedMesh) obj.dispose();
+      if (obj instanceof T.SkinnedMesh) obj.skeleton.dispose();
       for (const m of Array.isArray(obj.material) ? obj.material : [obj.material]) {
         done.add(m);
         for (const v of Object.values(m)) if (v instanceof T.Texture) done.add(v);

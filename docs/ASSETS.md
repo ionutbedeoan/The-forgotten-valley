@@ -26,3 +26,13 @@ The farmhouse and its furnishings are original procedural meshes. Local PBR WebP
 | Timber and floor | [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey), Rob Tuytel |
 
 All four scans use the Poly Haven CC0 asset license. Flagstones reuse the existing Rock Face 03 albedo credited in [LAND.md](LAND.md). [Poly Haven license](https://polyhaven.com/license)
+
+## The First Settlers
+
+| Runtime asset | Origin and processing |
+|---|---|
+| Barn, rails, workbench, stalls and animal troughs | Original metre-scale meshes. Oak, rubble and slate reuse the materials above. |
+| Hay bundles and bedding | Straw detail from Dimitrios Savva and Rob Tuytel’s *Thatch Roof Angled*. The albedo was toned to suit the room, with 512 px normal and roughness derivatives. [Poly Haven asset and CC0 license](https://polyhaven.com/a/thatch_roof_angled) |
+| Villagers | Grab3D’s *Medieval Villager* rigged model. The AI-assisted source is released as CC0. The installed GLB was reduced to 13,500 triangles and 1024 px WebP textures. Fabric colors, felt hats, held tools and job poses are project additions. [Source and license](https://grab3d.com/models/characters/medieval-villager/) |
+| Sheep and pig | tevy v1 LOD1 CC0 GLBs with their original skinning and clips. The sheep has 6,000 triangles and the pig 5,500. [Sheep](https://tevy.dev/models/sheep) · [Pig](https://tevy.dev/models/pig) |
+| Texture transcoder | The local Basis Universal JS and WASM are the copies shipped with Three.js r180. [Apache-2.0 license](../public/assets/settlers/BASIS-LICENSE.txt) |

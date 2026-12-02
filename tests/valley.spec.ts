@@ -92,6 +92,8 @@ test('repeat route, limits, resize, graphics resources and restored context', as
   await button(page, 'Golden hour').click();
   await button(page, 'Close dialog').click();
   await button(page, 'Previous viewpoint').click();
+  const switched = (await world(page)).frames;
+  await expect.poll(async () => (await world(page)).frames).toBeGreaterThan(switched + 8);
   const before = await world(page);
   for (const [width, height] of [
     [1920, 1080],

@@ -10,4 +10,4 @@
 | VI · Secrets of the Valley | Caves, forgotten buildings, peaceful puzzles, map clues, journals and quest discoveries. |
 | VII · The Valley Reborn | Complete campaign, advanced economy and trade, regional development, saves, balancing and release polish. |
 
-Chapter II now includes the farmhouse interior and the walkable watermill crossing. The barn and workshop are still open in this chapter. [Progress](PROGRESS.md)
+Chapters II and III have playable farmhouse, watermill, barn, woodworking bay and livestock pen routes. The first six residents and animals run daily schedules across the same terrain the player can explore. [Progress](PROGRESS.md) · [The First Settlers](SETTLERS.md)

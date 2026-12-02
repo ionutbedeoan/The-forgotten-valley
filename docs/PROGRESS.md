@@ -11,3 +11,5 @@ Chapter II began with a single scale-accurate farmhouse on the authored meadow. 
 The expanded strategy area reaches 90 m farther north and 25 m farther to each side. The eastern footpath now stays dry through the millrace bend and reaches Glasswater Tarn. A branch climbs to the surveyor’s rest. The relief map uses the scene’s actual contours, water and trails. [North Reach](NORTH_REACH.md)
 
 Millrace Falls now has a west-bank watermill and a timber crossing from the meadow trail. The visit lets players walk the bridge and explore the milling room, then return to their saved strategy camera. [Watermill design and verification](WATERMILL.md)
+
+The meadow has a two-stall barn, a hay store, a carpenter’s bay and a south paddock. Chapter III brings three working residents, two sheep and a pig into the shared scene. The player can explore on foot from every viewpoint and follow the residents’ day in the settlement journal. [The First Settlers](SETTLERS.md)

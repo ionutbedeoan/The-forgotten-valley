@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { farmPathDistance } from './farm-site';
+import { barn, barnPathDistance, farmyardTreeClear, pen } from './barn-site';
 import { flumeClearance, isMillGroundCleared, millPathDistance, millSite, millWheel } from './mill-site';
 import { northTrailDistance, overlook, tarn } from './valley-layout';
 import ridge from './ridge-data.json';
@@ -59,6 +60,7 @@ export function pathDistance(x: number, z: number) {
     Math.hypot(x - eastTrailX(z), Math.max(0, -z - 78)),
     Math.hypot(x - west, Math.max(-z - 56, z - 10, 0)),
     farmPathDistance(x,z) * 1.75,
+    barnPathDistance(x,z) * 1.13,
     millPathDistance(x,z) * 1.25,
     northTrailDistance(x,z),
   );
@@ -69,6 +71,7 @@ function meadow(x: number, z: number) {
 }
 
 export function forestDensity(x: number, z: number) {
+  if (farmyardTreeClear(x,z)) return 0;
   if (isMillGroundCleared(x,z) || Math.hypot(x - millSite.x, z - millSite.z) < 9.8 ||
       Math.hypot(x - millWheel.x, z - millWheel.z) < 8.6) return 0;
   if (z > -35.35 && z < -25.23 && (flumeClearance(x,z)?.distance ?? Infinity) < 4.8) return 0;
@@ -146,6 +149,14 @@ function surveyFrame(angle: number) {
 
 export function heightAt(x: number, z: number) {
   let original = baseHeight(x,z);
+  if (x > 25 && x < 45 && z > 16.3 && z < 41) {
+    const barnPad = (1-smooth(barn.w+.1,barn.w+2.6,Math.abs(x-barn.x))) *
+      (1-smooth(barn.d+.16,barn.d+2.6,Math.abs(z-barn.z)));
+    const pasture = smooth(pen.west-2,pen.west,x) * (1-smooth(pen.east,pen.east+3.1,x)) *
+      smooth(pen.north-1.6,pen.north,z) * (1-smooth(pen.south,pen.south+3.1,z));
+    original = mix(original, 2.38 + .043*(x-barn.x) + .032*(z-pen.north), pasture);
+    original = mix(original, barn.floor-.09, barnPad);
+  }
   if (x > -25 && x < 14.6 && Math.abs(z - millSite.z) < 6.7) {
     const pad = (1 - smooth(3.2, 5.2, Math.abs(x - millSite.x))) *
       (1 - smooth(3.7, 5.7, Math.abs(z - millSite.z)));

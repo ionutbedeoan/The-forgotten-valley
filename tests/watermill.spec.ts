@@ -59,7 +59,8 @@ test('reduced-motion mill entry and exit preserve the strategy view', async ({ p
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?review=1');
   await button(page, 'Enter valley').click();
-  await button(page, 'Previous viewpoint').click();
+  await button(page, 'Valley map').click();
+  await button(page, 'The watermill').click();
   const before = (await stats(page)).camera;
   expect(before.id).toBe('mill');
   await button(page, 'Inspect The watermill').click();

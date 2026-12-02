@@ -1,12 +1,14 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt } from './land';
+import type { GroundPoint } from './barn-site';
 
 // Two surviving runs of a split chestnut boundary mark the old hay meadow.
 // Each rail follows its own bowed centre line; tapered ends overlap at a stake.
 export function createHurdles() {
   const wood: T.BufferGeometry[] = [];
   const withies: T.BufferGeometry[] = [];
+  const rails: [GroundPoint, GroundPoint][] = [];
   const up = new T.Vector3(0, 1, 0);
   let state = 1942;
   const random = () => {
@@ -30,7 +32,7 @@ export function createHurdles() {
   for (const [x0, z0, bays, bearing] of [
     [27, 1, 4, 1.27],
     [27, 14, 4, 1.36],
-    [29, 25, 3, -0.08],
+    [27.9, 24.7, 2, 1.58],
   ]) {
     let prev: T.Vector3 | undefined;
     for (let i = 0; i <= bays; i++) {
@@ -43,6 +45,10 @@ export function createHurdles() {
       pole(wood, foot, head, 0.085, 0.062, 7);
       pole(wood, head, head.clone().add(new T.Vector3(0.025, 0.14, 0)), 0.064, 0.012, 6);
       if (prev) {
+        rails.push([
+          [prev.x, prev.z],
+          [foot.x, foot.z],
+        ]);
         const side = new T.Vector3(-Math.sin(bearing), 0, Math.cos(bearing));
         for (let row = 0; row < 3; row++) {
           if (row === 2 && random() > 0.84) continue;
@@ -82,5 +88,5 @@ export function createHurdles() {
     group.add(mesh);
     parts.forEach((p) => p.dispose());
   }
-  return group;
+  return { group, rails };
 }

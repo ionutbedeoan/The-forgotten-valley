@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { farmSite } from './world/farm-site';
 import { millSite } from './world/mill-site';
+import { barn } from './world/barn-site';
 import { heightAt, pathDistance, riverCenter, riverDistance } from './world/land';
 import { overlook, tarn, valleyBounds } from './world/valley-layout';
 
@@ -13,6 +14,7 @@ const destinations = [
   { x: riverCenter(-32), z: -32, name: 'Millrace Falls', view: 'river' },
   { ...millSite, view: 'mill' },
   { x: farmSite.x, z: farmSite.z, name: 'The farmhouse', view: 'farm' },
+  { ...barn, view: 'barn' },
 ];
 let relief: ImageData | undefined;
 
@@ -93,7 +95,12 @@ export function ValleyMap({
         {destinations.map((destination) => (
           <button
             key={destination.view}
-            className={'map-stop' + (destination.x > 8 || destination.view === 'mill' ? ' from-right' : '')}
+            className={
+              'map-stop' +
+              ((destination.x > 8 && destination.view !== 'barn') || destination.view === 'mill'
+                ? ' from-right'
+                : '')
+            }
             style={position(destination.x, destination.z)}
             onClick={() => visit(destination.view)}
           >

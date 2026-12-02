@@ -9,10 +9,12 @@ import {
 } from '../world/farm-site';
 import { millAllows, millArrivalZ, millExitZ, millRoofAt, millSite } from '../world/mill-site';
 import { heightAt } from '../world/land';
+import { barnRoofAt } from '../world/barn-site';
+import type { ValleyNavigation } from '../world/navigation';
 import type { ValleyCamera, View } from './camera';
 
 export type VisitMode = 'strategy' | 'entering' | 'inside' | 'leaving';
-export type VisitPlace = 'farmhouse' | 'watermill';
+export type VisitPlace = 'farmhouse' | 'watermill' | 'valley';
 const travelSeconds = 2.04;
 const eye = 1.59;
 const plans = {
@@ -57,7 +59,7 @@ export class BuildingVisit {
   mode: VisitMode = 'strategy';
   place: VisitPlace = 'farmhouse';
   private get plan() {
-    return plans[this.place];
+    return this.place === 'watermill' ? plans.watermill : plans.farmhouse;
   }
   active = false;
   private readonly listeners = new AbortController();
@@ -77,6 +79,7 @@ export class BuildingVisit {
   private z = interiorArrivalZ;
   private yaw = plans.farmhouse.yaw;
   private pitch = -0.075;
+  private ground = 0;
   private exitX = 0;
   private exitZ = interiorArrivalZ;
   private exitRotation = new Quaternion();
@@ -85,6 +88,8 @@ export class BuildingVisit {
     canvas: HTMLCanvasElement,
     private strategy: ValleyCamera,
     private changed: (place: VisitPlace, mode: VisitMode) => void,
+    private navigation: () => ValleyNavigation,
+    private occupied: (x: number, z: number, toX: number, toZ: number) => boolean,
   ) {
     this.placeEye();
     const options = { signal: this.listeners.signal };
@@ -148,7 +153,7 @@ export class BuildingVisit {
     this.clear();
     this.changed(this.place, mode);
   }
-  enter(place: VisitPlace, immediate: boolean) {
+  enter(place: VisitPlace, immediate: boolean, forceYard = false) {
     if (this.mode !== 'strategy') return;
     this.saved = { ...this.strategy.current };
     this.strategyEye.copy(this.strategy.lens.position);
@@ -156,6 +161,20 @@ export class BuildingVisit {
     this.strategy.clear();
     this.strategy.active = false;
     this.place = place;
+    if (place === 'valley') {
+      const nav = this.navigation();
+      const point = nav.landing(this.strategy.current, forceYard);
+      this.x = point.x;
+      this.z = point.z;
+      this.yaw = point.yaw;
+      this.pitch = -0.085;
+      this.ground = nav.surface(this.x, this.z) ?? heightAt(this.x, this.z);
+      this.lens.fov = 65;
+      this.lens.updateProjectionMatrix();
+      this.placeEye();
+      this.switchMode('inside');
+      return;
+    }
     const { site, outward, approachZ, arrivalZ, yaw } = this.plan;
     this.x = 0;
     this.z = arrivalZ;
@@ -187,7 +206,11 @@ export class BuildingVisit {
   }
   leave(immediate: boolean) {
     if (this.mode !== 'inside') return;
-    if (immediate || (this.place === 'watermill' && this.z < this.plan.site.halfDepth + 1.2)) {
+    if (
+      immediate ||
+      this.place === 'valley' ||
+      (this.place === 'watermill' && this.z < this.plan.site.halfDepth + 1.2)
+    ) {
       this.restore();
       return;
     }
@@ -206,6 +229,12 @@ export class BuildingVisit {
     if (this.mode !== 'strategy') this.switchMode('strategy');
   }
   private placeEye() {
+    if (this.place === 'valley') {
+      this.lens.position.set(this.x, this.ground + eye, this.z);
+      this.lens.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+      this.lens.updateMatrixWorld();
+      return;
+    }
     const { site, outward } = this.plan;
     const step = this.place === 'farmhouse' ? 0.15 * MathUtils.smoothstep(this.z, 3.43, 4.14) : 0;
     this.lens.position.set(site.x + outward * this.z, site.floor + eye - step, site.z - outward * this.x);
@@ -220,7 +249,12 @@ export class BuildingVisit {
     this.lens.position.lerpVectors(this.strategyEye, this.approachPoint, progress);
     this.lens.position.y += Math.sin(Math.PI * progress) * 2.7;
     const { x, z } = this.lens.position;
-    const safeY = Math.max(heightAt(x, z) + eye, farmRoofAt(x, z) + 0.9, millRoofAt(x, z) + 0.9);
+    const safeY = Math.max(
+      heightAt(x, z) + eye,
+      farmRoofAt(x, z) + 0.9,
+      millRoofAt(x, z) + 0.9,
+      barnRoofAt(x, z) + 0.9,
+    );
     this.lens.position.y = Math.max(this.lens.position.y, safeY);
     const fov = MathUtils.lerp(this.strategy.lens.fov, 65, progress);
     if (this.lens.fov !== fov) {
@@ -240,12 +274,31 @@ export class BuildingVisit {
       const walk = key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown');
       const side = key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft');
       const { speed: metres, allows, exit, exitWidth } = this.plan;
-      const speed = (metres * dt) / Math.max(1, Math.hypot(walk, side));
+      const speed = ((this.place === 'valley' ? 3.45 : metres) * dt) / Math.max(1, Math.hypot(walk, side));
       this.yaw += (Number(this.keys.has('KeyQ')) - Number(this.keys.has('KeyE'))) * dt * 1.35;
       const sin = Math.sin(this.yaw),
         cos = Math.cos(this.yaw);
       const dx = (-sin * walk + cos * side) * speed,
         dz = (-cos * walk - sin * side) * speed;
+      if (this.place === 'valley') {
+        const nav = this.navigation();
+        if (dx && !this.occupied(this.x, this.z, this.x + dx, this.z)) {
+          const ground = nav.step(this.x, this.z, this.x + dx, this.z);
+          if (ground !== undefined) {
+            this.x += dx;
+            this.ground = ground;
+          }
+        }
+        if (dz && !this.occupied(this.x, this.z, this.x, this.z + dz)) {
+          const ground = nav.step(this.x, this.z, this.x, this.z + dz);
+          if (ground !== undefined) {
+            this.z += dz;
+            this.ground = ground;
+          }
+        }
+        this.placeEye();
+        return;
+      }
       if (allows(this.x + dx, this.z)) this.x += dx;
       if (allows(this.x, this.z + dz)) this.z += dz;
       this.placeEye();
