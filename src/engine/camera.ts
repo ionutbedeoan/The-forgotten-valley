@@ -45,7 +45,18 @@ export const views: View[] = [
   { id: 'north-rest', name: overlook.name, x: 44, z: -147, radius: 34, pitch: 0.34, yaw: 2.4, lift: 0.15 },
   { id: 'mill', name: 'The watermill', x: -7.5, z: -25, radius: 36, pitch: 0.55, yaw: 0.54, lift: 0.065 },
   { id: 'barn', name: 'The meadow barn', x: 34, z: 22.8, radius: 27, pitch: 0.46, yaw: -2.05, lift: 0.025 },
+  {
+    id: 'fields',
+    name: 'The wheat fields',
+    x: 17.4,
+    z: 13.5,
+    radius: 34,
+    pitch: 0.62,
+    yaw: 0.26,
+    lift: 0.04,
+  },
 ];
+export const fieldsView = views.length - 1;
 export const trailhead: View = {
   id: 'trailhead',
   name: 'Millrace meadow',
@@ -81,7 +92,10 @@ export class ValleyCamera {
   private listeners = new AbortController();
   active = false;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(
+    canvas: HTMLCanvasElement,
+    private granaryRoof: (x: number, z: number) => number = () => -Infinity,
+  ) {
     const options = { signal: this.listeners.signal };
     window.addEventListener(
       'keydown',
@@ -195,6 +209,7 @@ export class ValleyCamera {
       farmRoofAt(px, pz) + 0.9,
       millRoofAt(px, pz) + 0.9,
       barnRoofAt(px, pz) + 0.9,
+      this.granaryRoof(px, pz) + 0.9,
     );
     this.lens.position.set(px, py, pz);
     this.lens.lookAt(x, this.aim.y + radius * this.current.lift, z);

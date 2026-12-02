@@ -241,7 +241,7 @@ function meadowBlades() {
   return s.geometry()
 }
 
-function bladeMaterial(time: {value:number}, limit: {value:number}) {
+function bladeMaterial(time: {value:number}, limit: {value:number}, granary: {value:THREE.Vector2}) {
   const m = new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})
   m.onBeforeCompile = shader => {
     shader.uniforms.uBladeTime = time
@@ -258,7 +258,8 @@ function bladeMaterial(time: {value:number}, limit: {value:number}) {
       transformed.x += position.y*position.y*(.25*sin(uBladeTime*1.4+dot(anchor.xz,vec2(.13,.21)))+.10*sin(uBladeTime*2.7+anchor.z));
       vValleyBlade = (instanceMatrix * vec4(transformed,1.)).xz;
     `)
-    shader.fragmentShader = 'varying vec2 vValleyBlade;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+    shader.uniforms.uGranary = granary
+    shader.fragmentShader = 'uniform vec2 uGranary; varying vec2 vValleyBlade;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
       #include <clipping_planes_fragment>
       vec2 house = abs(vValleyBlade - vec2(${farmSite.x.toFixed(2)},${farmSite.z.toFixed(2)}));
       if (house.x < ${farmSite.halfDepth.toFixed(2)} && house.y < ${farmSite.halfWidth.toFixed(2)}) discard;
@@ -266,6 +267,10 @@ function bladeMaterial(time: {value:number}, limit: {value:number}) {
       if (barn.x < ${barn.w} && barn.y < ${barn.d}) discard;
       vec2 mill = abs(vValleyBlade - vec2(${millSite.x.toFixed(2)},${millSite.z.toFixed(2)}));
       if (mill.x < 3.6 && mill.y < 3.94) discard;
+      vec2 granary = abs(vValleyBlade - uGranary);
+      if (granary.x < ${(granarySize.width/2+.065).toFixed(3)} && granary.y < ${(granarySize.depth/2+.07).toFixed(3)}) discard;
+      ${beds.map((bed,i) => `vec2 bed${i}=abs(vValleyBlade-vec2(${bed.x.toFixed(2)},${bed.z.toFixed(2)}));
+      if (bed${i}.x < ${(bed.width/2-.05).toFixed(3)} && bed${i}.y < ${(bed.depth/2-.08).toFixed(3)}) discard;`).join('\n')}
     `).replace('#include <normal_fragment_begin>',
       '#include <normal_fragment_begin>\nnormal *= faceDirection;')
   }
@@ -411,7 +416,8 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
   const farMats=new Map([matureFir,thinFir,youngFir,broadleaf].map(m=>[m,facingMaterial(m)]))
   const ash = foliageMaterial(load('ash'), time, false, cutoff)
   const herbs = foliageMaterial(load('understory'), time, true, cutoff)
-  const bladeMat = bladeMaterial(time, cutoff)
+  const granary = {value:new THREE.Vector2(1000,1000)}
+  const bladeMat = bladeMaterial(time, cutoff, granary)
   const patches: { mesh: THREE.InstancedMesh; total: number; herb: boolean }[] = []
   const treeBands: {
     near: THREE.InstancedMesh; far: THREE.InstancedMesh; points: Placement[]
@@ -564,8 +570,10 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
         const p = put(x,z,height * (type === 3 ? .85 : 1.13))
         p.tone = .83 + r() * .32
         p.tile = type
-        points.push(p)
-        atlasOffsets.push(type % 3, 1 - Math.floor(type / 3))
+        if (!isFieldGround(x,z)) {
+          points.push(p)
+          atlasOffsets.push(type % 3, 1 - Math.floor(type / 3))
+        }
         if (i % 95 === 0 && forest > .18 && edge > 1.6) bushes.push(put(x, z, .13 + r() * .18))
       }
       const g = plantGeometry()
@@ -618,7 +626,7 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
       const p=put(px,pz,.72+r()*.59)
       p.tone=.90+r()*.23
       const tile=(Math.floor((pz+84)/42)*4+Math.floor((px+84)/42))*2
-      flowerBeds[tile+kind].push(p)
+      if (!isFieldGround(px,pz)) flowerBeds[tile+kind].push(p)
     }
   }
   const flowerMeshes=[floweringStems(false),floweringStems(true)]
@@ -664,6 +672,9 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
   setQuality('medium')
   return {
     group, setQuality,
+    setGranary(site: GranarySite | undefined) {
+      granary.value.set(site?.x??1000,site?.z??1000)
+    },
     setGroundOcclusion(tex:THREE.DataTexture) {
       // The baked contact mask is static. Sample it at each plant root once.
       const {data,width,height}=tex.image
@@ -731,3 +742,4 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
     },
   }
 }
+import { beds, granarySize, isFieldGround, type GranarySite } from './field-sites';

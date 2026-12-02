@@ -13,3 +13,5 @@ The expanded strategy area reaches 90 m farther north and 25 m farther to each s
 Millrace Falls now has a west-bank watermill and a timber crossing from the meadow trail. The visit lets players walk the bridge and explore the milling room, then return to their saved strategy camera. [Watermill design and verification](WATERMILL.md)
 
 The meadow has a two-stall barn, a hay store, a carpenter’s bay and a south paddock. Chapter III brings three working residents, two sheep and a pig into the shared scene. The player can explore on foot from every viewpoint and follow the residents’ day in the settlement journal. [The First Settlers](SETTLERS.md)
+
+Chapter IV begins with two wheat beds, a mill batch queue, a farm inventory and an explorable granary with player-selected placement. The first milestone is storing enough flour for winter. [Farm production](FARM_PRODUCTION.md)

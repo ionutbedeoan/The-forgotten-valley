@@ -1,0 +1,199 @@
+{
+  "stats": {
+    "fps": 59.996998965647464,
+    "p50": 16.700000762939453,
+    "p95": 16.799999237060547,
+    "p99": 16.899999618530273,
+    "frames": 827,
+    "loaded": true,
+    "loadMs": 9491.899999976158,
+    "cpuSubmitMs": 6.172641648542088,
+    "calls": 195,
+    "triangles": 1318986,
+    "textures": 95,
+    "geometries": 194,
+    "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "resolution": [
+      1366,
+      768
+    ],
+    "quality": "medium",
+    "light": "day",
+    "camera": {
+      "id": "fields",
+      "name": "The wheat fields",
+      "x": 16.3,
+      "z": 19.9,
+      "radius": 19.2,
+      "pitch": 0.43,
+      "yaw": 0.29,
+      "lift": 0.065
+    },
+    "farmhouse": {
+      "mode": "strategy",
+      "place": "valley",
+      "x": 15.781161723026317,
+      "z": 23.786156239190984,
+      "yaw": 1.3729963267948966,
+      "pitch": -0.25599999999999995,
+      "eye": [
+        15.781161723026317,
+        3.7947816137950987,
+        23.786156239190984
+      ]
+    },
+    "visit": {
+      "mode": "strategy",
+      "place": "valley",
+      "x": 15.781161723026317,
+      "z": 23.786156239190984,
+      "yaw": 1.3729963267948966,
+      "pitch": -0.25599999999999995,
+      "eye": [
+        15.781161723026317,
+        3.7947816137950987,
+        23.786156239190984
+      ]
+    },
+    "settlement": {
+      "hour": 10.254448125,
+      "day": 1,
+      "errors": [],
+      "people": [
+        {
+          "id": "reto",
+          "name": "Reto",
+          "role": "Herdsman",
+          "model": "villager",
+          "line": "The ewes know the sound of the hay rack. By evening they walk back to their stalls on their own.",
+          "x": 37,
+          "z": 31.25,
+          "face": -1.9,
+          "activity": "feed",
+          "label": "Tending the flock",
+          "place": "Livestock pen",
+          "loaded": true,
+          "joint": 0
+        },
+        {
+          "id": "ansel",
+          "name": "Ansel",
+          "role": "Miller",
+          "model": "villager",
+          "line": "Upstream water drives the stones. I keep an eye on how fast the grain runs from the hopper.",
+          "x": -18.94,
+          "z": -21.43,
+          "face": 3.141592653589793,
+          "activity": "mill",
+          "label": "Grinding grain",
+          "place": "Watermill",
+          "loaded": true,
+          "joint": 0.1621009042700792
+        },
+        {
+          "id": "ivo",
+          "name": "Ivo",
+          "role": "Carpenter",
+          "model": "villager",
+          "line": "A split larch rail lasts longer if you keep its ends off the ground. I cut the joints here at the barn.",
+          "x": 37.83,
+          "z": 20.72,
+          "face": 3.141592653589793,
+          "activity": "carve",
+          "label": "Shaping a fence rail",
+          "place": "Meadow barn",
+          "loaded": true,
+          "joint": 0.42520027161266116
+        },
+        {
+          "id": "clover",
+          "name": "Clover",
+          "role": "Sheep",
+          "model": "sheep",
+          "line": "Clover crops the short grass and lifts her head between mouthfuls.",
+          "x": 33.75,
+          "z": 31.22,
+          "face": 0.81,
+          "activity": "graze",
+          "label": "Grazing",
+          "place": "Livestock pen",
+          "loaded": true,
+          "joint": 0
+        },
+        {
+          "id": "bracken",
+          "name": "Bracken",
+          "role": "Sheep",
+          "model": "sheep",
+          "line": "Bracken keeps within sight of the flock and grazes along the outer rails.",
+          "x": 36.35,
+          "z": 30.23,
+          "face": -1.18,
+          "activity": "graze",
+          "label": "Grazing",
+          "place": "Livestock pen",
+          "loaded": true,
+          "joint": 0
+        },
+        {
+          "id": "truffle",
+          "name": "Truffle",
+          "role": "Pig",
+          "model": "pig",
+          "line": "Truffle snuffles around the damp ground beside the trough.",
+          "x": 38.12,
+          "z": 32.13,
+          "face": -1.32,
+          "activity": "root",
+          "label": "Rooting for food",
+          "place": "Livestock pen",
+          "loaded": true,
+          "joint": 0
+        }
+      ]
+    },
+    "farm": {
+      "time": 80.00009999999995,
+      "stock": {
+        "seeds": 0,
+        "grain": 4,
+        "flour": 0,
+        "logs": 2,
+        "timber": 1,
+        "stone": 1
+      },
+      "crops": [
+        80,
+        80
+      ],
+      "milling": null,
+      "sawing": null,
+      "recoveredStone": true,
+      "granary": {
+        "site": {
+          "x": 15.7,
+          "z": 23,
+          "floor": 2.2047816137950984,
+          "footing": 0.5059523965478937
+        },
+        "readyAt": null,
+        "flour": 6
+      }
+    },
+    "wheelAngle": 10.31630729999999
+  },
+  "interior": {
+    "mode": "inside",
+    "place": "valley",
+    "x": 15.781161723026317,
+    "z": 23.786156239190984,
+    "yaw": 1.3729963267948966,
+    "pitch": -0.25599999999999995,
+    "eye": [
+      15.781161723026317,
+      3.7947816137950987,
+      23.786156239190984
+    ]
+  },
+  "errors": []
+}

@@ -22,6 +22,7 @@ import {
   UsersRound,
   Volume2,
   VolumeX,
+  Wheat,
   X,
 } from 'lucide-react';
 import '@fontsource/cormorant-garamond/latin-500.css';
@@ -29,15 +30,19 @@ import '@fontsource/cormorant-garamond/latin-500-italic.css';
 import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-600.css';
 import './style.css';
-import { views, trailhead, type View } from './engine/camera';
+import { views, trailhead, fieldsView, type View } from './engine/camera';
 import { Valley, barnLandmark, farmhouseLandmark, landmarks, millLandmark } from './engine/valley';
 import type { VisitMode, VisitPlace } from './engine/building-visit';
 import { ValleyMap } from './valley-map';
 import { RiverSound } from './engine/sound';
 import { readSettings, saveSettings, qualityNames, lightNames } from './engine/settings';
 import type { Settings } from './engine/settings';
+import { BuildTray, FarmLedger } from './farm-panel';
+import type { FarmProgress } from './world/farm-economy';
+import { surveyedSites } from './world/field-sites';
+import type { Survey } from './world/granary-placement';
 
-type Panel = 'settings' | 'guide' | 'pause' | 'map' | 'settlement' | 'resident' | null;
+type Panel = 'settings' | 'guide' | 'pause' | 'map' | 'settlement' | 'resident' | 'farm' | null;
 type Nearby = NonNullable<ReturnType<Valley['settlement']['nearby']>>;
 const panelTitles = {
   settings: 'Settings',
@@ -46,6 +51,7 @@ const panelTitles = {
   map: 'Valley map',
   settlement: 'The first settlers',
   resident: 'Field note',
+  farm: 'Farm ledger',
 };
 declare global {
   interface Window {
@@ -55,10 +61,11 @@ declare global {
       pose: (view: View) => void;
       freeze: (t: number | undefined) => void;
       settlementHour: (hour: number | undefined) => void;
+      advanceFarm: (seconds: number) => void;
     };
   }
 }
-const pages = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const pages = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 const review = new URLSearchParams(location.search);
 const cameraHints = [
   ['W A S D / arrows', 'Move'],
@@ -70,6 +77,7 @@ const cameraHints = [
   ['M', 'Open valley map'],
   ['F', 'Explore on foot'],
   ['J', 'Open settlement journal'],
+  ['B', 'Open Farm ledger'],
   ['H', 'Hide interface'],
   ['Esc', 'Pause / return'],
 ];
@@ -113,6 +121,9 @@ function App() {
   const [roster, setRoster] = useState<ReturnType<Valley['settlement']['stats']>>();
   const [nearby, setNearby] = useState<Nearby>();
   const [resident, setResident] = useState<Nearby>();
+  const [farm, setFarm] = useState<FarmProgress>();
+  const [candidate, setCandidate] = useState<Survey | null>(null);
+  const [farmNotice, setFarmNotice] = useState('');
   const dialogTitle =
     panel === 'resident'
       ? (resident?.name ?? panelTitles.resident)
@@ -143,6 +154,7 @@ function App() {
         setHidden(false);
         setSpot(-1);
         select(null);
+        setCandidate(null);
         setVisit({ place: 'farmhouse', mode: 'strategy' });
       }
       setSmall(mq.matches);
@@ -172,6 +184,8 @@ function App() {
             status: setStatus,
             warning: setWarning,
             inspect: select,
+            farmChanged: setFarm,
+            surveyChanged: setCandidate,
             visitMode: (place, mode) => setVisit({ place, mode }),
             marker(i, x, y, visible) {
               const el = pins.current[i];
@@ -203,6 +217,7 @@ function App() {
               world.fixedTime = t;
             },
             settlementHour: (hour) => world.settlement.setHour(hour),
+            advanceFarm: (seconds) => world.farm.advance(seconds, true),
           };
         }
       } catch (error) {
@@ -232,8 +247,9 @@ function App() {
     if (!engine.current) return;
     engine.current.setInput(playing && !panel);
     engine.current.paused = panel === 'pause';
-    engine.current.markers = playing && !panel && !hidden && showMarkers;
-  }, [playing, panel, ready, hidden, showMarkers]);
+    engine.current.farm.active = playing;
+    engine.current.markers = playing && !panel && !candidate && !hidden && showMarkers;
+  }, [playing, panel, ready, hidden, showMarkers, candidate]);
   useEffect(() => {
     if (!performanceOpen) return;
     const t = setInterval(() => {
@@ -289,6 +305,7 @@ function App() {
     canvas.current?.focus();
   }
   function go(index: number) {
+    if (candidate) closeSurvey();
     index = (index + views.length) % views.length;
     select(null);
     setSpot(index);
@@ -298,15 +315,40 @@ function App() {
     );
     if (index === 5) change('light', 'golden');
   }
+  function closeSurvey() {
+    engine.current?.farm.cancelSurvey();
+    setCandidate(null);
+    setFarmNotice('');
+  }
+  function farmView() {
+    engine.current?.visit.restore();
+    go(fieldsView);
+    setPanel(null);
+  }
+  function openSurvey() {
+    const world = engine.current;
+    if (!world) return;
+    farmView();
+    setFarmNotice('');
+    const { x, z } = surveyedSites[0];
+    setCandidate(world.farm.survey(x, z));
+  }
+  function openLedger() {
+    closeSurvey();
+    setPanel('farm');
+  }
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !playing || panel) return;
       if (e.code === 'Escape') {
         e.preventDefault();
-        if (hidden) setHidden(false);
+        if (candidate) closeSurvey();
+        else if (hidden) setHidden(false);
         else if (selected !== null) select(null);
         else setPanel('pause');
-      } else if (e.code === 'KeyM' && (visitMode === 'strategy' || onFoot)) setPanel('map');
+      } else if (e.code === 'KeyB') openLedger();
+      else if (candidate) return;
+      else if (e.code === 'KeyM' && (visitMode === 'strategy' || onFoot)) setPanel('map');
       else if (e.code === 'KeyF') {
         if (visitMode === 'strategy') enterBuilding('valley');
         else if (onFoot) leaveBuilding();
@@ -321,8 +363,9 @@ function App() {
     }
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [playing, hidden, selected, panel, visitMode, onFoot]);
+  }, [playing, hidden, selected, panel, visitMode, onFoot, candidate]);
   function enterBuilding(place: VisitPlace, forceYard = false) {
+    closeSurvey();
     select(null);
     engine.current?.visit.enter(place, matchMedia('(prefers-reduced-motion: reduce)').matches, forceYard);
     canvas.current?.focus();
@@ -340,6 +383,7 @@ function App() {
     }
   }
   const leave = () => {
+    closeSurvey();
     setPlaying(false);
     setPanel(null);
     setHidden(false);
@@ -386,6 +430,7 @@ function App() {
     <main className={playing ? 'game' : 'cover'}>
       <canvas
         ref={canvas}
+        className={candidate && !panel ? 'surveying' : undefined}
         tabIndex={0}
         aria-label={
           visitMode === 'inside'
@@ -480,7 +525,30 @@ function App() {
                   ))}
                 </div>
               )}
-              {selected !== null && !panel && visitMode === 'strategy' && (
+              {candidate && farm && !panel && visitMode === 'strategy' && (
+                <BuildTray
+                  farm={farm}
+                  candidate={candidate}
+                  note={farmNotice}
+                  select={(x, z) => {
+                    const next = engine.current?.farm.survey(x, z);
+                    if (next) setCandidate(next);
+                  }}
+                  build={() => {
+                    const issue = engine.current?.farm.order({ type: 'build' });
+                    if (issue) setFarmNotice(issue);
+                    else {
+                      closeSurvey();
+                      canvas.current?.focus();
+                    }
+                  }}
+                  close={() => {
+                    closeSurvey();
+                    canvas.current?.focus();
+                  }}
+                />
+              )}
+              {selected !== null && !candidate && !panel && visitMode === 'strategy' && (
                 <article className="note">
                   <div className="note-line">
                     <span className="micro">
@@ -588,6 +656,9 @@ function App() {
                 >
                   <UsersRound />
                 </button>
+                <button onClick={openLedger} title="Farm ledger (B)" aria-label="Farm ledger">
+                  <Wheat />
+                </button>
                 {visitMode === 'strategy' && (
                   <button
                     aria-pressed={showMarkers}
@@ -646,6 +717,15 @@ function App() {
         </div>
         <span className="micro">The valley journal</span>
         <h2>{dialogTitle}</h2>
+        {panel === 'farm' && farm && (
+          <FarmLedger
+            farm={farm}
+            order={(action) => setFarmNotice(engine.current?.farm.order(action) ?? '')}
+            survey={openSurvey}
+            visit={farmView}
+            notice={farmNotice}
+          />
+        )}
         {panel === 'settlement' && roster && (
           <>
             <output className="settlement-clock" aria-label="Settlement clock">

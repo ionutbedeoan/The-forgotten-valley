@@ -6,6 +6,7 @@ import { northTrailDistance, overlook, tarn } from './valley-layout';
 import ridge from './ridge-data.json';
 import surveyProfile from './survey-profile.json';
 import { bakeGroundOcclusion, occlusionSpan, occlusionNorthOffset, type Footprint } from './contact-shading';
+import { beds } from './field-sites';
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -54,8 +55,18 @@ export function eastTrailX(z: number) {
   return z < -28 && z > -82 ? Math.max(east, riverCenter(z) + riverWidth(z) + 2.7) : east;
 }
 
+const fieldAccess = beds.map((bed) => {
+  const approach = bed.z + bed.depth * 0.34;
+  return { approach, gate: bed.x + bed.width / 2 + 0.18, trail: eastTrailX(approach) };
+});
+
 export function pathDistance(x: number, z: number) {
   const west = -29 + 4.7 * Math.sin((z + 20) * 0.054);
+  let fieldPath = Infinity;
+  if (z > 0 && z < 20)
+    for (const { approach, gate, trail } of fieldAccess) {
+      fieldPath = Math.min(fieldPath, 1.65 * Math.hypot(z - approach, Math.max(gate - x, x - trail, 0)));
+    }
   return Math.min(
     Math.hypot(x - eastTrailX(z), Math.max(0, -z - 78)),
     Math.hypot(x - west, Math.max(-z - 56, z - 10, 0)),
@@ -63,6 +74,7 @@ export function pathDistance(x: number, z: number) {
     barnPathDistance(x,z) * 1.13,
     millPathDistance(x,z) * 1.25,
     northTrailDistance(x,z),
+    fieldPath,
   );
 }
 

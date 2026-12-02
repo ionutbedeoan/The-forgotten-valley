@@ -19,6 +19,9 @@ import { bakeCascadeClearance, cascadeBounds } from '../src/world/river/cascade-
 import { barn, barnDoor, farmyardStart, pen } from '../src/world/barn-site';
 import { createNavigation, findRoute, walkStarts } from '../src/world/navigation';
 import { compileSettlement, settleAt } from '../src/world/settlement-plan';
+import { advanceFarm, applyOrder, readFarm, startingFarm } from '../src/world/farm-economy';
+import { beds, granarySize, surveyedSites } from '../src/world/field-sites';
+import { surveyGranary } from '../src/world/granary-placement';
 import {
   flumeClearance,
   millAllows,
@@ -28,6 +31,54 @@ import {
   millSite,
   millWheel,
 } from '../src/world/mill-site';
+
+describe('farm progress', () => {
+  it('settles independent jobs once and preserves unfinished work on reload', () => {
+    let farm = startingFarm();
+    farm = applyOrder(farm, { type: 'sow', bed: 0 });
+    expect(applyOrder(farm, { type: 'harvest', bed: 0 })).toBe(farm);
+    expect(applyOrder(farm, { type: 'sow', bed: 0 })).toBe(farm);
+    farm = advanceFarm(farm, 24);
+    farm = applyOrder(farm, { type: 'harvest', bed: 0 });
+    expect(farm.stock).toMatchObject({ seeds: 4, grain: 6 });
+    expect(applyOrder(farm, { type: 'harvest', bed: 0 })).toBe(farm);
+    farm = applyOrder(applyOrder(farm, { type: 'mill' }), { type: 'split' });
+    farm = advanceFarm(farm, 4);
+    farm = readFarm(JSON.stringify({ version: 1, ...farm }));
+    expect(farm.stock).toMatchObject({ grain: 2, flour: 0, logs: 2, timber: 5 });
+    const finished = advanceFarm(farm, 5);
+    expect(finished.stock).toMatchObject({ grain: 2, flour: 3, timber: 9 });
+    expect(advanceFarm(finished, 24).stock).toEqual(finished.stock);
+    expect(readFarm('{invalid')).toEqual(startingFarm());
+  });
+
+  it('keeps cultivated ground and walking routes open and gates the finished bin', () => {
+    const nav = createNavigation();
+    const [lower, upper] = surveyedSites;
+    const [crop] = beds;
+    const check = (x: number, z: number) => surveyGranary(x, z, nav, () => false);
+    expect(check(crop.x, crop.z).reason).toMatch(/wheat/);
+    expect(check(3, 10).reason).toMatch(/meadow/);
+    expect(check(eastTrailX(lower.z), lower.z).reason).toMatch(/path/);
+    expect(surveyGranary(lower.x, lower.z, nav, () => true).reason).toMatch(/route/);
+    expect(check(upper.x, upper.z).site).toBeDefined();
+    const site = check(lower.x, lower.z).site!;
+    let farm = startingFarm();
+    const live = createNavigation([], [], [], () => farm.granary);
+    farm = { ...farm, stock: { ...farm.stock, timber: 9, stone: 7, flour: 22 } };
+    farm = applyOrder(farm, { type: 'build', site });
+    expect(live.surface(site.x, site.z)).toBeUndefined();
+    expect(applyOrder(farm, { type: 'store' })).toBe(farm);
+    farm = advanceFarm(farm, 14);
+    expect(live.surface(site.x, site.z)).toBe(site.floor);
+    expect(live.surface(site.x + 2.5, site.z)).toBeUndefined();
+    expect(live.segment([site.x, site.z + 2.65], [site.x, site.z + 0.2])).toBe(true);
+    farm = applyOrder(farm, { type: 'store' });
+    expect(farm.granary?.flour).toBe(granarySize.capacity);
+    expect(farm.stock.flour).toBe(4);
+    expect(applyOrder(farm, { type: 'store' })).toBe(farm);
+  });
+});
 
 describe('world surfaces in metres', () => {
   it('uses the visible tops of overlapping rock instances in the cascade mask', () => {
@@ -85,7 +136,7 @@ describe('world surfaces in metres', () => {
         return [heightAt(x, z), density, pathDistance(x, z)];
       });
     expect(sample()).toEqual(sample());
-    expect(new Set(views.map((v) => v.id)).size).toBe(10);
+    expect(new Set(views.map((v) => v.id)).size).toBe(11);
   });
   it('supplies safe defaults if local storage is unavailable', () =>
     expect(readSettings()).toEqual(initialSettings));

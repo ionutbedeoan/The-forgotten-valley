@@ -732,6 +732,141 @@ dialog a {
   color: #d4be91;
   margin-top: 12px;
 }
+dialog:has(.farm-ledger) {
+  width: min(516px, 91vw);
+  max-height: calc(100dvh - 26px);
+  padding: 18px 24px 21px;
+}
+dialog:has(.farm-ledger) .dialog-top {
+  margin-bottom: 5px;
+}
+dialog:has(.farm-ledger) h2 {
+  margin: 4px 0 11px;
+  font-size: 39px;
+}
+.farm-goal,
+.farm-work li,
+.farm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.farm-goal {
+  background: #d3b47912;
+  border: 1px solid #d5bd8578;
+  border-radius: 3px;
+  padding: 9px 12px;
+}
+.farm-goal strong,
+.farm-goal output {
+  color: #ebd6a5;
+}
+.farm-goal strong,
+.farm-actions button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.farm-goal output {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.farm-ledger small {
+  display: block;
+  color: #c9cbbb;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.farm-stock {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 8px 0;
+  gap: 4px;
+}
+.farm-stock div {
+  flex-direction: column-reverse;
+  border: 1px solid var(--line);
+  background: #10231940;
+  padding: 4px 1px 5px;
+  border-radius: 3px;
+}
+.farm-stock dd {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 25px;
+  line-height: 1.05;
+}
+.farm-stock dt {
+  font-size: 12px;
+}
+.farm-work {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.farm-work li {
+  border-top: 1px solid var(--line);
+  padding: 5px 0;
+  min-height: 44px;
+}
+.farm-work strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.farm-work button,
+.survey-sites button,
+.farm-actions button {
+  color: #ead9b4;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.farm-work button {
+  min-width: 133px;
+}
+.farm-work button:disabled,
+.build-tray button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.farm-work button:not(:disabled):hover,
+.survey-sites button[aria-pressed='true'],
+.survey-sites button:hover,
+.farm-actions button:hover {
+  background: #ba9e5e30;
+  border-color: #dbbf8b;
+}
+.farm-actions {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.build-tray {
+  left: auto;
+  right: 24px;
+  width: min(306px, 36vw);
+  z-index: 3;
+}
+canvas.surveying {
+  cursor: crosshair;
+}
+.build-tray .primary {
+  width: 100%;
+  margin-top: 10px;
+}
+.survey-sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 9px 0;
+}
+.build-tray .survey-valid {
+  color: #d7deb8;
+}
+.build-tray .survey-invalid {
+  color: #ffc1af;
+}
 @media (max-height: 620px) {
   .title-block {
     top: 49%;

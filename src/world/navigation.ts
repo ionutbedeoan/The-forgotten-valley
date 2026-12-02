@@ -18,6 +18,7 @@ import { heightAt, riverDistance, eastTrailX } from './land';
 import { millAllows, millSite } from './mill-site';
 import { overlook, tarn, valleyBounds } from './valley-layout';
 import type { Footprint } from './contact-shading';
+import { granarySize, granarySurface, type GranarySite } from './field-sites';
 
 const clearance = 0.235;
 const barnObstacles = [
@@ -36,6 +37,7 @@ const inBox = (x: number, z: number, item: GroundBox) =>
 export const walkStarts = {
   farm: farmyardStart,
   barn: farmyardStart,
+  fields: { x: eastTrailX(17), z: 17, yaw: Math.PI / 2 },
   mill: { x: 7.12, z: millSite.z, yaw: Math.PI / 2 },
   river: { x: eastTrailX(-31), z: -31, yaw: Math.PI / 2 },
   forest: { x: -27.1, z: -18.3, yaw: -0.45 },
@@ -49,6 +51,7 @@ export function createNavigation(
   trees: readonly Footprint[] = [],
   rocks: readonly Footprint[] = [],
   fences: readonly (readonly [GroundPoint, GroundPoint])[] = [],
+  granary: () => { site: GranarySite; readyAt: number | null } | null = () => null,
 ) {
   const cells = new Map<number, { x: number; z: number; radius: number }[]>();
   const stride = 512;
@@ -80,6 +83,20 @@ export function createNavigation(
       z > valleyBounds.south - clearance
     )
       return;
+    const building = granary();
+    if (building) {
+      const { x: bx, z: bz } = building.site;
+      if (building.readyAt !== null) {
+        if (
+          Math.abs(x - bx) < granarySize.width / 2 + 0.24 &&
+          Math.abs(z - bz) < granarySize.depth / 2 + 0.24
+        )
+          return;
+      } else {
+        const floor = granarySurface(building.site, x, z);
+        if (floor !== null) return floor;
+      }
+    }
     if (x > 27.5 && x < 42 && z > 17.5 && z < 38.3) {
       if (barnObstacles.some((item) => inBox(x, z, item))) return;
       if (

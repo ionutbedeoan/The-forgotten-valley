@@ -13,6 +13,7 @@ import {
 import type { ValleyNavigation } from './navigation';
 import { heightAt } from './land';
 import { workshop } from './mesh-workshop';
+import type { GroundPoint } from './barn-site';
 
 type State = ReturnType<typeof settleAt>;
 const cloth = [0x6a483d, 0x354c56, 0x777146];
@@ -241,6 +242,23 @@ export function createSettlement(
   const group = new T.Group();
   group.name = 'The first settlers';
   const plan = compileSettlement(nav);
+  const routePoints = plan.flatMap((actor) =>
+    actor.legs.flatMap(
+      (leg) =>
+        leg?.path.flatMap<GroundPoint>((point, i, path) => {
+          if (i === 0) return [point];
+          const [x, z] = path[i - 1];
+          const steps = Math.ceil(Math.hypot(point[0] - x, point[1] - z) / 0.25);
+          return Array.from(
+            { length: steps },
+            (_, j): GroundPoint => [
+              x + ((point[0] - x) * (j + 1)) / steps,
+              z + ((point[1] - z) * (j + 1)) / steps,
+            ],
+          );
+        }) ?? [],
+    ),
+  );
   const errors = plan.flatMap((a) =>
     a.legs.flatMap((leg, i) => (leg ? [] : [`${a.name}: ${a.stops[i].label}`])),
   );
@@ -357,6 +375,9 @@ export function createSettlement(
     group,
     advance,
     stats,
+    blocksFootprint(x: number, z: number, w: number, d: number) {
+      return routePoints.some(([px, pz]) => Math.abs(x - px) < w + 0.25 && Math.abs(z - pz) < d + 0.25);
+    },
     setHour(hour: number | undefined) {
       fixedHour = hour === undefined ? undefined : ((hour % 24) + 24) % 24;
     },

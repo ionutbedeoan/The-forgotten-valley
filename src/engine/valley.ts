@@ -17,6 +17,9 @@ import { createNavigation, type ValleyNavigation } from '../world/navigation';
 import { createSettlement } from '../world/settlers';
 import { overlook, tarn } from '../world/valley-layout';
 import type { Light, Quality, Settings } from './settings';
+import { FarmManagement } from './farm-management';
+import type { FarmProgress } from '../world/farm-economy';
+import type { Survey } from '../world/granary-placement';
 
 export const landmarks = [
   {
@@ -145,6 +148,8 @@ export interface ValleyEvents {
   inspect: (index: number) => void;
   visitMode: (place: VisitPlace, mode: VisitMode) => void;
   marker: (i: number, x: number, y: number, visible: boolean) => void;
+  farmChanged: (farm: FarmProgress) => void;
+  surveyChanged: (survey: Survey) => void;
 }
 
 export class Valley {
@@ -154,6 +159,7 @@ export class Valley {
   readonly visit: BuildingVisit;
   readonly navigation: ValleyNavigation;
   readonly settlement: ReturnType<typeof createSettlement>;
+  readonly farm: FarmManagement;
   readonly house: T.Group;
   readonly mill: ReturnType<typeof createWatermill>;
   readonly flora: ReturnType<typeof createFlora>;
@@ -195,7 +201,7 @@ export class Valley {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = T.PCFSoftShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
-    this.camera = new ValleyCamera(canvas);
+    this.camera = new ValleyCamera(canvas, (x, z) => this.farm?.roof(x, z) ?? -Infinity);
     this.camera.frame(trailhead, true);
     this.visit = new BuildingVisit(
       canvas,
@@ -226,8 +232,22 @@ export class Valley {
     this.flora = createFlora(seed, [...views, trailhead]);
     this.river = createRiver(seed);
     const hurdles = createHurdles();
-    this.navigation = createNavigation(this.flora.footprints, this.river.footprints, hurdles.rails);
+    this.navigation = createNavigation(
+      this.flora.footprints,
+      this.river.footprints,
+      hurdles.rails,
+      () => this.farm?.state.granary ?? null,
+    );
     this.settlement = createSettlement(this.renderer, this.navigation, events.warning);
+    this.farm = new FarmManagement(
+      this.navigation,
+      this.settlement.blocksFootprint,
+      events.farmChanged,
+      this.flora.setGranary,
+      () => {
+        this.renderer.shadowMap.needsUpdate = true;
+      },
+    );
     const land = createLand(this.flora.footprints, this.river.footprints);
     this.flora.setGroundOcclusion(land.groundOcclusion);
     this.house = createFarmhouse();
@@ -240,6 +260,7 @@ export class Valley {
       this.house,
       createBarn(),
       this.settlement.group,
+      this.farm.group,
       createNorthTrail(),
       this.mill.group,
       this.sun,
@@ -271,6 +292,15 @@ export class Valley {
         );
         const ray = new T.Raycaster();
         ray.setFromCamera(ndc, this.camera.lens);
+        if (this.farm.candidate) {
+          for (let distance = 0; distance < 220; distance += 0.2) {
+            const p = ray.ray.at(distance, this.probe);
+            if (p.y > heightAt(p.x, p.z) + 0.04) continue;
+            this.events.surveyChanged(this.farm.survey(Math.round(p.x * 4) / 4, Math.round(p.z * 4) / 4));
+            break;
+          }
+          return;
+        }
         const hit = ray.ray.intersectsBox(farmBounds)
           ? ray.intersectObject(this.house).find((v) => farmBounds.containsPoint(v.point))
           : undefined;
@@ -315,6 +345,7 @@ export class Valley {
       },
       { signal: this.listeners.signal },
     );
+    window.addEventListener('pagehide', () => this.farm.save(), { signal: this.listeners.signal });
     this.renderer.setAnimationLoop(this.frame);
   }
   private resize() {
@@ -431,6 +462,8 @@ export class Valley {
     else if (!this.paused) this.visit.update(dt, this.reducedMotion.matches);
     this.moveShadow();
     const t = this.fixedTime ?? this.elapsed;
+    if (this.farm.active && !this.paused && this.fixedTime === undefined) this.farm.advance(dt);
+    this.farm.render(this.reducedMotion.matches ? 0 : t);
     this.mill.update(this.reducedMotion.matches ? 0 : t);
     const lens = this.visit.mode === 'strategy' ? this.camera.lens : this.visit.lens;
     this.settlement.advance(
@@ -491,6 +524,7 @@ export class Valley {
       farmhouse: visit,
       visit,
       settlement: this.settlement.stats(),
+      farm: this.farm.state,
       wheelAngle: this.mill.wheel.rotation.x,
     };
   }
