@@ -522,8 +522,8 @@ dialog h2 {
 }
 .valley-map {
   position: relative;
-  max-width: 325px;
-  aspect-ratio: 5 / 6;
+  width: 100%;
+  aspect-ratio: 386 / 375;
   margin: 0 auto;
   border: 1px solid #b1aa81;
   border-radius: 3px;
@@ -556,39 +556,22 @@ dialog h2 {
   text-align: center;
   text-shadow: 0 1px 5px #142720;
 }
-.map-stop {
+.map-beacon {
   position: absolute;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px;
-  transform: translate(-10px, -50%);
-  white-space: nowrap;
-  color: #fff3cc;
-}
-.map-stop.from-right {
-  flex-direction: row-reverse;
-  transform: translate(calc(-100% + 10px), -50%);
-}
-.map-stop i {
-  width: 12px;
-  height: 12px;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
   border: 2px solid #eddcae;
   background: #284335;
   box-shadow: 0 1px 4px #14271a;
   border-radius: 100%;
 }
-.map-stop span {
-  display: block;
-  padding: 3px 6px;
-  border-radius: 2px;
-  background: #1c3025ef;
-  font-size: 13px;
-}
-.map-stop:hover span,
-.map-stop:focus-visible span {
-  background: #4c5937;
+.map-beacon:hover,
+.map-beacon.active {
+  z-index: 2;
+  background: #e4c796;
+  box-shadow: 0 0 0 4px #ddc08c4f;
 }
 .map-location {
   position: absolute;
@@ -601,8 +584,58 @@ dialog h2 {
   pointer-events: none;
 }
 .map-caption {
-  max-width: 325px;
   margin: 12px auto 0;
+}
+dialog:has(.survey-layout) {
+  width: min(670px, 92vw);
+  max-height: calc(100dvh - 28px);
+  padding: 17px 24px 23px;
+}
+dialog:has(.survey-layout) .dialog-top {
+  margin-bottom: 6px;
+}
+dialog:has(.survey-layout) h2 {
+  margin-bottom: 13px;
+}
+.survey-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(180px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.survey-destinations {
+  display: grid;
+  gap: 8px;
+  max-height: min(393px, 65dvh);
+  overflow: auto;
+  padding-right: 4px;
+}
+.survey-destinations h3 {
+  font:
+    600 11px/1.3 Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin: 0 0 3px;
+}
+.survey-destinations button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  padding: 5px 3px;
+  text-align: left;
+  font-size: 13px;
+}
+.survey-destinations button:hover,
+.survey-destinations button:focus-visible {
+  background: #bd9d6628;
+}
+.survey-destinations svg {
+  flex: 0 0 13px;
+  color: #e0c895;
 }
 .settlement-clock {
   color: var(--gold);
@@ -784,6 +817,9 @@ dialog:has(.farm-ledger) h2 {
   margin: 8px 0;
   gap: 4px;
 }
+.farm-stock:has(> div:nth-child(7)) {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
 .farm-stock div {
   flex-direction: column-reverse;
   border: 1px solid var(--line);
@@ -894,5 +930,290 @@ canvas.surveying {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 62px;
+  gap: 5px;
+  padding: 0 11px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.language-switch svg {
+  width: 15px;
+}
+.journey-hud {
+  position: absolute;
+  top: 76px;
+  left: 24px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  pointer-events: none;
+}
+.calendar-chip,
+.journey-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #d5bd8578;
+  border-radius: 3px;
+  padding: 7px 10px;
+  color: #efe3ca;
+  background: #16281fe8;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-chip small {
+  color: #d3bb8c;
+  border-left: 1px solid var(--line);
+  padding-left: 8px;
+  font-size: inherit;
+}
+.journey-next {
+  pointer-events: auto;
+  max-width: 285px;
+  text-align: left;
+}
+.journey-next svg {
+  flex: 0 0 14px;
+  color: var(--gold);
+}
+.journey-next:hover {
+  background: #354336;
+}
+
+dialog:has(.campaign-journal),
+dialog:has(.site-panel) {
+  width: min(568px, 92vw);
+  max-height: calc(100dvh - 28px);
+  padding: 20px 25px 24px;
+}
+dialog:has(.campaign-journal) .dialog-top,
+dialog:has(.site-panel) .dialog-top {
+  margin-bottom: 7px;
+}
+dialog:has(.campaign-journal) h2,
+dialog:has(.site-panel) h2 {
+  margin-bottom: 13px;
+}
+.campaign-intro {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 11px;
+  background: #ccb27f17;
+  border: 1px solid #c5b07a83;
+  border-radius: 3px;
+}
+.campaign-intro svg {
+  flex: 0 0 17px;
+  color: var(--gold);
+}
+.campaign-intro p {
+  font-size: 13px;
+  flex: 1;
+}
+.campaign-intro output {
+  color: #ecd7aa;
+  white-space: nowrap;
+}
+.campaign-steps,
+.trade-offers {
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.campaign-steps li {
+  min-height: 41px;
+  display: grid;
+  grid-template-columns: 19px 1fr 30px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 3px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.campaign-steps li[data-current] {
+  color: #f0d7a2;
+}
+.campaign-steps li > svg {
+  justify-self: center;
+  color: var(--gold);
+}
+.campaign-steps li small {
+  display: block;
+  color: #d9d4bf;
+  padding: 3px 0;
+}
+.campaign-steps button {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: #dfc99e;
+}
+.campaign-steps button:hover,
+.site-action:not(:disabled):hover,
+.survey-dials button:hover {
+  border-color: #dbbf8b;
+  background: #ba9e5e30;
+}
+.site-panel {
+  display: grid;
+  gap: 12px;
+}
+.site-panel blockquote {
+  border-left: 2px solid #bba06b;
+  color: #f1dfb8;
+  padding: 2px 3px 2px 13px;
+  margin: 0;
+  font:
+    500 23px/1.26 'Cormorant Garamond',
+    Georgia,
+    serif;
+}
+.site-panel .site-hint {
+  color: #f0cfa0;
+}
+.site-panel .site-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #dce5b5;
+}
+.site-success svg {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.site-action {
+  justify-self: start;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid #c5b07a8a;
+  border-radius: 3px;
+  color: #e9d8b2;
+  background: #bca47a16;
+  font-size: 14px;
+}
+.site-action:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.survey-dials {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.survey-dials button {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px 3px 10px;
+  color: #e9d6ad;
+}
+.survey-dials span {
+  font-size: 12px;
+}
+.survey-dials strong {
+  font:
+    500 27px/1 'Cormorant Garamond',
+    Georgia,
+    serif;
+}
+.trade-stock,
+.trade-stock span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.trade-stock {
+  justify-content: space-between;
+  color: #ebd8b1;
+}
+.trade-offers {
+  margin: 0;
+}
+.trade-offers li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+.trade-offers small {
+  color: #e1dbc6;
+}
+.trade-offers button {
+  min-width: 139px;
+  justify-content: center;
+}
+.survey-notes {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: #ebd6a5;
+  font-size: 13px;
+}
+.survey-notes summary {
+  cursor: pointer;
+}
+.survey-notes p {
+  padding-top: 7px;
+  font-size: 14px;
+}
+.farm-courier {
+  display: grid;
+  gap: 5px;
+  padding: 8px 10px;
+  margin: 6px 0 9px;
+  border: 1px solid #d5bd8578;
+  background: #d3b47910;
+  border-radius: 3px;
+}
+.farm-courier strong,
+.courier-progress {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.farm-courier strong {
+  color: #ead9b4;
+  font-size: 13px;
+}
+.courier-progress {
+  justify-content: space-between;
+  font-size: 13px;
+}
+.courier-progress select {
+  width: min(60%, 240px);
+  background: #25372b;
+  color: #efe3ca;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+@media (max-width: 900px) {
+  .journey-hud {
+    top: 70px;
+  }
+  .game .view-glyph {
+    display: none;
+  }
+  .game .view-select strong {
+    font-size: 18px;
   }
 }

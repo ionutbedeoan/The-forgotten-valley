@@ -18,7 +18,8 @@
     "capture:north": "node scripts/capture-north.mjs",
     "capture:watermill": "node scripts/capture-watermill.mjs",
     "capture:settlers": "node scripts/capture-settlement.mjs",
-    "capture:farm": "node scripts/capture-farm.mjs"
+    "capture:farm": "node scripts/capture-farm.mjs",
+    "capture:campaign": "node scripts/capture-campaign.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.0",

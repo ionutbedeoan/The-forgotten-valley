@@ -14,10 +14,11 @@ import type { ValleyNavigation } from './navigation';
 import { heightAt } from './land';
 import { workshop } from './mesh-workshop';
 import type { GroundPoint } from './barn-site';
+import { deliveryPose, type Delivery, type Worker } from './delivery';
 
-type State = ReturnType<typeof settleAt>;
-const cloth = [0x6a483d, 0x354c56, 0x777146];
-const age = [0xd6c4a4, 0xe4cdb0, 0xc9be9b];
+type State = ReturnType<typeof settleAt> & { carrying?: boolean };
+const cloth = [0x6a483d, 0x354c56, 0x777146, 0x966347, 0x5c4d71, 0x456456];
+const age = [0xd6c4a4, 0xe4cdb0, 0xc9be9b, 0xd7b28d, 0xcac0a6, 0xe6c9a0];
 const modelPath = '/assets/settlers/';
 const temp = new T.Vector3(),
   armDirection = new T.Vector3(),
@@ -70,8 +71,8 @@ function humanDetails(model: T.Object3D, index: number, straw: T.MeshStandardMat
   const wool = new T.MeshStandardMaterial({ color: cloth[index], roughness: 1 });
   const trim = new T.MeshStandardMaterial({ color: age[index], roughness: 0.93 });
   const cap = new T.Group();
-  const rim = [0.223, 0.166, 0.192][index],
-    high = [0.114, 0.067, 0.092][index];
+  const rim = [0.223, 0.166, 0.192, 0.181, 0.201, 0.229][index],
+    high = [0.114, 0.067, 0.092, 0.117, 0.084, 0.141][index];
   const crown = new T.LatheGeometry(
     [
       [0, -0.013],
@@ -143,10 +144,41 @@ function humanDetails(model: T.Object3D, index: number, straw: T.MeshStandardMat
     bone.updateWorldMatrix(false, true);
   }
   const target = new T.Vector3();
-  function detail(root: T.Group, activity: State['activity'], time: number, walking: boolean) {
+  const cargo = new T.Group();
+  const sackMat = new T.MeshStandardMaterial({ color: 0xb59a71, roughness: 0.98 });
+  const sack = new T.Mesh(
+    new T.LatheGeometry(
+      [
+        [0, 0],
+        [0.14, 0],
+        [0.2, 0.045],
+        [0.212, 0.16],
+        [0.182, 0.267],
+        [0.144, 0.324],
+        [0.047, 0.36],
+        [0.076, 0.388],
+        [0, 0.403],
+      ].map(([r, y]) => new T.Vector2(r, y)),
+      20,
+    ),
+    sackMat,
+  );
+  const tie = new T.Mesh(new T.TorusGeometry(0.051, 0.009, 5, 16).rotateX(-Math.PI / 2), trim);
+  tie.position.y = 0.36;
+  cargo.add(sack, tie);
+  cargo.position.set(0.007, 0.775, 0.283);
+  cargo.rotation.z = -0.09;
+  cargo.visible = false;
+  function detail(
+    root: T.Group,
+    activity: State['activity'],
+    time: number,
+    walking: boolean,
+    carrying: boolean,
+  ) {
     root.updateMatrixWorld(true);
     const work = activity === 'feed' || activity === 'mill' || activity === 'carve';
-    if (!walking)
+    if (!walking || carrying)
       for (const [i, { upper, fore, tip, upperRest, foreRest }] of arms.entries()) {
         const side = i === 0 ? 1 : -1;
         const stroke = 0.5 + 0.5 * Math.sin(time * (activity === 'carve' ? 5.15 : 2.55));
@@ -154,7 +186,11 @@ function humanDetails(model: T.Object3D, index: number, straw: T.MeshStandardMat
           upper,
           fore,
           upperRest,
-          target.set(side * (work ? 0.24 : 0.265), work ? 1.13 : 1.04, work ? 0.155 : 0.018),
+          target.set(
+            side * (work || carrying ? 0.24 : 0.265),
+            work || carrying ? 1.13 : 1.04,
+            work || carrying ? 0.155 : 0.018,
+          ),
           root,
         );
         aim(
@@ -163,8 +199,14 @@ function humanDetails(model: T.Object3D, index: number, straw: T.MeshStandardMat
           foreRest,
           target.set(
             side * (work ? 0.15 : 0.235),
-            work ? (activity === 'carve' && i === 1 ? 1.01 + stroke * 0.28 : 0.976 + stroke * 0.055) : 0.795,
-            work ? 0.31 + stroke * 0.14 : 0.036,
+            carrying
+              ? 0.953
+              : work
+                ? activity === 'carve' && i === 1
+                  ? 1.01 + stroke * 0.28
+                  : 0.976 + stroke * 0.055
+                : 0.795,
+            carrying ? 0.355 : work ? 0.31 + stroke * 0.14 : 0.036,
           ),
           root,
         );
@@ -176,13 +218,15 @@ function humanDetails(model: T.Object3D, index: number, straw: T.MeshStandardMat
       cap.rotation.x = work ? 0.1 : 0.014 * Math.sin(time * 1.45);
     }
     held.visible = work;
+    cargo.visible = carrying;
+    cargo.rotation.x = 0.06 + Math.sin(time * 8.15) * 0.024;
     if (work && hand) {
       root.worldToLocal(hand.getWorldPosition(held.position));
       held.position.z += index === 0 ? 0.077 : 0.016;
       held.rotation.x = activity === 'carve' ? 0.52 * Math.cos(time * 5.15) : 0.11 * Math.sin(time * 2.55);
     }
   }
-  return { cap, held, detail };
+  return { cap, held, cargo, detail };
 }
 
 function loadRig(
@@ -203,8 +247,9 @@ function loadRig(
     }
   });
   root.add(model);
-  const human = plan.model === 'villager' ? humanDetails(model, index, straw) : undefined;
-  if (human) root.add(human.cap, human.held);
+  const human =
+    plan.model === 'villager' ? humanDetails(model, index >= 6 ? index - 3 : index, straw) : undefined;
+  if (human) root.add(human.cap, human.held, human.cargo);
   const mixer = new T.AnimationMixer(model);
   let action: T.AnimationAction | undefined;
   let last = '';
@@ -228,8 +273,14 @@ function loadRig(
       action = next;
       last = clipName;
     }
-    mixer.update(reducedMotion ? 0 : dt);
-    human?.detail(root, state.activity, reducedMotion ? 0 : time + index * 0.47, clipName === 'walk');
+    mixer.update(reducedMotion ? 0 : dt * (state.carrying ? 1.31 : 1));
+    human?.detail(
+      root,
+      state.activity,
+      reducedMotion ? 0 : time + index * 0.47,
+      clipName === 'walk',
+      !!state.carrying,
+    );
     return joint?.quaternion.x ?? 0;
   };
 }
@@ -300,7 +351,8 @@ export function createSettlement(
       person,
       root,
       contact,
-      state: settleAt(person, openingHour),
+      state: settleAt(person, openingHour) as State,
+      active: person.district === undefined,
       joint: 0,
       pose: undefined as ReturnType<typeof loadRig> | undefined,
     };
@@ -327,14 +379,27 @@ export function createSettlement(
   const frustum = new T.Frustum(),
     clipFromWorld = new T.Matrix4(),
     bounds = new T.Sphere(new T.Vector3(), 1.42);
-  function advance(time: number, dt: number, lens: T.Camera, reducedMotion: boolean) {
+  function advance(
+    time: number,
+    dt: number,
+    lens: T.Camera,
+    reducedMotion: boolean,
+    work: Delivery | null,
+    enabled: (index: number) => boolean,
+    workTime: number,
+  ) {
     elapsed = time;
     clock = fixedHour ?? (openingHour + time / secondsPerHour) % 24;
     frustum.setFromProjectionMatrix(
       clipFromWorld.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse),
     );
     for (const a of actors) {
-      const state = settleAt(a.person, clock);
+      a.active = a.person.district === undefined || enabled(a.person.district);
+      if (!a.active) {
+        a.contact.visible = a.root.visible = false;
+        continue;
+      }
+      const state = work?.worker === a.person.id ? deliveryPose(work, workTime) : settleAt(a.person, clock);
       a.state = state;
       const ground = nav.surface(state.x, state.z) ?? heightAt(state.x, state.z);
       a.root.position.set(state.x, ground, state.z);
@@ -359,22 +424,29 @@ export function createSettlement(
       hour: clock,
       day: 1 + Math.floor((openingHour + elapsed / secondsPerHour) / 24),
       errors,
-      people: actors.map(({ person, state, pose, joint }) => ({
-        id: person.id,
-        name: person.name,
-        role: person.role,
-        model: person.model,
-        line: person.line,
-        ...state,
-        loaded: !!pose,
-        joint,
-      })),
+      people: actors
+        .filter((a) => a.active)
+        .map(({ person, state, pose, joint }) => ({
+          id: person.id,
+          name: person.name,
+          role: person.role,
+          model: person.model,
+          line: person.line,
+          ...state,
+          loaded: !!pose,
+          joint,
+        })),
     };
   }
   return {
     group,
     advance,
     stats,
+    worker(district: number | undefined) {
+      const id: Worker = district === 0 ? 'mara' : district === 1 ? 'petru' : 'reto';
+      const actor = actors.find((a) => a.person.id === id && a.active && a.pose);
+      return actor ? { id, from: [actor.state.x, actor.state.z] as GroundPoint } : undefined;
+    },
     blocksFootprint(x: number, z: number, w: number, d: number) {
       return routePoints.some(([px, pz]) => Math.abs(x - px) < w + 0.25 && Math.abs(z - pz) < d + 0.25);
     },
@@ -382,8 +454,8 @@ export function createSettlement(
       fixedHour = hour === undefined ? undefined : ((hour % 24) + 24) % 24;
     },
     blocks(x: number, z: number, toX: number, toZ: number) {
-      return actors.some(({ person, state, pose }) => {
-        if (!pose) return false;
+      return actors.some(({ person, state, pose, active }) => {
+        if (!pose || !active) return false;
         const radius = person.model === 'pig' ? 0.56 : 0.44;
         const to = (toX - state.x) ** 2 + (toZ - state.z) ** 2;
         return to < radius * radius && to < (x - state.x) ** 2 + (z - state.z) ** 2;
@@ -397,7 +469,7 @@ export function createSettlement(
         const dx = a.state.x - camera.position.x,
           dz = a.state.z - camera.position.z;
         const length = Math.hypot(dx, dz);
-        if (a.pose && length < distance && dx * direction.x + dz * direction.z > length * 0.42) {
+        if (a.active && a.pose && length < distance && dx * direction.x + dz * direction.z > length * 0.42) {
           actor = a;
           distance = length;
         }

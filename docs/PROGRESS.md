@@ -15,3 +15,5 @@ Millrace Falls now has a west-bank watermill and a timber crossing from the mead
 The meadow has a two-stall barn, a hay store, a carpenter’s bay and a south paddock. Chapter III brings three working residents, two sheep and a pig into the shared scene. The player can explore on foot from every viewpoint and follow the residents’ day in the settlement journal. [The First Settlers](SETTLERS.md)
 
 Chapter IV begins with two wheat beds, a mill batch queue, a farm inventory and an explorable granary with player-selected placement. The first milestone is storing enough flour for winter. [Farm production](FARM_PRODUCTION.md)
+
+The campaign connects the original farm to Larchfold, Stonebridge Market, the limestone grotto, High Meadow Farm and the mountain observatory. Timed work, courier routes, weather, the market, survey notes and restoration share the same saved progress. The walkable region measures 386 × 375 m. The Romanian and English interfaces cover the game controls, journal, map, economy and activities. [The campaign](CAMPAIGN.md)

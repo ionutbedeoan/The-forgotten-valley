@@ -20,6 +20,14 @@ import type { Light, Quality, Settings } from './settings';
 import { FarmManagement } from './farm-management';
 import type { FarmProgress } from '../world/farm-economy';
 import type { Survey } from '../world/granary-placement';
+import { createRegion } from '../world/region';
+import { encounters, regionRoof, type Encounter } from '../world/region-sites';
+import { districtOpen, scopeOpen } from '../world/campaign';
+import { calendarAt } from '../world/calendar';
+import { createWeather, type lightAt } from '../world/weather';
+import { beds } from '../world/field-sites';
+import { snowOnRoofs } from '../world/building-material';
+import { journeyStorage, storeJourney } from './journey-save';
 
 export const landmarks = [
   {
@@ -160,6 +168,10 @@ export class Valley {
   readonly navigation: ValleyNavigation;
   readonly settlement: ReturnType<typeof createSettlement>;
   readonly farm: FarmManagement;
+  readonly region: ReturnType<typeof createRegion>;
+  private readonly weather = createWeather();
+  private readonly land: ReturnType<typeof createLand>;
+  private readonly roofSnow: ReturnType<typeof snowOnRoofs>;
   readonly house: T.Group;
   readonly mill: ReturnType<typeof createWatermill>;
   readonly flora: ReturnType<typeof createFlora>;
@@ -190,18 +202,32 @@ export class Valley {
   paused = false;
   markers = false;
   fixedTime: number | undefined;
+  calendarTime: number | undefined;
+  seasonal: boolean;
+  private climateKey = -1;
+  private climateWasActive = false;
+  private readonly climateBlend = new T.Vector4();
+  private readonly sunOrbit = new T.Vector3();
+  private readonly nightColor = new T.Color(0x899fca);
+  private readonly duskColor = new T.Color(0xffb07a);
+  private readonly rainColor = new T.Color(0xbfcbd0);
+  private readonly resumable = !new URLSearchParams(location.search).has('review');
+  private journeySavedAt = 0;
   constructor(
     readonly canvas: HTMLCanvasElement,
     private events: ValleyEvents,
     settings: Settings,
     seed: number,
   ) {
+    this.seasonal = settings.seasonal;
     this.renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = T.PCFSoftShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
-    this.camera = new ValleyCamera(canvas, (x, z) => this.farm?.roof(x, z) ?? -Infinity);
+    this.camera = new ValleyCamera(canvas, (x, z) =>
+      Math.max(this.farm?.roof(x, z) ?? -Infinity, regionRoof(x, z)),
+    );
     this.camera.frame(trailhead, true);
     this.visit = new BuildingVisit(
       canvas,
@@ -237,6 +263,8 @@ export class Valley {
       this.river.footprints,
       hurdles.rails,
       () => this.farm?.state.granary ?? null,
+      (i) => !!this.farm && districtOpen(this.farm.state, i),
+      () => !!this.farm && scopeOpen(this.farm.state),
     );
     this.settlement = createSettlement(this.renderer, this.navigation, events.warning);
     this.farm = new FarmManagement(
@@ -248,12 +276,13 @@ export class Valley {
         this.renderer.shadowMap.needsUpdate = true;
       },
     );
-    const land = createLand(this.flora.footprints, this.river.footprints);
-    this.flora.setGroundOcclusion(land.groundOcclusion);
+    this.region = createRegion();
+    this.land = createLand(this.flora.footprints, this.river.footprints);
+    this.flora.setGroundOcclusion(this.land.groundOcclusion);
     this.house = createFarmhouse();
     this.mill = createWatermill(this.river.ripples);
     this.scene.add(
-      land,
+      this.land,
       this.flora.group,
       this.river.group,
       hurdles.group,
@@ -261,12 +290,15 @@ export class Valley {
       createBarn(),
       this.settlement.group,
       this.farm.group,
+      this.region.group,
+      this.weather.group,
       createNorthTrail(),
       this.mill.group,
       this.sun,
       this.sun.target,
       this.hemi,
     );
+    this.roofSnow = snowOnRoofs(this.scene);
     this.applyQuality(settings.quality);
     this.applyLight(settings.light);
     this.observer = new ResizeObserver(() => this.resize());
@@ -345,7 +377,14 @@ export class Valley {
       },
       { signal: this.listeners.signal },
     );
-    window.addEventListener('pagehide', () => this.farm.save(), { signal: this.listeners.signal });
+    window.addEventListener(
+      'pagehide',
+      () => {
+        this.farm.save();
+        this.saveJourney();
+      },
+      { signal: this.listeners.signal },
+    );
     this.renderer.setAnimationLoop(this.frame);
   }
   private resize() {
@@ -439,13 +478,114 @@ export class Valley {
     this.followX = Math.round(x / 4) * 4;
     this.followZ = Math.round(z / 4) * 4;
     this.sun.target.position.set(this.followX, heightAt(x, z), this.followZ);
-    this.sun.position.fromArray(lighting[this.light].pos).add(this.sun.target.position);
+    this.sun.position
+      .copy(this.climateWasActive ? this.sunOrbit : this.probe.fromArray(lighting[this.light].pos))
+      .add(this.sun.target.position);
     this.renderer.shadowMap.needsUpdate = true;
   }
   resetViewCaches() {
     this.flora.resetLod();
     this.followX = Infinity;
     this.moveShadow();
+  }
+  encounter(): Encounter | undefined {
+    if (this.visit.mode !== 'inside') return;
+    const { x, z } = this.visit.lens.position;
+    let best: Encounter | undefined,
+      nearest = Infinity;
+    for (const [id, site] of Object.entries(encounters) as [Encounter, (typeof encounters)[Encounter]][]) {
+      const d = Math.hypot(x - site.x, z - site.z);
+      if (d < site.radius && d < nearest) {
+        nearest = d;
+        best = id;
+      }
+    }
+    return best;
+  }
+  dispatch(bed: number) {
+    return this.farm.dispatch(bed, this.settlement.worker(beds[bed]?.district));
+  }
+  saveJourney() {
+    if (!this.resumable || !this.farm.active) return;
+    storeJourney({ view: this.camera.current, walk: this.visit.memory() });
+    this.journeySavedAt = this.elapsed;
+  }
+  resumeJourney() {
+    if (!this.resumable) return -1;
+    const travel = journeyStorage();
+    if (!travel) return -1;
+    this.camera.frame(travel.view, true);
+    if (travel.walk) this.visit.resume(travel.walk);
+    this.resetViewCaches();
+    return views.findIndex((v) => v.id === travel.view.id);
+  }
+  private applyClimate(climate: ReturnType<typeof lightAt>, active: boolean, dt: number) {
+    if (!active) {
+      if (this.climateWasActive) {
+        this.climateWasActive = false;
+        this.climateKey = -1;
+        this.climateBlend.set(0, 0, 0, 0);
+        this.land.setClimate(0, 0, 0, 0);
+        this.flora.setClimate(0, 0);
+        this.roofSnow.value = 0;
+        this.farm.setClimate(0, 0);
+        this.applyLight(this.light);
+      }
+      return;
+    }
+    const p = lighting[this.light],
+      blend = this.climateBlend;
+    const rate = 1 - Math.exp(-dt * 2.35);
+    const winter = climate.season === 'Winter' ? 1 : 0;
+    blend.x = T.MathUtils.lerp(blend.x, climate.night, rate);
+    blend.y = T.MathUtils.lerp(blend.y, climate.wet, rate);
+    blend.z = T.MathUtils.lerp(blend.z, winter * 0.96, rate);
+    blend.w = T.MathUtils.lerp(
+      blend.w,
+      climate.season === 'Autumn' ? 1 : climate.season === 'Summer' ? 0.29 : 0,
+      rate,
+    );
+    const { x: night, y: wet, z: snow, w: autumn } = blend;
+    this.land.setClimate(autumn, snow, wet, night);
+    this.flora.setClimate(autumn, snow);
+    this.roofSnow.value = snow;
+    this.farm.setClimate(night, snow);
+    this.sun.color
+      .set(p.sun)
+      .lerp(this.duskColor, climate.twilight * 0.65)
+      .lerp(this.rainColor, wet * 0.52)
+      .lerp(this.nightColor, night * 0.78);
+    this.sun.intensity = p.intensity * (1 - night * 0.91) * (1 - wet * 0.7);
+    this.hemi.color
+      .set(p.sky)
+      .lerp(this.nightColor, night * 0.61)
+      .lerp(this.rainColor, wet * 0.3);
+    this.hemi.intensity = p.fill * (1 - night * 0.78) * (1 + wet * 0.08);
+    this.scene.environmentIntensity = p.env * (1 - night * 0.82);
+    this.scene.backgroundIntensity =
+      (this.light === 'golden' ? 0.84 : 0.77) * (1 - night * 0.95) * (1 - wet * 0.34);
+    const fog = this.scene.fog as T.FogExp2;
+    fog.color
+      .set(p.fog)
+      .lerp(this.rainColor, wet * 0.43)
+      .lerp(this.nightColor, night * 0.79)
+      .multiplyScalar(1 - night * 0.72);
+    fog.density = p.haze + wet * (climate.weather === 'Mist' ? 0.0063 : 0.0029) + night * 0.0006;
+    // Keep the shadow map stable between visible advances of the sun.
+    const key = Math.floor(climate.hour * 5);
+    if (key !== this.climateKey || !this.climateWasActive) {
+      this.climateKey = key;
+      const azimuth = ((climate.hour - 15) * Math.PI) / 13;
+      this.sunOrbit.set(
+        -81 * Math.cos(azimuth),
+        21 + 51 * Math.max(0, climate.elevation),
+        72 * Math.sin(azimuth),
+      );
+      this.climateWasActive = true;
+      this.river.setSun?.(this.probe.copy(this.sunOrbit).normalize(), this.sun.color);
+      this.followX = Infinity;
+      this.moveShadow();
+    }
   }
   private frame = (now: number) => {
     if (this.disposed || this.contextLost || document.hidden) {
@@ -463,16 +603,44 @@ export class Valley {
     this.moveShadow();
     const t = this.fixedTime ?? this.elapsed;
     if (this.farm.active && !this.paused && this.fixedTime === undefined) this.farm.advance(dt);
+    if (this.farm.active && this.elapsed - this.journeySavedAt >= 8) this.saveJourney();
     this.farm.render(this.reducedMotion.matches ? 0 : t);
     this.mill.update(this.reducedMotion.matches ? 0 : t);
     const lens = this.visit.mode === 'strategy' ? this.camera.lens : this.visit.lens;
-    this.settlement.advance(
+    const climateActive =
+      this.seasonal &&
+      (this.calendarTime !== undefined || (this.farm.active && this.fixedTime === undefined));
+    const indoors =
+      this.visit.mode === 'inside' &&
+      (this.visit.place !== 'valley' ||
+        Math.max(
+          regionRoof(lens.position.x, lens.position.z),
+          this.farm.roof(lens.position.x, lens.position.z),
+        ) > lens.position.y);
+    const climate = this.weather.update(
+      lens,
+      this.calendarTime ?? this.farm.state.time,
       t,
+      climateActive,
+      indoors,
+      this.reducedMotion.matches,
+    );
+    this.applyClimate(climate, climateActive, this.paused ? 0 : dt);
+    if (this.region.update(this.farm.state, lens, climateActive ? climate.night : 0)) {
+      this.flora.setPlots(districtOpen(this.farm.state, 0), districtOpen(this.farm.state, 1));
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+    this.settlement.advance(
+      this.fixedTime ?? this.farm.state.time,
       this.paused || this.fixedTime !== undefined ? 0 : dt,
       lens,
       this.reducedMotion.matches,
+      this.farm.state.delivery,
+      (district) =>
+        district === 2 ? this.farm.state.campaign.inheritance : districtOpen(this.farm.state, district),
+      this.farm.state.time,
     );
-    this.flora.update(t, lens);
+    this.flora.update(t, lens, this.sun.target.position, budgets[this.quality].radius);
     this.river.update(t, lens);
     if (this.markers && this.visit.mode === 'strategy')
       landmarks.forEach((v, i) => {
@@ -525,6 +693,7 @@ export class Valley {
       visit,
       settlement: this.settlement.stats(),
       farm: this.farm.state,
+      calendar: calendarAt(this.calendarTime ?? this.farm.state.time),
       wheelAngle: this.mill.wheel.rotation.x,
     };
   }
@@ -550,6 +719,7 @@ export class Valley {
       }
     });
     this.river.dispose();
+    this.weather.dispose();
     done.forEach((v) => v.dispose());
     this.skies.forEach((t) => t?.dispose());
     this.sun.shadow.dispose();

@@ -1,5 +1,7 @@
 # Test report
 
+This report records the Chapter I release. See the [campaign verification](CAMPAIGN.md#verification) for the expanded valley.
+
 The desktop application was exercised through the Vite production preview on Windows 11 Pro. Chrome 158 and Microsoft Edge 158 both used WebGL2 through ANGLE on the integrated Radeon. The browser suite uses the real canvas and camera with keyboard, mouse, dialog and viewport events. It tests five routes on each browser.
 
 Results on the final build were five passing Vitest checks, five passing Chrome checks and five passing Edge checks. Strict TypeScript, ESLint, production build and dependency audit also completed successfully.

@@ -1,5 +1,8 @@
 import type { GroundPoint } from './barn-site';
 import { findRoute, type ValleyNavigation } from './navigation';
+import { market, regionFarms } from './valley-layout';
+import { secondsPerHour } from './calendar';
+export { openingHour, secondsPerHour } from './calendar';
 
 export type Activity = 'rest' | 'idle' | 'feed' | 'mill' | 'carve' | 'graze' | 'root';
 interface Stop {
@@ -18,13 +21,12 @@ interface Resident {
   model: 'villager' | 'sheep' | 'pig';
   metresPerSecond: number;
   scale: number;
+  district?: number;
   stops: readonly Stop[];
   line: string;
 }
 
-export const secondsPerHour = 16;
-export const openingHour = 9.32;
-const millTrail = [
+export const millTrail = [
   [23.4, 8],
   [18.8, 1],
   [13.2, -17],
@@ -168,6 +170,113 @@ export const residents: readonly Resident[] = [
       ]),
     ],
   },
+  {
+    id: 'mara',
+    name: 'Mara',
+    role: 'Grower',
+    model: 'villager',
+    district: 0,
+    metresPerSecond: 1.55,
+    scale: 0.91,
+    line: 'The clay here holds water long after the hillside dries. Tell me which bed to bring in when the wheat is ready.',
+    stops: [
+      stop(0, [regionFarms[0].x - 1.6, regionFarms[0].z + 4.4], 0.2, 'rest', 'Resting', regionFarms[0].name),
+      stop(
+        6.7,
+        [regionFarms[0].x + 6, regionFarms[0].z + 1],
+        0.7,
+        'idle',
+        'Checking the wheat beds',
+        regionFarms[0].name,
+      ),
+      stop(
+        12.6,
+        [regionFarms[0].x - 4.9, regionFarms[0].z + 1.5],
+        1.4,
+        'idle',
+        'Taking a midday break',
+        regionFarms[0].name,
+      ),
+      stop(
+        16.2,
+        [regionFarms[0].x + 6, regionFarms[0].z + 6.6],
+        2.65,
+        'feed',
+        'Gathering straw',
+        regionFarms[0].name,
+      ),
+      stop(
+        21.4,
+        [regionFarms[0].x - 1.6, regionFarms[0].z + 4.4],
+        0.2,
+        'rest',
+        'Resting',
+        regionFarms[0].name,
+      ),
+    ],
+  },
+  {
+    id: 'petru',
+    name: 'Petru',
+    role: 'Grower',
+    model: 'villager',
+    district: 1,
+    metresPerSecond: 1.49,
+    scale: 1.04,
+    line: 'The upper meadow ripens slowly. Keep seed in the bin and there will always be another crop to send downstream.',
+    stops: [
+      stop(0, [regionFarms[1].x - 1.8, regionFarms[1].z + 4.1], 0.4, 'rest', 'Resting', regionFarms[1].name),
+      stop(
+        7.7,
+        [regionFarms[1].x + 6, regionFarms[1].z + 1],
+        0.7,
+        'idle',
+        'Checking the wheat beds',
+        regionFarms[1].name,
+      ),
+      stop(
+        11.9,
+        [regionFarms[1].x - 4.9, regionFarms[1].z + 1.5],
+        1.4,
+        'idle',
+        'Taking a midday break',
+        regionFarms[1].name,
+      ),
+      stop(
+        15.7,
+        [regionFarms[1].x + 5.9, regionFarms[1].z + 6.6],
+        2.65,
+        'feed',
+        'Gathering straw',
+        regionFarms[1].name,
+      ),
+      stop(
+        21.3,
+        [regionFarms[1].x - 1.8, regionFarms[1].z + 4.1],
+        0.4,
+        'rest',
+        'Resting',
+        regionFarms[1].name,
+      ),
+    ],
+  },
+  {
+    id: 'klara',
+    name: 'Klara',
+    role: 'Merchant',
+    model: 'villager',
+    district: 2,
+    metresPerSecond: 1.31,
+    scale: 0.96,
+    line: 'I can take flour down the old road. If you have surplus grain or timber, we can keep a regular route open.',
+    stops: [
+      stop(0, [market.x - 3.85, market.z - 0.73], 0.2, 'rest', 'Resting', market.name),
+      stop(6.1, [market.x - 1.82, market.z + 0.22], 0.1, 'idle', 'Arranging wares', market.name),
+      stop(12.1, [market.x + 2.01, market.z + 0.36], 0.42, 'idle', 'Trading at the stall', market.name),
+      stop(18.9, [market.x - 3.93, market.z + 0.1], 0.52, 'carve', 'Checking the supply crates', market.name),
+      stop(22.0, [market.x - 3.85, market.z - 0.73], 0.21, 'rest', 'Resting', market.name),
+    ],
+  },
 ];
 
 function buildLeg(nav: ValleyNavigation, from: Stop, to: Stop) {
@@ -212,7 +321,7 @@ export function settleAt(plan: SettlementPlan, hour: number) {
       z: a[1] + (b[1] - a[1]) * mix,
       face: Math.atan2(b[0] - a[0], b[1] - a[1]),
       activity: 'walk' as const,
-      label: `Walking to ${next.place.toLowerCase()}`,
+      label: `Walking to ${next.place}`,
       place: next.place,
     };
   }

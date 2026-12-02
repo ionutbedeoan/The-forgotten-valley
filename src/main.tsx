@@ -14,6 +14,8 @@ import {
   Footprints,
   Map,
   MapPin,
+  Globe,
+  ScrollText,
   Menu,
   Mountain,
   Settings2,
@@ -29,6 +31,10 @@ import '@fontsource/cormorant-garamond/latin-500.css';
 import '@fontsource/cormorant-garamond/latin-500-italic.css';
 import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-ext-500.css';
+import '@fontsource/cormorant-garamond/latin-ext-500-italic.css';
+import '@fontsource/barlow/latin-ext-400.css';
+import '@fontsource/barlow/latin-ext-600.css';
 import './style.css';
 import { views, trailhead, fieldsView, type View } from './engine/camera';
 import { Valley, barnLandmark, farmhouseLandmark, landmarks, millLandmark } from './engine/valley';
@@ -41,8 +47,24 @@ import { BuildTray, FarmLedger } from './farm-panel';
 import type { FarmProgress } from './world/farm-economy';
 import { surveyedSites } from './world/field-sites';
 import type { Survey } from './world/granary-placement';
+import { CampaignJournal, SeasonReadout, SitePanel } from './campaign-panel';
+import { translator } from './locale';
+import { encounters, type Encounter } from './world/region-sites';
+import { calendarAt, untilMorning } from './world/calendar';
+import { riverDistance } from './world/land';
+import { campaignMilestones, type CampaignOrder } from './world/campaign';
 
-type Panel = 'settings' | 'guide' | 'pause' | 'map' | 'settlement' | 'resident' | 'farm' | null;
+type Panel =
+  | 'settings'
+  | 'guide'
+  | 'pause'
+  | 'map'
+  | 'settlement'
+  | 'resident'
+  | 'farm'
+  | 'campaign'
+  | 'site'
+  | null;
 type Nearby = NonNullable<ReturnType<Valley['settlement']['nearby']>>;
 const panelTitles = {
   settings: 'Settings',
@@ -52,6 +74,8 @@ const panelTitles = {
   settlement: 'The first settlers',
   resident: 'Field note',
   farm: 'Farm ledger',
+  campaign: 'Campaign journal',
+  site: 'Field note',
 };
 declare global {
   interface Window {
@@ -62,10 +86,29 @@ declare global {
       freeze: (t: number | undefined) => void;
       settlementHour: (hour: number | undefined) => void;
       advanceFarm: (seconds: number) => void;
+      climate: (t: number | undefined) => void;
     };
   }
 }
-const pages = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+const pages = [
+  'I',
+  'II',
+  'III',
+  'IV',
+  'V',
+  'VI',
+  'VII',
+  'VIII',
+  'IX',
+  'X',
+  'XI',
+  'XII',
+  'XIII',
+  'XIV',
+  'XV',
+  'XVI',
+  'XVII',
+];
 const review = new URLSearchParams(location.search);
 const cameraHints = [
   ['W A S D / arrows', 'Move'],
@@ -78,6 +121,7 @@ const cameraHints = [
   ['F', 'Explore on foot'],
   ['J', 'Open settlement journal'],
   ['B', 'Open Farm ledger'],
+  ['C', 'Open campaign journal'],
   ['H', 'Hide interface'],
   ['Esc', 'Pause / return'],
 ];
@@ -85,6 +129,9 @@ const farmhouseHints = [
   ['W A S D / arrows', 'Walk'],
   ['Drag', 'Look around'],
   ['Q / E', 'Turn'],
+  ['I', 'Interact nearby'],
+  ['B', 'Open Farm ledger'],
+  ['C', 'Open campaign journal'],
   ['H', 'Hide interface'],
   ['Esc', 'Pause'],
 ];
@@ -102,6 +149,7 @@ function Seal() {
 }
 function App() {
   const [settings, setSettings] = useState(readSettings);
+  const t = translator(settings.locale);
   const [playing, setPlaying] = useState(false),
     [panel, setPanel] = useState<Panel>(null);
   const [ready, setReady] = useState(false),
@@ -124,12 +172,19 @@ function App() {
   const [farm, setFarm] = useState<FarmProgress>();
   const [candidate, setCandidate] = useState<Survey | null>(null);
   const [farmNotice, setFarmNotice] = useState('');
+  const [site, setSite] = useState<Encounter>();
+  const [nearSite, setNearSite] = useState<Encounter>();
+  const [siteNotice, setSiteNotice] = useState('');
+  const [reviewCalendar, setReviewCalendar] = useState<number>();
+  const nextObjective = farm ? campaignMilestones(farm).find((entry) => !entry.done) : undefined;
   const dialogTitle =
     panel === 'resident'
-      ? (resident?.name ?? panelTitles.resident)
-      : panel
-        ? panelTitles[panel]
-        : panelTitles.settings;
+      ? t(resident?.name ?? panelTitles.resident)
+      : panel === 'site' && site
+        ? t(encounters[site].name)
+        : panel
+          ? t(panelTitles[panel])
+          : t(panelTitles.settings);
   const [showMarkers, setShowMarkers] = useState(true),
     [performanceOpen, setPerformanceOpen] = useState(false),
     [stats, setStats] = useState('');
@@ -218,6 +273,10 @@ function App() {
             },
             settlementHour: (hour) => world.settlement.setHour(hour),
             advanceFarm: (seconds) => world.farm.advance(seconds, true),
+            climate: (time) => {
+              world.calendarTime = time;
+              setReviewCalendar(time);
+            },
           };
         }
       } catch (error) {
@@ -236,7 +295,25 @@ function App() {
   }, [small]);
   useEffect(() => {
     saveSettings(settings);
+    document.documentElement.lang = settings.locale;
+    document.title = translator(settings.locale)('The Forgotten Valley');
   }, [settings]);
+  useEffect(() => {
+    if (engine.current) engine.current.seasonal = settings.seasonal;
+  }, [settings.seasonal, ready]);
+  useEffect(() => {
+    sound.current?.setMusic(settings.music);
+  }, [settings.music, ready]);
+  useEffect(() => {
+    const world = engine.current;
+    if (!world || !farm || !playing || !settings.sound) return;
+    const lens = visitMode === 'strategy' ? world.camera.aim : world.visit.lens.position;
+    sound.current?.scene(
+      riverDistance(lens.x, lens.z),
+      calendarAt(farm.time).weather,
+      visitMode === 'inside' && !onFoot,
+    );
+  }, [farm, playing, settings.sound, visitMode, onFoot]);
   useEffect(() => {
     if (ready) engine.current?.applyQuality(settings.quality);
   }, [settings.quality, ready]);
@@ -254,17 +331,29 @@ function App() {
     if (!performanceOpen) return;
     const t = setInterval(() => {
       const s = engine.current?.stats();
-      if (s) setStats(Math.round(s.fps) + ' FPS · ' + Math.round(s.p95) + ' ms p95 · ' + s.calls + ' calls');
+      if (s)
+        setStats(
+          Math.round(s.fps) +
+            ' FPS · ' +
+            Math.round(s.p95) +
+            ' ms p95 · ' +
+            s.calls +
+            ' ' +
+            translator(settings.locale)('draw calls'),
+        );
     }, 750);
     return () => clearInterval(t);
-  }, [performanceOpen]);
+  }, [performanceOpen, settings.locale]);
   useEffect(() => {
-    const walking = playing && onFoot && visitMode === 'inside' && !panel && !hidden;
+    const walking = playing && visitMode === 'inside' && !panel && !hidden;
     const world = engine.current;
     if (!world || (!walking && panel !== 'settlement')) return;
     function refresh() {
       if (!world) return;
-      if (walking) setNearby(world.settlement.nearby(world.visit.lens));
+      if (walking) {
+        setNearSite(world.encounter());
+        setNearby(onFoot ? world.settlement.nearby(world.visit.lens) : undefined);
+      }
       if (panel === 'settlement') setRoster(world.settlement.stats());
     }
     refresh();
@@ -295,8 +384,9 @@ function App() {
   }
   function enter() {
     if (spot === -1) {
-      engine.current?.camera.goto(0, true);
-      setSpot(0);
+      const restored = engine.current?.resumeJourney() ?? -1;
+      if (restored < 0) engine.current?.camera.goto(0, true);
+      setSpot(Math.max(0, restored));
     }
     setPlaying(true);
     setPanel(null);
@@ -353,7 +443,8 @@ function App() {
         if (visitMode === 'strategy') enterBuilding('valley');
         else if (onFoot) leaveBuilding();
       } else if (e.code === 'KeyJ') setPanel('settlement');
-      else if (e.code === 'KeyI' && onFoot && visitMode === 'inside') openResident();
+      else if (e.code === 'KeyC') setPanel('campaign');
+      else if (e.code === 'KeyI' && visitMode === 'inside') interact();
       else if (e.code === 'KeyH') setHidden(!hidden);
       else if (e.code === 'KeyR' && visitMode === 'strategy') {
         setSpot(0);
@@ -378,11 +469,39 @@ function App() {
     const world = engine.current;
     const actor = world?.settlement.nearby(world.visit.lens);
     if (actor) {
+      if (actor.role !== 'Sheep' && actor.role !== 'Pig') world?.farm.campaign({ type: 'met' });
       setResident(actor);
       setPanel('resident');
     }
   }
+  function interact() {
+    const world = engine.current;
+    const id = world?.encounter();
+    if (!id) {
+      if (onFoot) openResident();
+      return;
+    }
+    if (id === 'inheritance' || id === 'caveNote' || id === 'northChart') world?.farm.campaign({ type: id });
+    setSiteNotice('');
+    setSite(id);
+    setPanel('site');
+  }
+  function orderSite(action: CampaignOrder) {
+    const world = engine.current;
+    if (!world || world.encounter() !== site) return;
+    setSiteNotice(world.farm.campaign(action) ?? '');
+  }
+  function travelTo(view: string) {
+    engine.current?.visit.restore();
+    go(views.findIndex((v) => v.id === view));
+    if (view === 'farm') select(farmhouseLandmark);
+    setPanel(null);
+  }
+  function changeLanguage() {
+    change('locale', settings.locale === 'en' ? 'ro' : 'en');
+  }
   const leave = () => {
+    engine.current?.saveJourney();
     closeSurvey();
     setPlaying(false);
     setPanel(null);
@@ -400,19 +519,19 @@ function App() {
       </span>
       <div>
         <span className="micro">
-          {spot < 0 ? 'Trailhead' : 'Viewpoint ' + pages[spot] + ' / ' + pages.at(-1)}
+          {spot < 0 ? t('Trailhead') : t('Viewpoint') + ' ' + pages[spot] + ' / ' + pages.at(-1)}
         </span>
-        <strong>{(views[spot] ?? trailhead).name}</strong>
+        <strong>{t((views[spot] ?? trailhead).name)}</strong>
       </div>
       <div className="arrows">
         <button
-          title="Previous viewpoint"
-          aria-label="Previous viewpoint"
+          title={t('Previous viewpoint')}
+          aria-label={t('Previous viewpoint')}
           onClick={() => go(spot < 0 ? views.length - 1 : spot - 1)}
         >
           <ChevronLeft />
         </button>
-        <button title="Next viewpoint" aria-label="Next viewpoint" onClick={() => go(spot + 1)}>
+        <button title={t('Next viewpoint')} aria-label={t('Next viewpoint')} onClick={() => go(spot + 1)}>
           <ChevronRight />
         </button>
       </div>
@@ -422,8 +541,11 @@ function App() {
     return (
       <main className="small">
         <Seal />
-        <h1>The Forgotten Valley</h1>
-        <p>Open the valley on a desktop or laptop with a mouse and keyboard.</p>
+        <h1>{t('The Forgotten Valley')}</h1>
+        <p>{t('Open the valley on a desktop or laptop with a mouse and keyboard.')}</p>
+        <button className="site-action" aria-label={t('Switch language')} onClick={changeLanguage}>
+          {settings.locale === 'en' ? 'Română' : 'English'}
+        </button>
       </main>
     );
   return (
@@ -432,15 +554,15 @@ function App() {
         ref={canvas}
         className={candidate && !panel ? 'surveying' : undefined}
         tabIndex={0}
-        aria-label={
+        aria-label={t(
           visitMode === 'inside'
             ? onFoot
               ? 'Interactive valley on foot'
               : atMill
                 ? 'Interactive watermill route'
                 : 'Interactive farmhouse interior'
-            : 'Interactive alpine valley'
-        }
+            : 'Interactive alpine valley',
+        )}
       />
       {!playing && <div className="scrim" />}
       {!hidden && (
@@ -448,30 +570,39 @@ function App() {
           <header>
             <div className="identity">
               <Seal />
-              <span>{playing ? 'The Forgotten Valley' : 'The Valley Journal'}</span>
+              <span>{t(playing ? 'The Forgotten Valley' : 'The Valley Journal')}</span>
             </div>
-            <nav aria-label="Game controls">
+            <nav aria-label={t('Game controls')}>
+              <button
+                className="icon-btn language-switch"
+                aria-label={t('Switch language')}
+                title={t('Switch language')}
+                onClick={changeLanguage}
+              >
+                <Globe size={16} />
+                <span>{settings.locale === 'en' ? 'RO' : 'EN'}</span>
+              </button>
               <button
                 className="icon-btn"
                 onClick={toggleSound}
-                title={muted ? 'Enable sound' : 'Mute sound'}
-                aria-label={muted ? 'Enable sound' : 'Mute sound'}
+                title={t(muted ? 'Enable sound' : 'Mute sound')}
+                aria-label={t(muted ? 'Enable sound' : 'Mute sound')}
               >
                 {muted ? <VolumeX /> : <Volume2 />}
               </button>
               <button
                 className="icon-btn"
                 onClick={() => setPanel('settings')}
-                title="Settings"
-                aria-label="Settings"
+                title={t('Settings')}
+                aria-label={t('Settings')}
               >
                 <SlidersHorizontal />
               </button>
               {playing && (
                 <button
                   className="icon-btn"
-                  aria-label="Pause"
-                  title="Pause (Esc)"
+                  aria-label={t('Pause')}
+                  title={t('Pause (Esc)')}
                   onClick={() => setPanel('pause')}
                 >
                   <Menu />
@@ -483,30 +614,40 @@ function App() {
             <section className="title-block">
               <div className="chapter">
                 <span className="rule" />
-                <span>Chapter I</span>
+                <span>{t('Chapter I')}</span>
                 <span className="diamond" />
-                <span>The living valley</span>
+                <span>{t('The living valley')}</span>
               </div>
               <h1>
-                The Forgotten
-                <br />
-                <em>Valley</em>
+                {t('The Forgotten')} <br />
+                <em>{t('Valley')}</em>
               </h1>
               <p>
-                Your grandfather left you a map, a journal,
-                <br className="wide" /> and a trail into the mountains.
+                {t('Your grandfather left you a map, a journal,')} <br className="wide" />{' '}
+                {t('and a trail into the mountains.')}{' '}
               </p>
               <button className="primary" disabled={!ready || !!status} onClick={enter}>
                 <Compass size={21} />
-                <span>Enter valley</span>
+                <span>{t('Enter valley')}</span>
                 <ArrowRight size={19} />
               </button>
               <button className="guide-link" onClick={() => setPanel('guide')}>
-                <BookOpen size={16} /> Field guide <ArrowDownRight size={13} />
+                <BookOpen size={16} /> {t('Field guide')} <ArrowDownRight size={13} />
               </button>
             </section>
           ) : (
             <>
+              {!panel && !candidate && farm && visitMode === 'strategy' && (
+                <div className="journey-hud">
+                  <SeasonReadout time={reviewCalendar ?? farm.time} t={t} />
+                  {nextObjective && (
+                    <button className="journey-next" onClick={() => setPanel('campaign')}>
+                      <Compass size={14} />
+                      {t(nextObjective.name)}
+                    </button>
+                  )}
+                </div>
+              )}
               {showMarkers && !panel && visitMode === 'strategy' && (
                 <div className="pins">
                   {landmarks.map((v, i) => (
@@ -516,11 +657,11 @@ function App() {
                         pins.current[i] = el;
                       }}
                       className={'pin ' + (selected === i ? 'chosen' : '')}
-                      aria-label={'Inspect ' + v.name}
+                      aria-label={t('Inspect') + ' ' + t(v.name)}
                       onClick={() => select(i)}
                     >
                       <MapPin size={15} />
-                      <span>{v.name}</span>
+                      <span>{t(v.name)}</span>
                     </button>
                   ))}
                 </div>
@@ -530,6 +671,7 @@ function App() {
                   farm={farm}
                   candidate={candidate}
                   note={farmNotice}
+                  t={t}
                   select={(x, z) => {
                     const next = engine.current?.farm.survey(x, z);
                     if (next) setCandidate(next);
@@ -552,14 +694,14 @@ function App() {
                 <article className="note">
                   <div className="note-line">
                     <span className="micro">
-                      <BookOpen size={13} /> Field note · {landmarks[selected].kind}
+                      <BookOpen size={13} /> {t('Field note ·')} {t(landmarks[selected].kind)}
                     </span>
-                    <button aria-label="Close field note" onClick={() => select(null)}>
+                    <button aria-label={t('Close field note')} onClick={() => select(null)}>
                       <X size={16} />
                     </button>
                   </div>
-                  <h2>{landmarks[selected].name}</h2>
-                  <p>{landmarks[selected].text}</p>
+                  <h2>{t(landmarks[selected].name)}</h2>
+                  <p>{t(landmarks[selected].text)}</p>
                   {(selected === farmhouseLandmark ||
                     selected === millLandmark ||
                     selected === barnLandmark) && (
@@ -577,11 +719,13 @@ function App() {
                       }
                     >
                       <DoorOpen size={17} />{' '}
-                      {selected === barnLandmark
-                        ? 'Walk the farmyard'
-                        : selected === millLandmark
-                          ? 'Walk to the watermill'
-                          : 'Enter farmhouse'}{' '}
+                      {t(
+                        selected === barnLandmark
+                          ? 'Walk the farmyard'
+                          : selected === millLandmark
+                            ? 'Walk to the watermill'
+                            : 'Enter farmhouse',
+                      )}{' '}
                       <ArrowRight size={17} />
                     </button>
                   )}
@@ -590,41 +734,51 @@ function App() {
               {visitMode === 'inside' && !panel && (
                 <section
                   className="farmhouse-room"
-                  aria-label={
-                    onFoot ? 'On-foot controls' : atMill ? 'Watermill controls' : 'Farmhouse controls'
-                  }
+                  aria-label={t(
+                    onFoot ? 'On-foot controls' : atMill ? 'Watermill controls' : 'Farmhouse controls',
+                  )}
                 >
                   <h2>
-                    {onFoot
-                      ? 'On foot'
-                      : atMill
-                        ? landmarks[millLandmark].name
-                        : landmarks[farmhouseLandmark].name}
+                    {t(
+                      onFoot
+                        ? 'On foot'
+                        : atMill
+                          ? landmarks[millLandmark].name
+                          : landmarks[farmhouseLandmark].name,
+                    )}
                   </h2>
-                  <p>WASD to walk · Drag to look</p>
-                  {onFoot && nearby && (
+                  <p>{t('WASD to walk · Drag to look')}</p>
+                  {nearSite && (
+                    <button className="resident-note" onClick={interact}>
+                      {t(encounters[nearSite].name)}
+                      <kbd>I</kbd>
+                    </button>
+                  )}
+                  {onFoot && nearby && !nearSite && (
                     <button className="resident-note" onClick={openResident}>
-                      {nearby.role === 'Sheep' || nearby.role === 'Pig' ? 'Observe ' : 'Speak to '}
-                      {nearby.name}
+                      {t(nearby.role === 'Sheep' || nearby.role === 'Pig' ? 'Observe' : 'Speak to')}{' '}
+                      {t(nearby.name)}
                       <kbd>I</kbd>
                     </button>
                   )}
                   {atMill && (
-                    <p>Follow the open doorway to the millstones. Cross the bridge back to return.</p>
+                    <p>{t('Follow the open doorway to the millstones. Cross the bridge back to return.')}</p>
                   )}
                   <button className="primary" onClick={leaveBuilding}>
                     <DoorOpen size={17} />{' '}
-                    {onFoot ? 'Return to strategy' : atMill ? 'Leave watermill' : 'Leave farmhouse'}
+                    {t(onFoot ? 'Return to strategy' : atMill ? 'Leave watermill' : 'Leave farmhouse')}
                   </button>
                 </section>
               )}
               {(visitMode === 'entering' || visitMode === 'leaving') && (
                 <p className="farmhouse-travel" role="status">
-                  {visitMode === 'entering'
-                    ? atMill
-                      ? 'Approaching the bridge…'
-                      : 'Approaching the farmhouse…'
-                    : 'Returning to the valley…'}
+                  {t(
+                    visitMode === 'entering'
+                      ? atMill
+                        ? 'Approaching the bridge…'
+                        : 'Approaching the farmhouse…'
+                      : 'Returning to the valley…',
+                  )}
                 </p>
               )}
             </>
@@ -633,31 +787,46 @@ function App() {
             {playing ? (
               <div className="hud-tools">
                 {(visitMode === 'strategy' || onFoot) && (
-                  <button onClick={() => setPanel('map')} title="Valley map" aria-label="Valley map">
+                  <button
+                    onClick={() => setPanel('map')}
+                    title={t('Valley map')}
+                    aria-label={t('Valley map')}
+                  >
                     <Map />
                   </button>
                 )}
                 {visitMode === 'strategy' && (
                   <button
                     onClick={() => enterBuilding('valley')}
-                    title="Explore on foot (F)"
-                    aria-label="Explore on foot"
+                    title={t('Explore on foot (F)')}
+                    aria-label={t('Explore on foot')}
                   >
                     <Footprints />
                   </button>
                 )}
-                <button onClick={() => setPanel('guide')} title="Field guide" aria-label="Field guide">
+                <button
+                  onClick={() => setPanel('guide')}
+                  title={t('Field guide')}
+                  aria-label={t('Field guide')}
+                >
                   <BookOpen />
                 </button>
                 <button
                   onClick={() => setPanel('settlement')}
-                  title="Settlement journal (J)"
-                  aria-label="Settlement journal"
+                  title={t('Settlement journal (J)')}
+                  aria-label={t('Settlement journal')}
                 >
                   <UsersRound />
                 </button>
-                <button onClick={openLedger} title="Farm ledger (B)" aria-label="Farm ledger">
+                <button onClick={openLedger} title={t('Farm ledger (B)')} aria-label={t('Farm ledger')}>
                   <Wheat />
+                </button>
+                <button
+                  onClick={() => setPanel('campaign')}
+                  title={t('Campaign journal (C)')}
+                  aria-label={t('Campaign journal')}
+                >
+                  <ScrollText />
                 </button>
                 {visitMode === 'strategy' && (
                   <button
@@ -666,16 +835,16 @@ function App() {
                       setShowMarkers(!showMarkers);
                       select(null);
                     }}
-                    aria-label="Landmark markers"
-                    title="Landmark markers"
+                    aria-label={t('Landmark markers')}
+                    title={t('Landmark markers')}
                   >
                     <MapPin />
                   </button>
                 )}
                 <button
                   onClick={() => setHidden(true)}
-                  aria-label="Hide interface"
-                  title="Hide interface (H)"
+                  aria-label={t('Hide interface')}
+                  title={t('Hide interface (H)')}
                 >
                   <EyeOff />
                 </button>
@@ -683,7 +852,7 @@ function App() {
             ) : (
               <div className="foot-light">
                 <Sun size={18} />
-                <span>{lightNames[settings.light]}</span>
+                <span>{t(lightNames[settings.light])}</span>
               </div>
             )}
             {visitMode === 'strategy' && viewSelector}
@@ -693,9 +862,9 @@ function App() {
       {performanceOpen && !hidden && <output className="performance">{stats}</output>}
       {(status || warning) && (
         <div className="status" role="status">
-          {status || warning}
+          {t(status || warning)}
           {warning && !status && (
-            <button onClick={() => setWarning('')} aria-label="Dismiss warning">
+            <button onClick={() => setWarning('')} aria-label={t('Dismiss warning')}>
               <X size={14} />
             </button>
           )}
@@ -707,41 +876,58 @@ function App() {
           e.preventDefault();
           setPanel(null);
         }}
-        aria-label={panel === 'pause' ? 'Paused' : dialogTitle}
+        aria-label={panel === 'pause' ? t('Paused') : dialogTitle}
       >
         <div className="dialog-top">
           <Seal />
-          <button aria-label="Close dialog" onClick={() => setPanel(null)}>
+          <button aria-label={t('Close dialog')} onClick={() => setPanel(null)}>
             <X />
           </button>
         </div>
-        <span className="micro">The valley journal</span>
+        <span className="micro">{t('The valley journal')}</span>
         <h2>{dialogTitle}</h2>
+        {panel === 'campaign' && farm && <CampaignJournal farm={farm} t={t} travel={travelTo} />}
+        {panel === 'site' && site && farm && (
+          <SitePanel
+            site={site}
+            farm={farm}
+            t={t}
+            action={orderSite}
+            notice={siteNotice}
+            rest={() => {
+              const world = engine.current;
+              if (world?.encounter() === 'inheritance')
+                world.farm.advance(untilMorning(world.farm.state.time), true);
+            }}
+          />
+        )}
         {panel === 'farm' && farm && (
           <FarmLedger
             farm={farm}
             order={(action) => setFarmNotice(engine.current?.farm.order(action) ?? '')}
             survey={openSurvey}
             visit={farmView}
+            dispatch={(bed) => setFarmNotice(engine.current?.dispatch(bed) ?? '')}
             notice={farmNotice}
+            t={t}
           />
         )}
         {panel === 'settlement' && roster && (
           <>
-            <output className="settlement-clock" aria-label="Settlement clock">
-              Day {roster.day} · {String(Math.floor(roster.hour)).padStart(2, '0')}:
+            <output className="settlement-clock" aria-label={t('Settlement clock')}>
+              {t('Day')} {roster.day} · {String(Math.floor(roster.hour)).padStart(2, '0')}:
               {String(Math.floor((roster.hour % 1) * 60)).padStart(2, '0')}
             </output>
             <ul className="settlement-roster">
               {roster.people.map((actor) => (
                 <li key={actor.id}>
                   <span>
-                    <strong>{actor.name}</strong>
-                    <small>{actor.role}</small>
+                    <strong>{t(actor.name)}</strong>
+                    <small>{t(actor.role)}</small>
                   </span>
                   <span>
-                    <strong>{actor.label}</strong>
-                    <small>{actor.place}</small>
+                    <strong>{t(actor.label)}</strong>
+                    <small>{t(actor.place)}</small>
                   </span>
                 </li>
               ))}
@@ -750,12 +936,13 @@ function App() {
         )}
         {panel === 'resident' && resident && (
           <>
-            <span className="micro">{resident.role}</span>
-            <p>{resident.line}</p>
+            <span className="micro">{t(resident.role)}</span>
+            <p>{t(resident.line)}</p>
           </>
         )}
         {panel === 'map' && (
           <ValleyMap
+            t={t}
             current={
               (onFoot && visitMode === 'inside'
                 ? engine.current?.visit.stats()
@@ -772,63 +959,108 @@ function App() {
           <>
             <fieldset>
               <legend>
-                <Settings2 size={16} /> Graphics quality
+                <Globe size={16} />
+                {t('Language')}
+              </legend>
+              <div className="options">
+                <button aria-pressed={settings.locale === 'en'} onClick={() => change('locale', 'en')}>
+                  {t('English')}
+                </button>
+                <button aria-pressed={settings.locale === 'ro'} onClick={() => change('locale', 'ro')}>
+                  {t('Română')}
+                </button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>
+                <Settings2 size={16} /> {t('Graphics quality')}{' '}
               </legend>
               <div className="options">
                 {(Object.keys(qualityNames) as (keyof typeof qualityNames)[]).map((q) => (
                   <button key={q} aria-pressed={settings.quality === q} onClick={() => change('quality', q)}>
-                    {qualityNames[q]}
+                    {t(qualityNames[q])}
                   </button>
                 ))}
               </div>
             </fieldset>
             <fieldset>
               <legend>
-                <Sun size={16} /> Light
+                <Sun size={16} /> {t('Light')}{' '}
               </legend>
               <div className="options">
                 {(Object.keys(lightNames) as (keyof typeof lightNames)[]).map((l) => (
-                  <button key={l} aria-pressed={settings.light === l} onClick={() => change('light', l)}>
-                    {lightNames[l]}
+                  <button
+                    key={l}
+                    aria-pressed={settings.light === l}
+                    onClick={() => {
+                      change('light', l);
+                      change('seasonal', false);
+                    }}
+                  >
+                    {t(lightNames[l])}
                   </button>
                 ))}
               </div>
             </fieldset>
             <button className="switch" aria-pressed={settings.sound} onClick={toggleSound}>
               <span>
-                <AudioLines size={17} /> River ambience
+                <AudioLines size={17} /> {t('River ambience')}{' '}
               </span>
               <i>{settings.sound && <Check size={12} />}</i>
+            </button>
+            <button
+              className="switch"
+              aria-pressed={settings.seasonal}
+              onClick={() => change('seasonal', !settings.seasonal)}
+            >
+              <span>
+                <Sun size={16} />
+                {t('Seasonal weather and light')}
+              </span>
+              <i>{settings.seasonal && <Check size={12} />}</i>
+            </button>
+            <button
+              className="switch"
+              aria-pressed={settings.music}
+              onClick={() => change('music', !settings.music)}
+            >
+              <span>
+                <AudioLines size={16} />
+                {t('Alpine music')}
+              </span>
+              <i>{settings.music && <Check size={12} />}</i>
             </button>
             <button
               className="switch"
               aria-pressed={performanceOpen}
               onClick={() => setPerformanceOpen(!performanceOpen)}
             >
-              <span>Performance overlay</span>
+              <span>{t('Performance overlay')}</span>
               <i>{performanceOpen && <Check size={12} />}</i>
             </button>
             <a href="/terrain-credits.txt" target="_blank" rel="noreferrer">
-              Terrain credits
+              {t('Terrain credits')}{' '}
             </a>
           </>
         )}
         {panel === 'guide' && (
           <>
             <p>
-              {visitMode === 'inside'
-                ? onFoot
-                  ? 'Walk the trails and enter buildings through their doors. Press I near a resident and F to return to the strategy view.'
-                  : atMill
-                    ? 'Cross the bridge to visit the watermill. Return across it or choose Leave watermill.'
-                    : 'Walk through the open door or choose Leave farmhouse to return.'
-                : 'Follow the river and inspect the map pins to read your grandfather’s field notes. Visit the farmhouse interior or walk across the bridge to the watermill.'}
+              {t(
+                visitMode === 'inside'
+                  ? onFoot
+                    ? 'Walk the trails and enter buildings through their doors. Press I near a resident and F to return to the strategy view.'
+                    : atMill
+                      ? 'Cross the bridge to visit the watermill. Return across it or choose Leave watermill.'
+                      : 'Walk through the open door or choose Leave farmhouse to return.'
+                  : 'Follow the river and inspect the map pins to read your grandfather’s field notes. Visit the farmhouse interior or walk across the bridge to the watermill.',
+              )}
             </p>
             <dl>
               {(visitMode === 'inside' ? farmhouseHints : cameraHints).map(([key, act]) => (
                 <div key={act}>
-                  <dt>{act}</dt>
-                  <dd>{key}</dd>
+                  <dt>{t(act)}</dt>
+                  <dd>{t(key)}</dd>
                 </div>
               ))}
             </dl>
@@ -837,10 +1069,10 @@ function App() {
         {panel === 'pause' && (
           <div className="pause-choices">
             <button className="primary" onClick={() => setPanel(null)}>
-              Resume <ArrowRight size={17} />
+              {t('Resume')} <ArrowRight size={17} />
             </button>
-            <button onClick={() => setPanel('settings')}>Settings</button>
-            <button onClick={leave}>Return to title</button>
+            <button onClick={() => setPanel('settings')}>{t('Settings')}</button>
+            <button onClick={leave}>{t('Return to title')}</button>
           </div>
         )}
       </dialog>

@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { farmPathDistance } from './farm-site';
 import { barn, barnPathDistance, farmyardTreeClear, pen } from './barn-site';
 import { flumeClearance, isMillGroundCleared, millPathDistance, millSite, millWheel } from './mill-site';
-import { northTrailDistance, overlook, tarn } from './valley-layout';
-import ridge from './ridge-data.json';
-import surveyProfile from './survey-profile.json';
+import { bridgeFloor,cave, market, northTrailDistance, observatory, overlook, regionFarms, southTrailDistance, stonebridge,tarn } from './valley-layout';
+import ridge from './ridge-data.json' with { type: 'json' };
+import surveyProfile from './survey-profile.json' with { type: 'json' };
 import { bakeGroundOcclusion, occlusionSpan, occlusionNorthOffset, type Footprint } from './contact-shading';
 import { beds } from './field-sites';
 
@@ -68,12 +68,15 @@ export function pathDistance(x: number, z: number) {
       fieldPath = Math.min(fieldPath, 1.65 * Math.hypot(z - approach, Math.max(gate - x, x - trail, 0)));
     }
   return Math.min(
-    Math.hypot(x - eastTrailX(z), Math.max(0, -z - 78)),
+    Math.hypot(x - eastTrailX(z), Math.max(0, -z - 78, z - 39)),
     Math.hypot(x - west, Math.max(-z - 56, z - 10, 0)),
     farmPathDistance(x,z) * 1.75,
     barnPathDistance(x,z) * 1.13,
     millPathDistance(x,z) * 1.25,
     northTrailDistance(x,z),
+    southTrailDistance(x,z),
+    (z>104&&z<121&& x>43&&x<60) ?
+      1.15*Math.max(0,Math.hypot((x-market.x)*.82,z-market.z-2.37)-2.94) : Infinity,
     fieldPath,
   );
 }
@@ -95,8 +98,16 @@ export function forestDensity(x: number, z: number) {
   const shade = smooth(0.23, 0.85, 0.2 * broad + 0.73 * grove + northWood);
   const waymark = smooth(3.2, 9.8, Math.hypot(x + 29, z + 20));
   const upperOpenings = smooth(4.5, 15, Math.hypot(x-tarn.x,z-tarn.z))
-    * smooth(6, 18, Math.hypot(x-overlook.x,z-overlook.z));
-  return dry * shade * (1 - meadow(x, z)) * waymark * upperOpenings * smooth(1.2, 4.4, pathDistance(x, z));
+    * smooth(6, 18, Math.hypot(x-overlook.x,z-overlook.z))
+    * smooth(4, 12, Math.hypot(x-observatory.x,z-observatory.z));
+  const southernClearing = z > 41 && Math.min(
+    Math.hypot(x-regionFarms[0].x,z-regionFarms[0].z),
+    Math.hypot(x-regionFarms[1].x,z-regionFarms[1].z),
+    Math.hypot(x-cave.x,z-cave.z),
+    Math.hypot(x-market.x,z-market.z),
+  );
+  return dry * shade * (1-meadow(x,z)) * waymark * upperOpenings *
+    (southernClearing === false ? 1 : smooth(8,18,southernClearing)) * smooth(1.2,4.4,pathDistance(x,z));
 }
 
 const mapScale = 15;
@@ -113,7 +124,8 @@ function massifHeight(x: number, z: number) {
 const valleyDatum = massifHeight(0, 0);
 
 function mountainBlend(x: number, z: number) {
-  return smooth(103, 210, Math.hypot(x * 1.1, z)) * (1 - northFloor(x,z));
+  const lowerValley = smooth(63,104,z) * (1-smooth(213,259,z)) * (1-smooth(99,165,Math.abs(x)));
+  return smooth(103, 210, Math.hypot(x * 1.1, z)) * (1 - Math.max(northFloor(x,z),lowerValley));
 }
 
 function northFloor(x: number, z: number) {
@@ -161,6 +173,30 @@ function surveyFrame(angle: number) {
 
 export function heightAt(x: number, z: number) {
   let original = baseHeight(x,z);
+  if (z > 51 && z < 172 && x > 26 && x < 97) {
+    for (const site of [regionFarms[0],regionFarms[1],market,cave]) {
+      const spread = site.id.endsWith('-farm') ? 17 : site===cave ? 13 : 10;
+      const range = Math.hypot(x-site.x,(z-site.z)*(site===cave?.60:1));
+      const terrace = site.floor-.07 + .009*(x-site.x) -.005*(z-site.z);
+      original = mix(original, terrace, 1-smooth(spread*.48,spread,range));
+    }
+    if (z > 82&&z<106&&x>62&&x<89) {
+      const rx=x-cave.x, rz=z-cave.z;
+      const cliff=6.9*Math.exp(-((rx/9.3)**2+((rz+6.6)/7.0)**2));
+      const wall=Math.max(smooth(3.6,6.6,Math.abs(rx)),1-smooth(-10.2,-6.34,rz));
+      original+=cliff*wall*(1-smooth(2,6.8,rz));
+    }
+  }
+  if(x>48&&x<65&&z>-161&&z<-142) {
+    const pad=Math.hypot((x-observatory.x)*.92,z-observatory.z);
+    original=mix(original,23.02+.016*(x-observatory.x)-.011*(z-observatory.z),1-smooth(3.13,7.10,pad));
+  }
+  if(Math.abs(z-stonebridge.z)<4.4&&(x<stonebridge.west+.32||x>stonebridge.east-.30)
+    && x>stonebridge.west-8&&x<stonebridge.east+9) {
+    const distance=Math.min(Math.abs(x-stonebridge.west),Math.abs(x-stonebridge.east));
+    const apron=(1-smooth(.9,7,distance))*(1-smooth(1.63,4.35,Math.abs(z-stonebridge.z)));
+    original=mix(original,bridgeFloor(x)-.105,apron);
+  }
   if (x > 25 && x < 45 && z > 16.3 && z < 41) {
     const barnPad = (1-smooth(barn.w+.1,barn.w+2.6,Math.abs(x-barn.x))) *
       (1-smooth(barn.d+.16,barn.d+2.6,Math.abs(z-barn.z)));
@@ -213,7 +249,7 @@ function loadMap(file: string, color: boolean, clampEdge = false) {
   return texture;
 }
 
-function landMaterial(groundOcclusion: THREE.Texture) {
+function landMaterial(groundOcclusion: THREE.Texture, season: {value:THREE.Vector3}) {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0 });
   const maps = {
     sward: loadMap('sward-color', true), gravel: loadMap('gravel-color', true),
@@ -226,6 +262,7 @@ function landMaterial(groundOcclusion: THREE.Texture) {
   material.userData.textures = Object.values(maps);
   material.addEventListener('dispose', () => Object.values(maps).forEach(texture => texture.dispose()));
   material.onBeforeCompile = shader => {
+    shader.uniforms.uSeason=season;
     for (const [name, tex] of Object.entries(maps)) shader.uniforms[name] = {value: tex};
     shader.vertexShader = `
       attribute vec4 environment;
@@ -241,6 +278,7 @@ function landMaterial(groundOcclusion: THREE.Texture) {
     shader.fragmentShader = `
       uniform sampler2D sward, gravel, stone, turfDetail, gravelDetail, stoneDetail, massif, relief, litter, moor;
       uniform sampler2D groundOcclusion;
+      uniform vec3 uSeason;
       varying vec4 vBiome;
       varying vec3 vGround;
       varying vec3 vGroundNormal;
@@ -254,7 +292,9 @@ function landMaterial(groundOcclusion: THREE.Texture) {
       vec3 alpine = texture2D(massif,ridgeUV).rgb;
       float northFloor = smoothstep(72.,101.,-p.y)*(1.-smoothstep(173.,220.,-p.y))*
                          (1.-smoothstep(73.,128.,abs(p.x)));
-      float distant = smoothstep(97.,184.,length(p*vec2(1.1,1.)))*(1.-northFloor);
+      float southFloor = smoothstep(63.,104.,p.y)*(1.-smoothstep(213.,259.,p.y))*
+                         (1.-smoothstep(99.,165.,abs(p.x)));
+      float distant = smoothstep(97.,184.,length(p*vec2(1.1,1.)))*(1.-max(northFloor,southFloor));
       vec3 detail = vec3(.5,.5,.92);
       vec2 ridgeBump = vec2(0.);
       vec3 contact = vec3(1.);
@@ -306,6 +346,7 @@ function landMaterial(groundOcclusion: THREE.Texture) {
         float cliff = 1.-smoothstep(.65,.93,normalize(vGroundNormal).y+breakup*.11);
         vec3 turf = mix(meadowFine,meadowWide,.30)*mix(vec3(.58,.65,.41),vec3(1.03,1.,.69),exposure);
         turf *= mix(.71,1.21,vBiome.w);
+        turf *= mix(vec3(1.),vec3(1.29,.94,.46),uSeason.x);
         float understory = smoothstep(.14,.81,vBiome.z+breakup*.24);
         vec3 duff = texture2D(litter, p*.27).rgb * vec3(.54,.65,.45);
         float leafLitter = max(understory*.86,(1.-contact.b)*.94);
@@ -325,9 +366,14 @@ function landMaterial(groundOcclusion: THREE.Texture) {
       } else {
         diffuseColor.rgb *= alpine;
       }
+      float drift = smoothstep(.19,.62,normalize(vGroundNormal).y)*
+        smoothstep(-.56,1.63,vBiome.y)*(1.-.52*(1.-smoothstep(.15,1.4,vBiome.x)));
+      float settled = drift*mix(.56,1.,smoothstep(.19,.82,vBiome.w))*uSeason.y;
+      diffuseColor.rgb *= 1.-uSeason.z*.24;
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.69,.75,.80)*(detail.z*.22+.78),settled);
     `).replace('#include <roughnessmap_fragment>', `
       #include <roughnessmap_fragment>
-      roughnessFactor = clamp(detail.z,.58,.98);
+      roughnessFactor = clamp(detail.z-uSeason.z*.25,.36,.98);
     `).replace('#include <normal_fragment_maps>', `
       #include <normal_fragment_maps>
       vec3 tangentGround = normalize(mat3(viewMatrix)*vec3(1.,0.,0.));
@@ -351,7 +397,7 @@ function landMaterial(groundOcclusion: THREE.Texture) {
 
 function sampleAxis(upstream = false) {
   const positive = [0];
-  for (const [end, steps] of [[85, 80], [190, 31], [extent, 54]]) {
+  for (const [end, steps] of [[85,80], ...(upstream?[[214,76]]:[[195,43]]), [extent, 54]]) {
     const start = positive[positive.length - 1];
     for (let i = 1; i <= steps; i++) positive.push(mix(start, end, i / steps));
   }
@@ -406,11 +452,16 @@ function outerCirque() {
 
 export function createLand(trees: readonly Footprint[] = [], rocks: readonly Footprint[] = []) {
   const groundOcclusion = bakeGroundOcclusion(trees,rocks);
-  const group = Object.assign(new THREE.Group(),{groundOcclusion});
+  const season={value:new THREE.Vector3()};
+  const cirque=outerCirque();
+  const group = Object.assign(new THREE.Group(),{groundOcclusion,setClimate(autumn:number,snow:number,wet:number,night:number){
+    season.value.set(autumn,snow,wet);
+    cirque.material.emissiveIntensity=.70*(1-night*.88);
+  }});
   group.name = 'Kander ridge and valley floor';
   const xs = sampleAxis(), zs = sampleAxis(true), width=xs.length;
   const height = Float32Array.from({ length: width * zs.length }, (_, i) => heightAt(xs[i % width], zs[Math.floor(i / width)]));
-  const material = landMaterial(groundOcclusion);
+  const material = landMaterial(groundOcclusion,season);
   const chunk = 55;
   for (let z0 = 0; z0 < zs.length - 1; z0 += chunk) {
     for (let x0 = 0; x0 < width - 1; x0 += chunk) {
@@ -443,10 +494,10 @@ export function createLand(trees: readonly Footprint[] = [], rocks: readonly Foo
       mesh.name = 'Terrain';
       mesh.receiveShadow = true;
       const centerZ=zs[(z0+z1)>>1];
-      mesh.castShadow = Math.abs(xs[(x0+x1)>>1]) < 118 && centerZ > -194 && centerZ < 101;
+      mesh.castShadow = Math.abs(xs[(x0+x1)>>1]) < 118 && centerZ > -194 && centerZ < 223;
       group.add(mesh);
     }
   }
-  group.add(outerCirque());
+  group.add(cirque);
   return group;
 }

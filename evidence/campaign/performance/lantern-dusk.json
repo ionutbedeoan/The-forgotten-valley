@@ -1,0 +1,26 @@
+{
+  "browser": "Chrome",
+  "viewport": [
+    1366,
+    768
+  ],
+  "measurement": "240 animation frames after warming the grotto viewpoint. Calendar advanced from 139 to 148 on frame 30 (18:00 to 18:34).",
+  "before": {
+    "maxFrameMs": 4850,
+    "atTransitionMs": 4850,
+    "framesOver100Ms": 1,
+    "quality": "medium",
+    "camera": "cave",
+    "hour": 18.57,
+    "errors": []
+  },
+  "after": {
+    "maxFrameMs": 17.400000000001455,
+    "atTransitionMs": 16.80000000000291,
+    "framesOver100Ms": 0,
+    "quality": "medium",
+    "camera": "cave",
+    "hour": 18.57,
+    "errors": []
+  }
+}

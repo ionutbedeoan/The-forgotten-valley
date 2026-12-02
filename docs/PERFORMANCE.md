@@ -1,5 +1,7 @@
 # Performance
 
+These measurements cover the Chapter I release. See the [campaign performance results](CAMPAIGN.md#performance) for the expanded valley.
+
 The test machine runs Windows 11 Pro, an AMD Ryzen 7 5700U, integrated Radeon graphics and 16 GB of RAM. Chrome 158 reported `ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)`. The headless browser used the physical GPU with hardware acceleration. Results describe this driver and machine.
 
 ## Method

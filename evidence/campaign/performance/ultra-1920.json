@@ -1,0 +1,1956 @@
+{
+  "browser": "158.0.8127.88",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "initial": {
+    "world": {
+      "fps": 5.031541205657796,
+      "p50": 33,
+      "p95": 1250.0999755859375,
+      "p99": 5300.5859375,
+      "frames": 92,
+      "loaded": true,
+      "loadMs": 15532,
+      "cpuSubmitMs": 29.406140095370144,
+      "calls": 217,
+      "triangles": 1843274,
+      "textures": 79,
+      "geometries": 188,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        2400,
+        1350
+      ],
+      "quality": "ultra",
+      "light": "day",
+      "camera": {
+        "id": "overview",
+        "name": "Valley overlook",
+        "x": 4,
+        "z": -23,
+        "radius": 76,
+        "pitch": 0.16,
+        "yaw": -0.38,
+        "lift": 0.15
+      },
+      "farmhouse": {
+        "mode": "strategy",
+        "place": "farmhouse",
+        "x": 0,
+        "z": 1.74,
+        "yaw": 0.12,
+        "pitch": -0.075,
+        "eye": [
+          32.26,
+          4.1,
+          12
+        ]
+      },
+      "visit": {
+        "mode": "strategy",
+        "place": "farmhouse",
+        "x": 0,
+        "z": 1.74,
+        "yaw": 0.12,
+        "pitch": -0.075,
+        "eye": [
+          32.26,
+          4.1,
+          12
+        ]
+      },
+      "settlement": {
+        "hour": 9.421050000000001,
+        "day": 1,
+        "errors": [],
+        "people": [
+          {
+            "id": "reto",
+            "name": "Reto",
+            "role": "Herdsman",
+            "model": "villager",
+            "line": "The ewes know the sound of the hay rack. By evening they walk back to their stalls on their own.",
+            "x": 37,
+            "z": 31.25,
+            "face": -1.9,
+            "activity": "feed",
+            "label": "Tending the flock",
+            "place": "Livestock pen",
+            "loaded": true,
+            "joint": 0
+          },
+          {
+            "id": "ansel",
+            "name": "Ansel",
+            "role": "Miller",
+            "model": "villager",
+            "line": "Upstream water drives the stones. I keep an eye on how fast the grain runs from the hopper.",
+            "x": -18.94,
+            "z": -21.43,
+            "face": 3.141592653589793,
+            "activity": "mill",
+            "label": "Grinding grain",
+            "place": "Watermill",
+            "loaded": true,
+            "joint": -0.008806520560954663
+          },
+          {
+            "id": "ivo",
+            "name": "Ivo",
+            "role": "Carpenter",
+            "model": "villager",
+            "line": "A split larch rail lasts longer if you keep its ends off the ground. I cut the joints here at the barn.",
+            "x": 37.83,
+            "z": 20.72,
+            "face": 3.141592653589793,
+            "activity": "carve",
+            "label": "Shaping a fence rail",
+            "place": "Meadow barn",
+            "loaded": true,
+            "joint": 0
+          },
+          {
+            "id": "clover",
+            "name": "Clover",
+            "role": "Sheep",
+            "model": "sheep",
+            "line": "Clover crops the short grass and lifts her head between mouthfuls.",
+            "x": 33.75,
+            "z": 31.22,
+            "face": 0.81,
+            "activity": "graze",
+            "label": "Grazing",
+            "place": "Livestock pen",
+            "loaded": true,
+            "joint": 0
+          },
+          {
+            "id": "bracken",
+            "name": "Bracken",
+            "role": "Sheep",
+            "model": "sheep",
+            "line": "Bracken keeps within sight of the flock and grazes along the outer rails.",
+            "x": 36.35,
+            "z": 30.23,
+            "face": -1.18,
+            "activity": "graze",
+            "label": "Grazing",
+            "place": "Livestock pen",
+            "loaded": true,
+            "joint": 0
+          },
+          {
+            "id": "truffle",
+            "name": "Truffle",
+            "role": "Pig",
+            "model": "pig",
+            "line": "Truffle snuffles around the damp ground beside the trough.",
+            "x": 38.12,
+            "z": 32.13,
+            "face": -1.32,
+            "activity": "root",
+            "label": "Rooting for food",
+            "place": "Livestock pen",
+            "loaded": true,
+            "joint": 0
+          }
+        ]
+      },
+      "farm": {
+        "time": 1.616800000000003,
+        "stock": {
+          "seeds": 4,
+          "grain": 0,
+          "flour": 0,
+          "logs": 3,
+          "timber": 5,
+          "stone": 3,
+          "wool": 0,
+          "cloth": 0
+        },
+        "crops": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "planted": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "milling": null,
+        "sawing": null,
+        "recoveredStone": false,
+        "granary": null,
+        "campaign": {
+          "inheritance": false,
+          "met": false,
+          "caveNote": false,
+          "northChart": false,
+          "solved": false,
+          "dials": [
+            2,
+            0,
+            1
+          ],
+          "farms": [
+            null,
+            null
+          ],
+          "harvests": [
+            0,
+            0
+          ],
+          "coins": 0,
+          "sold": 0,
+          "contracts": 0,
+          "deliveries": 0,
+          "lens": false,
+          "scopeReadyAt": null,
+          "woodAt": 0,
+          "stoneAt": 0,
+          "flockReadyAt": null,
+          "flockAgainAt": 0,
+          "loomReadyAt": null
+        },
+        "delivery": null
+      },
+      "calendar": {
+        "day": 1,
+        "hour": 9.421050000000001,
+        "season": "Spring",
+        "weather": "Clear"
+      },
+      "wheelAngle": 2.092956300000001
+    },
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "navigation": {
+      "name": "http://127.0.0.1:4173/?review=1",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 140.09999999403954,
+      "navigationId": 1788,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedRouterSource": "",
+      "workerFinalRouterSource": "",
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.7999999821186066,
+      "domainLookupStart": 0.7999999821186066,
+      "domainLookupEnd": 0.7999999821186066,
+      "connectStart": 0.7999999821186066,
+      "secureConnectionStart": 0,
+      "connectEnd": 0.7999999821186066,
+      "requestStart": 2.899999976158142,
+      "responseStart": 4.699999988079071,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 4.699999988079071,
+      "responseEnd": 5.399999976158142,
+      "transferSize": 936,
+      "encodedBodySize": 636,
+      "decodedBodySize": 636,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 18.599999994039536,
+      "domContentLoadedEventStart": 139.89999997615814,
+      "domContentLoadedEventEnd": 140,
+      "domComplete": 140.09999999403954,
+      "loadEventStart": 140.09999999403954,
+      "loadEventEnd": 140.09999999403954,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "heap": 115449438
+  },
+  "samples": [
+    {
+      "seconds": 12.02770000002384,
+      "fps": 38.66075808334747,
+      "p50": 33,
+      "p95": 33.60000000000218,
+      "p99": 33.900000000001455,
+      "maxFrameMs": 50,
+      "framesOver100Ms": 0,
+      "world": {
+        "fps": 38.60507006029415,
+        "p50": 33.099998474121094,
+        "p95": 33.70000076293945,
+        "p99": 33.900001525878906,
+        "frames": 565,
+        "loaded": true,
+        "loadMs": 15532,
+        "cpuSubmitMs": 12.3886471696951,
+        "calls": 216,
+        "triangles": 1783726,
+        "textures": 79,
+        "geometries": 189,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          2400,
+          1350
+        ],
+        "quality": "ultra",
+        "light": "day",
+        "camera": {
+          "id": "overview",
+          "name": "Valley overlook",
+          "x": 4,
+          "z": -23,
+          "radius": 76,
+          "pitch": 0.16,
+          "yaw": -0.38,
+          "lift": 0.15
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "visit": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "settlement": {
+          "hour": 10.189843750000001,
+          "day": 1,
+          "errors": [],
+          "people": [
+            {
+              "id": "reto",
+              "name": "Reto",
+              "role": "Herdsman",
+              "model": "villager",
+              "line": "The ewes know the sound of the hay rack. By evening they walk back to their stalls on their own.",
+              "x": 37,
+              "z": 31.25,
+              "face": -1.9,
+              "activity": "feed",
+              "label": "Tending the flock",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": 0
+            },
+            {
+              "id": "ansel",
+              "name": "Ansel",
+              "role": "Miller",
+              "model": "villager",
+              "line": "Upstream water drives the stones. I keep an eye on how fast the grain runs from the hopper.",
+              "x": -18.94,
+              "z": -21.43,
+              "face": 3.141592653589793,
+              "activity": "mill",
+              "label": "Grinding grain",
+              "place": "Watermill",
+              "loaded": true,
+              "joint": -0.012035539758083552
+            },
+            {
+              "id": "ivo",
+              "name": "Ivo",
+              "role": "Carpenter",
+              "model": "villager",
+              "line": "A split larch rail lasts longer if you keep its ends off the ground. I cut the joints here at the barn.",
+              "x": 37.83,
+              "z": 20.72,
+              "face": 3.141592653589793,
+              "activity": "carve",
+              "label": "Shaping a fence rail",
+              "place": "Meadow barn",
+              "loaded": true,
+              "joint": 0
+            },
+            {
+              "id": "clover",
+              "name": "Clover",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Clover crops the short grass and lifts her head between mouthfuls.",
+              "x": 33.75,
+              "z": 31.22,
+              "face": 0.81,
+              "activity": "graze",
+              "label": "Grazing",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": 0
+            },
+            {
+              "id": "bracken",
+              "name": "Bracken",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Bracken keeps within sight of the flock and grazes along the outer rails.",
+              "x": 36.35,
+              "z": 30.23,
+              "face": -1.18,
+              "activity": "graze",
+              "label": "Grazing",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": 0
+            },
+            {
+              "id": "truffle",
+              "name": "Truffle",
+              "role": "Pig",
+              "model": "pig",
+              "line": "Truffle snuffles around the damp ground beside the trough.",
+              "x": 38.12,
+              "z": 32.13,
+              "face": -1.32,
+              "activity": "root",
+              "label": "Rooting for food",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": 0
+            }
+          ]
+        },
+        "farm": {
+          "time": 13.917500000000015,
+          "stock": {
+            "seeds": 4,
+            "grain": 0,
+            "flour": 0,
+            "logs": 3,
+            "timber": 5,
+            "stone": 3,
+            "wool": 0,
+            "cloth": 0
+          },
+          "crops": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planted": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "milling": null,
+          "sawing": null,
+          "recoveredStone": false,
+          "granary": null,
+          "campaign": {
+            "inheritance": false,
+            "met": false,
+            "caveNote": false,
+            "northChart": false,
+            "solved": false,
+            "dials": [
+              2,
+              0,
+              1
+            ],
+            "farms": [
+              null,
+              null
+            ],
+            "harvests": [
+              0,
+              0
+            ],
+            "coins": 0,
+            "sold": 0,
+            "contracts": 0,
+            "deliveries": 0,
+            "lens": false,
+            "scopeReadyAt": null,
+            "woodAt": 0,
+            "stoneAt": 0,
+            "flockReadyAt": null,
+            "flockAgainAt": 0,
+            "loomReadyAt": null
+          },
+          "delivery": null
+        },
+        "calendar": {
+          "day": 1,
+          "hour": 10.189843750000001,
+          "season": "Spring",
+          "weather": "Clear"
+        },
+        "wheelAngle": 10.580439300000009
+      },
+      "heap": 98551622
+    },
+    {
+      "seconds": 12.009,
+      "fps": 29.977516862353234,
+      "p50": 33.30000000000291,
+      "p95": 50.099999999998545,
+      "p99": 50.30000000000291,
+      "maxFrameMs": 50.400000000001455,
+      "framesOver100Ms": 0,
+      "world": {
+        "fps": 30.12426250382425,
+        "p50": 33.400001525878906,
+        "p95": 50,
+        "p99": 50.099998474121094,
+        "frames": 933,
+        "loaded": true,
+        "loadMs": 15532,
+        "cpuSubmitMs": 14.598301302780083,
+        "calls": 239,
+        "triangles": 1917130,
+        "textures": 106,
+        "geometries": 238,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          2400,
+          1350
+        ],
+        "quality": "ultra",
+        "light": "day",
+        "camera": {
+          "id": "larch-farm",
+          "name": "Larchfold Farm",
+          "x": 46,
+          "z": 68,
+          "radius": 32,
+          "pitch": 0.48,
+          "yaw": 0.49,
+          "lift": 0.04,
+          "floor": 3.9
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "visit": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "settlement": {
+          "hour": 10.963837500000002,
+          "day": 1,
+          "errors": [],
+          "people": [
+            {
+              "id": "reto",
+              "name": "Reto",
+              "role": "Herdsman",
+              "model": "villager",
+              "line": "The ewes know the sound of the hay rack. By evening they walk back to their stalls on their own.",
+              "x": 37,
+              "z": 31.25,
+              "face": -1.9,
+              "activity": "feed",
+              "label": "Tending the flock",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": 0.010328262934856152
+            },
+            {
+              "id": "ansel",
+              "name": "Ansel",
+              "role": "Miller",
+              "model": "villager",
+              "line": "Upstream water drives the stones. I keep an eye on how fast the grain runs from the hopper.",
+              "x": -18.94,
+              "z": -21.43,
+              "face": 3.141592653589793,
+              "activity": "mill",
+              "label": "Grinding grain",
+              "place": "Watermill",
+              "loaded": true,
+              "joint": -0.006302733497471007
+            },
+            {
+              "id": "ivo",
+              "name": "Ivo",
+              "role": "Carpenter",
+              "model": "villager",
+              "line": "A split larch rail lasts longer if you keep its ends off the ground. I cut the joints here at the barn.",
+              "x": 37.83,
+              "z": 20.72,
+              "face": 3.141592653589793,
+              "activity": "carve",
+              "label": "Shaping a fence rail",
+              "place": "Meadow barn",
+              "loaded": true,
+              "joint": 0.48031960871300566
+            },
+            {
+              "id": "clover",
+              "name": "Clover",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Clover crops the short grass and lifts her head between mouthfuls.",
+              "x": 33.75,
+              "z": 31.22,
+              "face": 0.81,
+              "activity": "graze",
+              "label": "Grazing",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.31651121423298445
+            },
+            {
+              "id": "bracken",
+              "name": "Bracken",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Bracken keeps within sight of the flock and grazes along the outer rails.",
+              "x": 36.35,
+              "z": 30.23,
+              "face": -1.18,
+              "activity": "graze",
+              "label": "Grazing",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.31651121423298445
+            },
+            {
+              "id": "truffle",
+              "name": "Truffle",
+              "role": "Pig",
+              "model": "pig",
+              "line": "Truffle snuffles around the damp ground beside the trough.",
+              "x": 38.12,
+              "z": 32.13,
+              "face": -1.32,
+              "activity": "root",
+              "label": "Rooting for food",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.3836617127139623
+            }
+          ]
+        },
+        "farm": {
+          "time": 26.301400000000022,
+          "stock": {
+            "seeds": 4,
+            "grain": 0,
+            "flour": 0,
+            "logs": 3,
+            "timber": 5,
+            "stone": 3,
+            "wool": 0,
+            "cloth": 0
+          },
+          "crops": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planted": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "milling": null,
+          "sawing": null,
+          "recoveredStone": false,
+          "granary": null,
+          "campaign": {
+            "inheritance": false,
+            "met": false,
+            "caveNote": false,
+            "northChart": false,
+            "solved": false,
+            "dials": [
+              2,
+              0,
+              1
+            ],
+            "farms": [
+              null,
+              null
+            ],
+            "harvests": [
+              0,
+              0
+            ],
+            "coins": 0,
+            "sold": 0,
+            "contracts": 0,
+            "deliveries": 0,
+            "lens": false,
+            "scopeReadyAt": null,
+            "woodAt": 0,
+            "stoneAt": 0,
+            "flockReadyAt": null,
+            "flockAgainAt": 0,
+            "loomReadyAt": null
+          },
+          "delivery": null
+        },
+        "calendar": {
+          "day": 1,
+          "hour": 10.963837500000002,
+          "season": "Spring",
+          "weather": "Clear"
+        },
+        "wheelAngle": 19.125330300000005
+      },
+      "heap": 111470444
+    },
+    {
+      "seconds": 12.022400000011919,
+      "fps": 30.526350811787676,
+      "p50": 33.30000000000291,
+      "p95": 49.69999999999709,
+      "p99": 50.10000000000582,
+      "maxFrameMs": 66.59999999999854,
+      "framesOver100Ms": 0,
+      "world": {
+        "fps": 30.768047408372794,
+        "p50": 33.29999923706055,
+        "p95": 49.79999923706055,
+        "p99": 50.099998474121094,
+        "frames": 1307,
+        "loaded": true,
+        "loadMs": 15532,
+        "cpuSubmitMs": 15.188100784729269,
+        "calls": 261,
+        "triangles": 1663842,
+        "textures": 106,
+        "geometries": 249,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          2400,
+          1350
+        ],
+        "quality": "ultra",
+        "light": "day",
+        "camera": {
+          "id": "market",
+          "name": "Stonebridge Market",
+          "x": 52.3,
+          "z": 111.5,
+          "radius": 36,
+          "pitch": 0.55,
+          "yaw": 0.26,
+          "lift": 0.04,
+          "floor": 5.25
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "visit": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "settlement": {
+          "hour": 11.737831249999996,
+          "day": 1,
+          "errors": [],
+          "people": [
+            {
+              "id": "reto",
+              "name": "Reto",
+              "role": "Herdsman",
+              "model": "villager",
+              "line": "The ewes know the sound of the hay rack. By evening they walk back to their stalls on their own.",
+              "x": 34.50835095593008,
+              "z": 23.295930257615414,
+              "face": -2.961739153797315,
+              "activity": "walk",
+              "label": "Walking to Farmyard",
+              "place": "Farmyard",
+              "loaded": true,
+              "joint": 0.22029489823073126
+            },
+            {
+              "id": "ansel",
+              "name": "Ansel",
+              "role": "Miller",
+              "model": "villager",
+              "line": "Upstream water drives the stones. I keep an eye on how fast the grain runs from the hopper.",
+              "x": -18.94,
+              "z": -21.43,
+              "face": 3.141592653589793,
+              "activity": "mill",
+              "label": "Grinding grain",
+              "place": "Watermill",
+              "loaded": true,
+              "joint": -0.006302733497471007
+            },
+            {
+              "id": "ivo",
+              "name": "Ivo",
+              "role": "Carpenter",
+              "model": "villager",
+              "line": "A split larch rail lasts longer if you keep its ends off the ground. I cut the joints here at the barn.",
+              "x": 35.62,
+              "z": 28.27,
+              "face": 2.81,
+              "activity": "carve",
+              "label": "Mending the pen gate",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": 0.3402480143200036
+            },
+            {
+              "id": "clover",
+              "name": "Clover",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Clover crops the short grass and lifts her head between mouthfuls.",
+              "x": 33.75,
+              "z": 31.22,
+              "face": 0.81,
+              "activity": "graze",
+              "label": "Grazing",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.32988933364151407
+            },
+            {
+              "id": "bracken",
+              "name": "Bracken",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Bracken keeps within sight of the flock and grazes along the outer rails.",
+              "x": 36.35,
+              "z": 30.23,
+              "face": -1.18,
+              "activity": "graze",
+              "label": "Grazing",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.32988933364151407
+            },
+            {
+              "id": "truffle",
+              "name": "Truffle",
+              "role": "Pig",
+              "model": "pig",
+              "line": "Truffle snuffles around the damp ground beside the trough.",
+              "x": 38.12,
+              "z": 32.13,
+              "face": -1.32,
+              "activity": "root",
+              "label": "Rooting for food",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.42428577729372924
+            }
+          ]
+        },
+        "farm": {
+          "time": 38.68529999999994,
+          "stock": {
+            "seeds": 4,
+            "grain": 0,
+            "flour": 0,
+            "logs": 3,
+            "timber": 5,
+            "stone": 3,
+            "wool": 0,
+            "cloth": 0
+          },
+          "crops": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planted": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "milling": null,
+          "sawing": null,
+          "recoveredStone": false,
+          "granary": null,
+          "campaign": {
+            "inheritance": false,
+            "met": false,
+            "caveNote": false,
+            "northChart": false,
+            "solved": false,
+            "dials": [
+              2,
+              0,
+              1
+            ],
+            "farms": [
+              null,
+              null
+            ],
+            "harvests": [
+              0,
+              0
+            ],
+            "coins": 0,
+            "sold": 0,
+            "contracts": 0,
+            "deliveries": 0,
+            "lens": false,
+            "scopeReadyAt": null,
+            "woodAt": 0,
+            "stoneAt": 0,
+            "flockReadyAt": null,
+            "flockAgainAt": 0,
+            "loomReadyAt": null
+          },
+          "delivery": null
+        },
+        "calendar": {
+          "day": 1,
+          "hour": 11.737831249999996,
+          "season": "Spring",
+          "weather": "Clear"
+        },
+        "wheelAngle": 27.670221299999916
+      },
+      "heap": 131033716
+    },
+    {
+      "seconds": 12.018500000023836,
+      "fps": 32.283562840556684,
+      "p50": 33.30000000000291,
+      "p95": 33.799999999995634,
+      "p99": 50.09999999999127,
+      "maxFrameMs": 83.39999999999418,
+      "framesOver100Ms": 0,
+      "world": {
+        "fps": 32.65083999418198,
+        "p50": 33.29999923706055,
+        "p95": 33.70000076293945,
+        "p99": 49.900001525878906,
+        "frames": 1703,
+        "loaded": true,
+        "loadMs": 15532,
+        "cpuSubmitMs": 14.526767887635124,
+        "calls": 251,
+        "triangles": 1717438,
+        "textures": 106,
+        "geometries": 253,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          2400,
+          1350
+        ],
+        "quality": "ultra",
+        "light": "day",
+        "camera": {
+          "id": "ridge-farm",
+          "name": "High Meadow Farm",
+          "x": 68,
+          "z": 153,
+          "radius": 36,
+          "pitch": 0.49,
+          "yaw": 0.34,
+          "lift": 0.05,
+          "floor": 7.35
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "visit": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "settlement": {
+          "hour": 12.506631249999991,
+          "day": 1,
+          "errors": [],
+          "people": [
+            {
+              "id": "reto",
+              "name": "Reto",
+              "role": "Herdsman",
+              "model": "villager",
+              "line": "The ewes know the sound of the hay rack. By evening they walk back to their stalls on their own.",
+              "x": 31,
+              "z": 17.35,
+              "face": -0.54,
+              "activity": "idle",
+              "label": "Taking a midday break",
+              "place": "Farmyard",
+              "loaded": true,
+              "joint": 0.24896985924472775
+            },
+            {
+              "id": "ansel",
+              "name": "Ansel",
+              "role": "Miller",
+              "model": "villager",
+              "line": "Upstream water drives the stones. I keep an eye on how fast the grain runs from the hopper.",
+              "x": -14.3,
+              "z": -21.18,
+              "face": 0.78,
+              "activity": "idle",
+              "label": "Watching the river",
+              "place": "Watermill",
+              "loaded": true,
+              "joint": -0.006302733497471007
+            },
+            {
+              "id": "ivo",
+              "name": "Ivo",
+              "role": "Carpenter",
+              "model": "villager",
+              "line": "A split larch rail lasts longer if you keep its ends off the ground. I cut the joints here at the barn.",
+              "x": 35.62,
+              "z": 28.27,
+              "face": 2.81,
+              "activity": "carve",
+              "label": "Mending the pen gate",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": 0.2967806137647957
+            },
+            {
+              "id": "clover",
+              "name": "Clover",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Clover crops the short grass and lifts her head between mouthfuls.",
+              "x": 32.2,
+              "z": 34.34,
+              "face": -0.93,
+              "activity": "graze",
+              "label": "Grazing by the west fence",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.32926334198745466
+            },
+            {
+              "id": "bracken",
+              "name": "Bracken",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Bracken keeps within sight of the flock and grazes along the outer rails.",
+              "x": 33.38929089365138,
+              "z": 31.712893754809258,
+              "face": -1.1064628468453983,
+              "activity": "walk",
+              "label": "Walking to Livestock pen",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.32926334198745466
+            },
+            {
+              "id": "truffle",
+              "name": "Truffle",
+              "role": "Pig",
+              "model": "pig",
+              "line": "Truffle snuffles around the damp ground beside the trough.",
+              "x": 38.12,
+              "z": 32.13,
+              "face": -1.32,
+              "activity": "root",
+              "label": "Rooting for food",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.42760806455417977
+            }
+          ]
+        },
+        "farm": {
+          "time": 50.986099999999844,
+          "stock": {
+            "seeds": 4,
+            "grain": 0,
+            "flour": 0,
+            "logs": 3,
+            "timber": 5,
+            "stone": 3,
+            "wool": 0,
+            "cloth": 0
+          },
+          "crops": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planted": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "milling": null,
+          "sawing": null,
+          "recoveredStone": false,
+          "granary": null,
+          "campaign": {
+            "inheritance": false,
+            "met": false,
+            "caveNote": false,
+            "northChart": false,
+            "solved": false,
+            "dials": [
+              2,
+              0,
+              1
+            ],
+            "farms": [
+              null,
+              null
+            ],
+            "harvests": [
+              0,
+              0
+            ],
+            "coins": 0,
+            "sold": 0,
+            "contracts": 0,
+            "deliveries": 0,
+            "lens": false,
+            "scopeReadyAt": null,
+            "woodAt": 0,
+            "stoneAt": 0,
+            "flockReadyAt": null,
+            "flockAgainAt": 0,
+            "loomReadyAt": null
+          },
+          "delivery": null
+        },
+        "calendar": {
+          "day": 1,
+          "hour": 12.506631249999991,
+          "season": "Spring",
+          "weather": "Rain"
+        },
+        "wheelAngle": 36.157773299999846
+      },
+      "heap": 109558574
+    },
+    {
+      "seconds": 12.026800000017888,
+      "fps": 30.265739847628517,
+      "p50": 33.30000000000291,
+      "p95": 49.69999999999709,
+      "p99": 50.10000000000582,
+      "maxFrameMs": 50.60000000000582,
+      "framesOver100Ms": 0,
+      "world": {
+        "fps": 30.37820871442864,
+        "p50": 33.29999923706055,
+        "p95": 49.599998474121094,
+        "p99": 50.20000076293945,
+        "frames": 2075,
+        "loaded": true,
+        "loadMs": 15532,
+        "cpuSubmitMs": 13.509335519801589,
+        "calls": 207,
+        "triangles": 1557238,
+        "textures": 106,
+        "geometries": 254,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          2400,
+          1350
+        ],
+        "quality": "ultra",
+        "light": "day",
+        "camera": {
+          "id": "cave",
+          "name": "The limestone grotto",
+          "x": 75,
+          "z": 99.5,
+          "radius": 20,
+          "pitch": 0.39,
+          "yaw": -0.15,
+          "lift": 0.08,
+          "floor": 5.85
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "visit": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "settlement": {
+          "hour": 13.276456249999976,
+          "day": 1,
+          "errors": [],
+          "people": [
+            {
+              "id": "reto",
+              "name": "Reto",
+              "role": "Herdsman",
+              "model": "villager",
+              "line": "The ewes know the sound of the hay rack. By evening they walk back to their stalls on their own.",
+              "x": 31,
+              "z": 17.35,
+              "face": -0.54,
+              "activity": "idle",
+              "label": "Taking a midday break",
+              "place": "Farmyard",
+              "loaded": true,
+              "joint": -0.09394100076014522
+            },
+            {
+              "id": "ansel",
+              "name": "Ansel",
+              "role": "Miller",
+              "model": "villager",
+              "line": "Upstream water drives the stones. I keep an eye on how fast the grain runs from the hopper.",
+              "x": -14.3,
+              "z": -21.18,
+              "face": 0.78,
+              "activity": "idle",
+              "label": "Watching the river",
+              "place": "Watermill",
+              "loaded": true,
+              "joint": -0.006302733497471007
+            },
+            {
+              "id": "ivo",
+              "name": "Ivo",
+              "role": "Carpenter",
+              "model": "villager",
+              "line": "A split larch rail lasts longer if you keep its ends off the ground. I cut the joints here at the barn.",
+              "x": 34.23781418505513,
+              "z": 20.402513480441044,
+              "face": -3.017237659043032,
+              "activity": "walk",
+              "label": "Walking to Farmyard",
+              "place": "Farmyard",
+              "loaded": true,
+              "joint": 0.23771714853582895
+            },
+            {
+              "id": "clover",
+              "name": "Clover",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Clover crops the short grass and lifts her head between mouthfuls.",
+              "x": 32.2,
+              "z": 34.34,
+              "face": -0.93,
+              "activity": "graze",
+              "label": "Grazing by the west fence",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.3087358908211206
+            },
+            {
+              "id": "bracken",
+              "name": "Bracken",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Bracken keeps within sight of the flock and grazes along the outer rails.",
+              "x": 30.52,
+              "z": 33.15,
+              "face": 0.93,
+              "activity": "graze",
+              "label": "Grazing near the rails",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.33947397085272946
+            },
+            {
+              "id": "truffle",
+              "name": "Truffle",
+              "role": "Pig",
+              "model": "pig",
+              "line": "Truffle snuffles around the damp ground beside the trough.",
+              "x": 36.9803113428251,
+              "z": 33.79732229475587,
+              "face": -0.5995962869690176,
+              "activity": "walk",
+              "label": "Walking to Livestock pen",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.431027911486593
+            }
+          ]
+        },
+        "farm": {
+          "time": 63.30329999999961,
+          "stock": {
+            "seeds": 4,
+            "grain": 0,
+            "flour": 0,
+            "logs": 3,
+            "timber": 5,
+            "stone": 3,
+            "wool": 0,
+            "cloth": 0
+          },
+          "crops": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planted": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "milling": null,
+          "sawing": null,
+          "recoveredStone": false,
+          "granary": null,
+          "campaign": {
+            "inheritance": false,
+            "met": false,
+            "caveNote": false,
+            "northChart": false,
+            "solved": false,
+            "dials": [
+              2,
+              0,
+              1
+            ],
+            "farms": [
+              null,
+              null
+            ],
+            "harvests": [
+              0,
+              0
+            ],
+            "coins": 0,
+            "sold": 0,
+            "contracts": 0,
+            "deliveries": 0,
+            "lens": false,
+            "scopeReadyAt": null,
+            "woodAt": 0,
+            "stoneAt": 0,
+            "flockReadyAt": null,
+            "flockAgainAt": 0,
+            "loomReadyAt": null
+          },
+          "delivery": null
+        },
+        "calendar": {
+          "day": 1,
+          "hour": 13.276456249999976,
+          "season": "Spring",
+          "weather": "Rain"
+        },
+        "wheelAngle": 44.65664129999971
+      },
+      "heap": 99793504
+    },
+    {
+      "seconds": 12.028800000000002,
+      "fps": 48.30074487895716,
+      "p50": 16.69999999999709,
+      "p95": 33.5,
+      "p99": 33.80000000000291,
+      "maxFrameMs": 34,
+      "framesOver100Ms": 0,
+      "world": {
+        "fps": 49.823541347221905,
+        "p50": 16.700000762939453,
+        "p95": 33.5,
+        "p99": 33.70000076293945,
+        "frames": 2664,
+        "loaded": true,
+        "loadMs": 15532,
+        "cpuSubmitMs": 5.795385858791297,
+        "calls": 67,
+        "triangles": 594068,
+        "textures": 106,
+        "geometries": 254,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          2400,
+          1350
+        ],
+        "quality": "ultra",
+        "light": "day",
+        "camera": {
+          "id": "observatory",
+          "name": "The mountain observatory",
+          "x": 55.8,
+          "z": -151.8,
+          "radius": 26,
+          "pitch": 0.34,
+          "yaw": 0.27,
+          "lift": 0.1,
+          "floor": 5.85
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "visit": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "settlement": {
+          "hour": 14.045249999999989,
+          "day": 1,
+          "errors": [],
+          "people": [
+            {
+              "id": "reto",
+              "name": "Reto",
+              "role": "Herdsman",
+              "model": "villager",
+              "line": "The ewes know the sound of the hay rack. By evening they walk back to their stalls on their own.",
+              "x": 35.11257359564626,
+              "z": 26.725147191292518,
+              "face": 0.4636476090008061,
+              "activity": "walk",
+              "label": "Walking to Livestock pen",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.09394100076014522
+            },
+            {
+              "id": "ansel",
+              "name": "Ansel",
+              "role": "Miller",
+              "model": "villager",
+              "line": "Upstream water drives the stones. I keep an eye on how fast the grain runs from the hopper.",
+              "x": -18.474631601114893,
+              "z": -21.394083671852044,
+              "face": -1.6220334941983152,
+              "activity": "walk",
+              "label": "Walking to Watermill",
+              "place": "Watermill",
+              "loaded": true,
+              "joint": -0.006302733497471007
+            },
+            {
+              "id": "ivo",
+              "name": "Ivo",
+              "role": "Carpenter",
+              "model": "villager",
+              "line": "A split larch rail lasts longer if you keep its ends off the ground. I cut the joints here at the barn.",
+              "x": 32.53,
+              "z": 17.78,
+              "face": 0.53,
+              "activity": "idle",
+              "label": "Sorting larch offcuts",
+              "place": "Farmyard",
+              "loaded": true,
+              "joint": 0.19564758903388568
+            },
+            {
+              "id": "clover",
+              "name": "Clover",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Clover crops the short grass and lifts her head between mouthfuls.",
+              "x": 32.2,
+              "z": 34.34,
+              "face": -0.93,
+              "activity": "graze",
+              "label": "Grazing by the west fence",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.3095487805274481
+            },
+            {
+              "id": "bracken",
+              "name": "Bracken",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Bracken keeps within sight of the flock and grazes along the outer rails.",
+              "x": 30.52,
+              "z": 33.15,
+              "face": 0.93,
+              "activity": "graze",
+              "label": "Grazing near the rails",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.33903338842990394
+            },
+            {
+              "id": "truffle",
+              "name": "Truffle",
+              "role": "Pig",
+              "model": "pig",
+              "line": "Truffle snuffles around the damp ground beside the trough.",
+              "x": 36.43,
+              "z": 34.9,
+              "face": 1.2,
+              "activity": "root",
+              "label": "Foraging near the trough",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.43363590523999873
+            }
+          ]
+        },
+        "farm": {
+          "time": 75.6039999999998,
+          "stock": {
+            "seeds": 4,
+            "grain": 0,
+            "flour": 0,
+            "logs": 3,
+            "timber": 5,
+            "stone": 3,
+            "wool": 0,
+            "cloth": 0
+          },
+          "crops": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planted": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "milling": null,
+          "sawing": null,
+          "recoveredStone": false,
+          "granary": null,
+          "campaign": {
+            "inheritance": false,
+            "met": false,
+            "caveNote": false,
+            "northChart": false,
+            "solved": false,
+            "dials": [
+              2,
+              0,
+              1
+            ],
+            "farms": [
+              null,
+              null
+            ],
+            "harvests": [
+              0,
+              0
+            ],
+            "coins": 0,
+            "sold": 0,
+            "contracts": 0,
+            "deliveries": 0,
+            "lens": false,
+            "scopeReadyAt": null,
+            "woodAt": 0,
+            "stoneAt": 0,
+            "flockReadyAt": null,
+            "flockAgainAt": 0,
+            "loomReadyAt": null
+          },
+          "delivery": null
+        },
+        "calendar": {
+          "day": 1,
+          "hour": 14.045249999999989,
+          "season": "Spring",
+          "weather": "Rain"
+        },
+        "wheelAngle": 53.144124299999824
+      },
+      "heap": 112503956
+    },
+    {
+      "seconds": 12.020300000000002,
+      "fps": 30.698069099772876,
+      "p50": 33.30000000000291,
+      "p95": 50,
+      "p99": 50.10000000000582,
+      "maxFrameMs": 50.30000000000291,
+      "framesOver100Ms": 0,
+      "world": {
+        "fps": 30.700744517023878,
+        "p50": 33.29999923706055,
+        "p95": 50,
+        "p99": 50.099998474121094,
+        "frames": 3041,
+        "loaded": true,
+        "loadMs": 15532,
+        "cpuSubmitMs": 14.751178914306955,
+        "calls": 241,
+        "triangles": 1895982,
+        "textures": 106,
+        "geometries": 255,
+        "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "resolution": [
+          2400,
+          1350
+        ],
+        "quality": "ultra",
+        "light": "day",
+        "camera": {
+          "id": "stonebridge",
+          "name": "The old stone bridge",
+          "x": 4.475,
+          "z": 116,
+          "radius": 29,
+          "pitch": 0.43,
+          "yaw": 0.24,
+          "lift": 0.065,
+          "floor": -0.55,
+          "west": -5.85,
+          "east": 14.8,
+          "halfWidth": 1.55
+        },
+        "farmhouse": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "visit": {
+          "mode": "strategy",
+          "place": "farmhouse",
+          "x": 0,
+          "z": 1.74,
+          "yaw": 0.12,
+          "pitch": -0.075,
+          "eye": [
+            32.26,
+            4.1,
+            12
+          ]
+        },
+        "settlement": {
+          "hour": 14.810937499999982,
+          "day": 1,
+          "errors": [],
+          "people": [
+            {
+              "id": "reto",
+              "name": "Reto",
+              "role": "Herdsman",
+              "model": "villager",
+              "line": "The ewes know the sound of the hay rack. By evening they walk back to their stalls on their own.",
+              "x": 38.5,
+              "z": 33.85,
+              "face": 0.09,
+              "activity": "feed",
+              "label": "Checking the water trough",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": 0.017057912882239543
+            },
+            {
+              "id": "ansel",
+              "name": "Ansel",
+              "role": "Miller",
+              "model": "villager",
+              "line": "Upstream water drives the stones. I keep an eye on how fast the grain runs from the hopper.",
+              "x": -18.59,
+              "z": -21.4,
+              "face": 3.141592653589793,
+              "activity": "mill",
+              "label": "Checking the hopper",
+              "place": "Watermill",
+              "loaded": true,
+              "joint": -0.006302733497471007
+            },
+            {
+              "id": "ivo",
+              "name": "Ivo",
+              "role": "Carpenter",
+              "model": "villager",
+              "line": "A split larch rail lasts longer if you keep its ends off the ground. I cut the joints here at the barn.",
+              "x": 32.53,
+              "z": 17.78,
+              "face": 0.53,
+              "activity": "idle",
+              "label": "Sorting larch offcuts",
+              "place": "Farmyard",
+              "loaded": true,
+              "joint": 0.19564758903388568
+            },
+            {
+              "id": "clover",
+              "name": "Clover",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Clover crops the short grass and lifts her head between mouthfuls.",
+              "x": 32.2,
+              "z": 34.34,
+              "face": -0.93,
+              "activity": "graze",
+              "label": "Grazing by the west fence",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.3386016528561216
+            },
+            {
+              "id": "bracken",
+              "name": "Bracken",
+              "role": "Sheep",
+              "model": "sheep",
+              "line": "Bracken keeps within sight of the flock and grazes along the outer rails.",
+              "x": 30.52,
+              "z": 33.15,
+              "face": 0.93,
+              "activity": "graze",
+              "label": "Grazing near the rails",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.3078611260491359
+            },
+            {
+              "id": "truffle",
+              "name": "Truffle",
+              "role": "Pig",
+              "model": "pig",
+              "line": "Truffle snuffles around the damp ground beside the trough.",
+              "x": 36.43,
+              "z": 34.9,
+              "face": 1.2,
+              "activity": "root",
+              "label": "Foraging near the trough",
+              "place": "Livestock pen",
+              "loaded": true,
+              "joint": -0.4109490124749058
+            }
+          ]
+        },
+        "farm": {
+          "time": 87.8549999999997,
+          "stock": {
+            "seeds": 4,
+            "grain": 0,
+            "flour": 0,
+            "logs": 3,
+            "timber": 5,
+            "stone": 3,
+            "wool": 0,
+            "cloth": 0
+          },
+          "crops": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "planted": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "milling": null,
+          "sawing": null,
+          "recoveredStone": false,
+          "granary": null,
+          "campaign": {
+            "inheritance": false,
+            "met": false,
+            "caveNote": false,
+            "northChart": false,
+            "solved": false,
+            "dials": [
+              2,
+              0,
+              1
+            ],
+            "farms": [
+              null,
+              null
+            ],
+            "harvests": [
+              0,
+              0
+            ],
+            "coins": 0,
+            "sold": 0,
+            "contracts": 0,
+            "deliveries": 0,
+            "lens": false,
+            "scopeReadyAt": null,
+            "woodAt": 0,
+            "stoneAt": 0,
+            "flockReadyAt": null,
+            "flockAgainAt": 0,
+            "loomReadyAt": null
+          },
+          "delivery": null
+        },
+        "calendar": {
+          "day": 1,
+          "hour": 14.810937499999982,
+          "season": "Spring",
+          "weather": "Rain"
+        },
+        "wheelAngle": 61.59731429999975
+      },
+      "heap": 112376172
+    }
+  ],
+  "errors": []
+}

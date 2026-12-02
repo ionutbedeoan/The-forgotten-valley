@@ -19,6 +19,9 @@ function scanGeometry(scan: typeof scans[number]) {
   mesh.setIndex(scan.triangles);
   return mesh;
 }
+export function boulderSpecimen(seed:number) {
+  return scanGeometry(scans[Math.abs(Math.round(seed))%scans.length]);
+}
 
 function texture(name: string, color = true) {
   const map = new T.TextureLoader().load('/assets/river/' + name);
@@ -32,17 +35,17 @@ export function makeStones(random: Random, group: T.Group) {
   const specimens: Stone[][] = scans.map(() => []);
   const pebbles: Stone[] = [], wakes: Obstacle[] = [];
 
-  function place(x: number, z: number, radius: number, height: number, gravel = false) {
-    const y = heightAt(x,z) + height * (-.06 + random()*.14);
+  function place(x: number, z: number, radius: number, height: number, gravel = false, draw=random) {
+    const y = heightAt(x,z) + height * (-.06 + draw()*.14);
     const wet = waterHeight(z) - y;
     const stone = {
-      x,y,z,a:radius*(.72+random()*.42),b:height,c:radius*(.7+random()*.52),
-      turn:random()*Math.PI*2,roll:(random()-.5)*.37,
-      color: tint.setRGB(.75+random()*.23,.76+random()*.18,.73+random()*.18)
+      x,y,z,a:radius*(.72+draw()*.42),b:height,c:radius*(.7+draw()*.52),
+      turn:draw()*Math.PI*2,roll:(draw()-.5)*.37,
+      color: tint.setRGB(.75+draw()*.23,.76+draw()*.18,.73+draw()*.18)
         .multiplyScalar(wet > -.1 && riverDistance(x,z)<.7 ? .72 : 1).clone(),
     };
     if(gravel) pebbles.push(stone);
-    else specimens[Math.floor(random()*specimens.length)].push(stone);
+    else specimens[Math.floor(draw()*specimens.length)].push(stone);
     if (!gravel && wet < height*.78 && wet > -height && riverDistance(x,z)<.4)
       wakes.push({x,z,radius:radius*.89});
   }
@@ -124,6 +127,24 @@ export function makeStones(random: Random, group: T.Group) {
     if(side>0&&Math.abs(z+126)<3)continue;
     const radius=.20+random()*.61;
     place(x,z,radius,radius*(.42+random()*.50));
+  }
+  let lowerSeed=19229;
+  const lower=()=>(lowerSeed=(Math.imul(lowerSeed,1664525)+1013904223)>>>0)/4294967296;
+  for(let patch=0;patch<32;patch++) {
+    const reach=96+lower()*116,side=lower()>.57?-1:1;
+    const width=.90+lower()*.87;
+    if(Math.abs(reach-116)<3.3)continue;
+    for(let i=0;i<5;i++) {
+      const z=reach+(lower()-.5)*5.99;
+      const x=riverCenter(z)+side*(riverWidth(z)+.21+(lower()-.58)*width*2.7);
+      if(pathDistance(x,z)<1.9)continue;
+      const r=width*(.31+lower()*.69);
+      place(x,z,r,r*(.36+lower()*.49),false,lower);
+      for(let j=0;j<5;j++) {
+        const pebble=.08+lower()*.20;
+        place(x+(lower()-.5)*2.65,z+(lower()-.5)*4,pebble,pebble*.51,true,lower);
+      }
+    }
   }
   const colorMap=texture('boulders-color.webp'), normalMap=texture('boulders-normal.webp',false);
   const roughnessMap=texture('boulders-rough.webp',false);

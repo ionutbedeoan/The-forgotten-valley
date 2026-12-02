@@ -1,5 +1,7 @@
 # Visual review
 
+This review covers the original valley. See the [campaign browser visual review](CAMPAIGN.md#browser-visual-review) for the new farms, bridge, grotto and observatory.
+
 The review uses real Chrome WebGL2 renders at 1366 × 768 and Medium quality, with world seed 1873. The capture script freezes wind and water for the six comparison views. The [river recording](../evidence/river-motion.webm) shows the moving scene. All nine supplied images informed the review. Their observations and sources are recorded in [reference research](REFERENCE_RESEARCH.md).
 
 ## Refinement rounds

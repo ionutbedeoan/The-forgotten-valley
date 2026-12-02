@@ -16,9 +16,20 @@ import {
 import { farmSite, roomAllows } from './farm-site';
 import { heightAt, riverDistance, eastTrailX } from './land';
 import { millAllows, millSite } from './mill-site';
-import { overlook, tarn, valleyBounds } from './valley-layout';
+import {
+  cave,
+  larchFarm,
+  market,
+  observatory,
+  overlook,
+  ridgeFarm,
+  stonebridge,
+  tarn,
+  valleyBounds,
+} from './valley-layout';
 import type { Footprint } from './contact-shading';
 import { granarySize, granarySurface, type GranarySite } from './field-sites';
+import { regionSurface } from './region-sites';
 
 const clearance = 0.235;
 const barnObstacles = [
@@ -44,7 +55,13 @@ export const walkStarts = {
   mountain: { x: 24.7, z: -54, yaw: 0.16 },
   golden: { x: 13.2, z: -13.1, yaw: Math.PI / 2 },
   tarn: { x: tarn.x + 2.4, z: tarn.z, yaw: Math.PI / 2 },
-  'north-rest': { x: overlook.x - 3.8, z: overlook.z + 2.2, yaw: 2.62 },
+  'north-rest': { x: overlook.x - 2.3, z: overlook.z + 4.05, yaw: -0.45 },
+  'larch-farm': { x: larchFarm.x, z: larchFarm.z + 7.7, yaw: 0 },
+  'ridge-farm': { x: ridgeFarm.x, z: ridgeFarm.z + 7.7, yaw: 0 },
+  market: { x: market.x, z: market.z + 5, yaw: 0 },
+  cave: { x: cave.x, z: cave.z + 9.7, yaw: 0 },
+  observatory: { x: observatory.x, z: observatory.z + 5.8, yaw: 0 },
+  stonebridge: { x: stonebridge.east + 2, z: stonebridge.z, yaw: Math.PI / 2 },
 } as const;
 
 export function createNavigation(
@@ -52,6 +69,8 @@ export function createNavigation(
   rocks: readonly Footprint[] = [],
   fences: readonly (readonly [GroundPoint, GroundPoint])[] = [],
   granary: () => { site: GranarySite; readyAt: number | null } | null = () => null,
+  district: (index: number) => boolean = () => false,
+  scope = () => false,
 ) {
   const cells = new Map<number, { x: number; z: number; radius: number }[]>();
   const stride = 512;
@@ -97,6 +116,8 @@ export function createNavigation(
         if (floor !== null) return floor;
       }
     }
+    const regional = regionSurface(x, z, district, scope());
+    if (regional !== null) return regional;
     if (x > 27.5 && x < 42 && z > 17.5 && z < 38.3) {
       if (barnObstacles.some((item) => inBox(x, z, item))) return;
       if (

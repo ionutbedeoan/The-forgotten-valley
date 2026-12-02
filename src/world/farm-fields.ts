@@ -2,7 +2,8 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt } from './land';
 import { beds, type Bed } from './field-sites';
-import { durations, type FarmProgress } from './farm-economy';
+import type { FarmProgress } from './farm-economy';
+import { districtOpen } from './campaign';
 import { workshop } from './mesh-workshop';
 import { scanned } from './building-material';
 
@@ -80,14 +81,17 @@ export function createFarmFields() {
   const dirt = new T.MeshStandardMaterial({ color: 0xb79877, map, vertexColors: true, roughness: 0.96 });
   const plant = stalk();
   const time = { value: 0 };
+  const climate = { value: new T.Vector2() };
   const dummy = new T.Object3D();
   const growth = beds.map((bed) => {
-    group.add(soil(bed, dirt));
+    const ground = soil(bed, dirt);
+    group.add(ground);
     const age = { value: 0 };
     const material = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 0.95 });
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uGrowth = age;
       shader.uniforms.uWheatWind = time;
+      shader.uniforms.uFieldClimate = climate;
       shader.vertexShader =
         'uniform float uGrowth; uniform float uWheatWind; varying float vStalk;\n' +
         shader.vertexShader.replace(
@@ -100,19 +104,19 @@ export function createFarmFields() {
         transformed.z -= transformed.y*.045*sway;`,
         );
       shader.fragmentShader =
-        'uniform float uGrowth; varying float vStalk;\n' +
+        'uniform float uGrowth; uniform vec2 uFieldClimate; varying float vStalk;\n' +
         shader.fragmentShader.replace(
           '#include <color_fragment>',
           `#include <color_fragment>
         float seed = smoothstep(.44,.62,vStalk);
         vec3 shoot = mix(vec3(.23,.41,.091),vec3(.61,.45,.16),smoothstep(.48,1.,uGrowth));
         vec3 kernel = mix(vec3(.4,.52,.15),vec3(.91,.67,.26),smoothstep(.58,.98,uGrowth));
-        diffuseColor.rgb *= mix(shoot,kernel,seed);`,
+        diffuseColor.rgb *= mix(mix(shoot,kernel,seed),vec3(.62,.67,.67),uFieldClimate.y*seed*.48);`,
         );
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
-        outgoingLight += diffuseColor.rgb * vec3(.29,.28,.23);
+        outgoingLight += diffuseColor.rgb * vec3(.29,.28,.23)*(1.-uFieldClimate.x*.94);
         #include <opaque_fragment>`,
       );
     };
@@ -133,7 +137,7 @@ export function createFarmFields() {
     plants.receiveShadow = true;
     plants.visible = false;
     group.add(plants);
-    return { plants, age };
+    return { plants, age, ground, district: bed.district };
   });
   const stones = new T.Group();
   const x = 25.75,
@@ -176,12 +180,18 @@ export function createFarmFields() {
   group.add(stones);
   return {
     group,
+    setClimate(night: number, snow: number) {
+      climate.value.set(night, snow);
+    },
     update(farm: FarmProgress, t: number) {
       time.value = t;
-      growth.forEach(({ plants, age }, i) => {
+      growth.forEach(({ plants, age, ground, district }, i) => {
         const crop = farm.crops[i];
+        ground.visible = district === undefined || districtOpen(farm, district);
         plants.visible = crop !== null;
-        if (crop !== null) age.value = T.MathUtils.clamp(1 - (crop - farm.time) / durations.crop, 0, 1);
+        const start = farm.planted[i];
+        if (crop !== null && start != null)
+          age.value = T.MathUtils.clamp((farm.time - start) / Math.max(0.01, crop - start), 0, 1);
       });
       stones.visible = !farm.recoveredStone;
     },

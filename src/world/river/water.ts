@@ -100,7 +100,7 @@ function ribbon(obstacles: Obstacle[]) {
   const pos: number[] = [], coords: number[] = [], hydro: number[] = [], indices: number[] = [];
   const columns = 42;
   let row = 0;
-  for (let z = -232; z < 157; z += Math.abs(z + 32) < 9 ? 0.32 : 0.95, row++) {
+  for (let z = -232; z < 242; z += Math.abs(z + 32) < 9 ? 0.32 : z>151 ? 1.38 : 0.95, row++) {
     const center = riverCenter(z), width = riverWidth(z);
     const candidates = obstacles.filter(rock => z > rock.z - rock.radius * 1.8 && z < rock.z + rock.radius * 6);
     for (let col = 0; col <= columns; col++) {

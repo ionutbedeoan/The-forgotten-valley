@@ -4,7 +4,8 @@ import { farmSite, isFarmGroundCleared } from './farm-site'
 import { barn, barnGroundClear, pen } from './barn-site'
 import { isMillGroundCleared, millSite } from './mill-site'
 import { occlusionNorthOffset, occlusionSpan } from './contact-shading'
-import { overlook, tarn } from './valley-layout'
+import { cave, observatory, overlook, regionFarms, tarn } from './valley-layout'
+import { beds, granarySize, isFieldGround, type GranarySite } from './field-sites'
 
 type Quality = 'low' | 'medium' | 'ultra'
 type Species = 'fir' | 'larch' | 'ash' | 'aspen'
@@ -241,17 +242,20 @@ function meadowBlades() {
   return s.geometry()
 }
 
-function bladeMaterial(time: {value:number}, limit: {value:number}, granary: {value:THREE.Vector2}) {
+function bladeMaterial(time: {value:number}, limit: {value:number}, granary: {value:THREE.Vector2},
+  climate:{value:THREE.Vector2}, plots:{value:THREE.Vector2}) {
   const m = new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})
   m.onBeforeCompile = shader => {
     shader.uniforms.uBladeTime = time
     shader.uniforms.uBladeFar = limit
-    shader.vertexShader = 'uniform float uBladeTime; uniform float uBladeFar; varying vec2 vValleyBlade;\n' + shader.vertexShader
+    shader.uniforms.uFoliageSeason=climate
+    shader.uniforms.uFarmPlots=plots
+    shader.vertexShader = 'uniform float uBladeTime; uniform float uBladeFar; uniform vec2 uFoliageSeason; varying vec2 vValleyBlade;\n' + shader.vertexShader
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vec3 anchor = instanceMatrix[3].xyz;
       float cover = 1.0-smoothstep(uBladeFar*.66,uBladeFar,distance(anchor,cameraPosition));
-      transformed.y *= cover;
+      transformed.y *= cover*(1.-uFoliageSeason.y*.64);
       if (anchor.x > ${pen.west} && anchor.x < ${pen.east} && anchor.z > ${pen.north} && anchor.z < ${pen.south}) {
         transformed.y *= .36 + .22*sin(anchor.x*3.1+anchor.z*4.3)*sin(anchor.z*1.7);
       }
@@ -259,7 +263,7 @@ function bladeMaterial(time: {value:number}, limit: {value:number}, granary: {va
       vValleyBlade = (instanceMatrix * vec4(transformed,1.)).xz;
     `)
     shader.uniforms.uGranary = granary
-    shader.fragmentShader = 'uniform vec2 uGranary; varying vec2 vValleyBlade;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+    shader.fragmentShader = 'uniform vec2 uGranary,uFoliageSeason,uFarmPlots; varying vec2 vValleyBlade;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
       #include <clipping_planes_fragment>
       vec2 house = abs(vValleyBlade - vec2(${farmSite.x.toFixed(2)},${farmSite.z.toFixed(2)}));
       if (house.x < ${farmSite.halfDepth.toFixed(2)} && house.y < ${farmSite.halfWidth.toFixed(2)}) discard;
@@ -270,7 +274,13 @@ function bladeMaterial(time: {value:number}, limit: {value:number}, granary: {va
       vec2 granary = abs(vValleyBlade - uGranary);
       if (granary.x < ${(granarySize.width/2+.065).toFixed(3)} && granary.y < ${(granarySize.depth/2+.07).toFixed(3)}) discard;
       ${beds.map((bed,i) => `vec2 bed${i}=abs(vValleyBlade-vec2(${bed.x.toFixed(2)},${bed.z.toFixed(2)}));
-      if (bed${i}.x < ${(bed.width/2-.05).toFixed(3)} && bed${i}.y < ${(bed.depth/2-.08).toFixed(3)}) discard;`).join('\n')}
+      if (${bed.district===undefined?'':`uFarmPlots[${bed.district}]>.5 && `}bed${i}.x < ${(bed.width/2-.05).toFixed(3)} && bed${i}.y < ${(bed.depth/2-.08).toFixed(3)}) discard;`).join('\n')}
+      ${[...regionFarms,cave,observatory].map((site,i)=>`vec2 floor${i}=abs(vValleyBlade-vec2(${site.x.toFixed(2)},${site.z.toFixed(2)}));
+      if (floor${i}.x<${i===2?'2.85':'3.43'} && floor${i}.y<${i===2?'4.62':'2.74'}) discard;`).join('\n')}
+    `).replace('#include <color_fragment>',`
+    #include <color_fragment>
+      diffuseColor.rgb *= mix(vec3(1.),vec3(1.34,.92,.49),uFoliageSeason.x);
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.46,.48,.43),uFoliageSeason.y*.74);
     `).replace('#include <normal_fragment_begin>',
       '#include <normal_fragment_begin>\nnormal *= faceDirection;')
   }
@@ -417,13 +427,36 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
   const ash = foliageMaterial(load('ash'), time, false, cutoff)
   const herbs = foliageMaterial(load('understory'), time, true, cutoff)
   const granary = {value:new THREE.Vector2(1000,1000)}
-  const bladeMat = bladeMaterial(time, cutoff, granary)
+  const climate={value:new THREE.Vector2()}, plots={value:new THREE.Vector2()}
+  const bladeMat = bladeMaterial(time, cutoff, granary, climate, plots)
+  for (const [material,colorShift] of [
+    [needles,.18],[matureFir,.16],[thinFir,.63],[youngFir,.32],[broadleaf,1],[ash,1],[herbs,.65],
+    ...Array.from(farMats,([source,far])=>[far,source===broadleaf?1:source===thinFir?.65:.20] as const),
+  ] as const) {
+    const compile=material.onBeforeCompile
+    const cacheKey=material.customProgramCacheKey()
+    material.onBeforeCompile=(shader,renderer)=>{
+      compile.call(material,shader,renderer)
+      if(shader.uniforms.uFoliageSeason)return
+      shader.uniforms.uFoliageSeason=climate
+      shader.fragmentShader='uniform vec2 uFoliageSeason;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`
+        diffuseColor.rgb *= mix(vec3(1.),vec3(1.71,.80,.36),uFoliageSeason.x*${colorShift.toFixed(3)});
+        float cap=smoothstep(.57,.98,vMapUv.y);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.48,.53,.58),uFoliageSeason.y*(.14+.48*cap));
+        diffuseColor.a*=1.-uFoliageSeason.y*${(colorShift*.34).toFixed(3)}*(1.-.55*cap);
+        #include <alphatest_fragment>`)
+    }
+    material.customProgramCacheKey=()=>cacheKey+' season '+colorShift
+  }
   const patches: { mesh: THREE.InstancedMesh; total: number; herb: boolean }[] = []
   const treeBands: {
     near: THREE.InstancedMesh; far: THREE.InstancedMesh; points: Placement[]
-    matrices: Float32Array; tints: Float32Array; nearFlags: Uint8Array; extra?:THREE.InstancedMesh
+    matrices: Float32Array; tints: Float32Array; nearFlags: Uint8Array; budget?:number; extra?:THREE.InstancedMesh
   }[] = []
   const lastEye = new THREE.Vector3(Infinity, Infinity, Infinity)
+  const lastDirection=new THREE.Vector3(), direction=new THREE.Vector3()
+  const viewFrustum=new THREE.Frustum(), clipFromWorld=new THREE.Matrix4()
+  const treeBounds=new THREE.Sphere(new THREE.Vector3(),1)
   let tier: Quality = 'medium'
   const transform = new THREE.Object3D()
   const tint = new THREE.Color()
@@ -509,6 +542,16 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
     const size = (.59 + r() ** .65 * .63) * (density > .62 ? 1.08 : .90) * (1-rim*.45)
     places[idx * 2 + Math.floor(r() * 2)].push(put(x, z, size))
   }
+  const southern = generator(seed ^ 0x739ab)
+  for (let z0=80;z0<224;z0+=5.8) for (let x0=-78;x0<132;x0+=5.8) {
+    const x=x0+southern()*5.4,z=z0+southern()*5.4,edge=riverDistance(x,z)
+    if (edge<2 || pathDistance(x,z)<2.2 || !canopyClear(x,z) ||
+      Math.hypot(heightAt(x+1,z)-heightAt(x-1,z),heightAt(x,z+1)-heightAt(x,z-1))>2.3) continue
+    const stock=forestDensity(x,z)
+    if(southern() > .88*stock**1.3) continue
+    const kind = southern() < (edge<12?.56:.16) ? 6+Number(southern()>.5) : Math.floor(southern()*5)
+    places[kind].push({x,z,y:heightAt(x,z)-.04,size:.57+southern()*.63,angle:southern()*TAU,tone:.79+southern()*.32})
+  }
   for (let i = 0; i < places.length; i++) {
     const name = species[i >> 1]
     if (name === 'fir' || name === 'larch' || i===5 || name==='aspen') {
@@ -593,8 +636,8 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
   const grassTiles=new Set<THREE.InstancedMesh>()
   const verdant = new THREE.Color(0x8eaa69), golden = new THREE.Color(0xbab97e)
   const woodland = new THREE.Color(0x7d985c), mixGrass = new THREE.Color()
-  const grassRows = [-5,-4,-3,-2,-1,0,1,2,3,4,-6,-7,-8,-9,-10,-11]
-  for (const gz of grassRows) for (let gx = -5; gx < 5; gx++) {
+  const grassRows = [-5,-4,-3,-2,-1,0,1,2,3,4,-6,-7,-8,-9,-10,-11,5,6,7,8,9,10,11,12]
+  for (const gz of grassRows) for (let gx = gz>4?-4:-5; gx < (gz>4?7:5); gx++) {
     const grass: Placement[] = []
     const count = gz < -5 ? 290 : 535
     for (let j=0; j<count; j++) {
@@ -657,6 +700,30 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
     }
     batch(flowerMeshes[index],bladeMat,flowers,'Northern trail flowers',true)
   }
+  for(const [index,point] of [regionFarms[0],regionFarms[1],cave].entries()){
+    const flowers:Placement[]=[]
+    for(let i=0;i<250;i++){
+      const a=southern()*TAU,d=5.1+southern()**.63*18.6
+      const x=point.x+Math.cos(a)*d,z=point.z+Math.sin(a)*d*.82
+      if(pathDistance(x,z)<1.42||isFieldGround(x,z)||riverDistance(x,z)<.62)continue
+      if (Math.sin(x*.72+z*.91)<-.43)continue
+      flowers.push({x,z,y:heightAt(x,z)-.028,size:.57+southern()*.74,angle:southern()*TAU,tone:.86+southern()*.21})
+    }
+    batch(flowerMeshes[index%2],bladeMat,flowers,'Lower valley flowers',true)
+  }
+  for (let tile=0;tile<4;tile++){
+    const rushes:Placement[]=[]
+    for(let i=0;i<110;i++){
+      const z=83+tile*33+southern()*32.8,s=southern()<.54?1:-1
+      if(Math.abs(z-116)<4.0)continue
+      const x=riverCenter(z)+s*(riverWidth(z)-.16+southern()*1.34)
+      if(pathDistance(x,z)<1.3)continue
+      rushes.push({x,z,y:heightAt(x,z)-.048,size:.65+southern()*.75,angle:southern()*TAU,tone:.73+southern()*.24})
+    }
+    const geom=plantGeometry()
+    geom.setAttribute('atlasOffset',new THREE.InstancedBufferAttribute(new Float32Array(rushes.flatMap(()=>[2,1])),2))
+    batch(geom,herbs,rushes,'Lower shore sedges',true)
+  }
   const groundTints=new WeakMap<THREE.InstancedMesh,Float32Array>()
 
   function setQuality(q: Quality) {
@@ -672,6 +739,8 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
   setQuality('medium')
   return {
     group, setQuality,
+    setClimate(autumn:number,snow:number) {climate.value.set(autumn,snow)},
+    setPlots(larch:boolean,ridge:boolean) {plots.value.set(Number(larch),Number(ridge))},
     setGranary(site: GranarySite | undefined) {
       granary.value.set(site?.x??1000,site?.z??1000)
     },
@@ -695,31 +764,43 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
       lastEye.setScalar(Infinity)
       for (const band of treeBands) {
         band.nearFlags.fill(0)
+        band.budget=undefined
         band.near.count=band.far.count=0
       }
     },
     footprints:places.flatMap((stand,idx)=>stand.map(p=>({x:p.x,z:p.z,radius:p.size*(idx>3?3.2:2.9),height:p.size*(idx>3?8.7:12.3)}))),
-    update(seconds: number, camera: THREE.Camera) {
+    update(seconds: number, camera: THREE.Camera,shadow:THREE.Vector3,shadowRadius:number) {
       time.value = seconds
-      if (lastEye.distanceToSquared(camera.position) < 1.5) return
+      camera.getWorldDirection(direction)
+      if (lastEye.distanceToSquared(camera.position) < 1.5&&lastDirection.dot(direction)>.9986) return
       lastEye.copy(camera.position)
+      lastDirection.copy(direction)
+      viewFrustum.setFromProjectionMatrix(clipFromWorld.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
       const threshold = tier === 'low' ? 25 : tier === 'medium' ? 32 : 41
       const density = tier === 'low' ? .77 : tier === 'medium' ? .91 : 1
+      const shadeDistance=(shadowRadius*1.43+21)**2
       for (const band of treeBands) {
         const total = Math.ceil(band.points.length * density)
-        const force = total !== band.near.count + band.far.count
-        let changed = force
+        let changed = band.budget!==total
+        band.budget=total
         for (let i = 0; i < total; i++) {
-          const p = band.points[i], range = threshold + (band.nearFlags[i] ? 2 : -2)
+          const p = band.points[i], range = threshold + (band.nearFlags[i]===1 ? 2 : -2)
           const dist = (p.x-lastEye.x)**2 + (p.y+5-lastEye.y)**2 + (p.z-lastEye.z)**2
-          const next = dist < range ** 2 ? 1 : 0
+          let next = dist < range ** 2 ? 1 : 0
+          // Keep the trees that can still cast into the moving shadow volume.
+          if((p.x-shadow.x)**2+(p.z-shadow.z)**2>shadeDistance) {
+            treeBounds.center.set(p.x,p.y+p.size*5.2,p.z)
+            treeBounds.radius=p.size*9.1+4.8
+            if(!viewFrustum.intersectsSphere(treeBounds))next=2
+          }
           changed ||= next !== band.nearFlags[i]
           band.nearFlags[i] = next
         }
         if (!changed && band.far.count > 0) continue
         band.near.count = band.far.count = 0
         for (let i = 0; i < total; i++) {
-          const mesh = band.nearFlags[i] ? band.near : band.far
+          if(band.nearFlags[i]===2)continue
+          const mesh = band.nearFlags[i]===1 ? band.near : band.far
           const j = mesh.count++
           for (let k = 0; k < 16; k++) mesh.instanceMatrix.array[j*16+k] = band.matrices[i*16+k]
           for (let k = 0; k < 3; k++) mesh.instanceColor!.array[j*3+k] = band.tints[i*3+k]
@@ -742,4 +823,3 @@ export function createFlora(seed: number, views: readonly {x:number; z:number; r
     },
   }
 }
-import { beds, granarySize, isFieldGround, type GranarySite } from './field-sites';

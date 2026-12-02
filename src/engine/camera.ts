@@ -3,7 +3,17 @@ import { heightAt, riverCenter } from '../world/land';
 import { farmRoofAt } from '../world/farm-site';
 import { millRoofAt } from '../world/mill-site';
 import { barnRoofAt } from '../world/barn-site';
-import { overlook, tarn, valleyBounds } from '../world/valley-layout';
+import {
+  cave,
+  larchFarm,
+  market,
+  observatory,
+  overlook,
+  ridgeFarm,
+  stonebridge,
+  tarn,
+  valleyBounds,
+} from '../world/valley-layout';
 
 export interface View {
   id: string;
@@ -55,8 +65,14 @@ export const views: View[] = [
     yaw: 0.26,
     lift: 0.04,
   },
+  { ...larchFarm, radius: 32, pitch: 0.48, yaw: 0.49, lift: 0.04 },
+  { ...market, radius: 36, pitch: 0.55, yaw: 0.26, lift: 0.04 },
+  { ...ridgeFarm, radius: 36, pitch: 0.49, yaw: 0.34, lift: 0.05 },
+  { ...cave, radius: 20, pitch: 0.39, yaw: -0.15, lift: 0.08 },
+  { ...observatory, radius: 26, pitch: 0.34, yaw: 0.27, lift: 0.1 },
+  { ...stonebridge, radius: 29, pitch: 0.43, yaw: 0.24, lift: 0.065 },
 ];
-export const fieldsView = views.length - 1;
+export const fieldsView = views.findIndex(({ id }) => id === 'fields');
 export const trailhead: View = {
   id: 'trailhead',
   name: 'Millrace meadow',

@@ -15,6 +15,15 @@ import { createGranary } from '../world/granary';
 import { granarySize, type GranarySite } from '../world/field-sites';
 import { surveyGranary, type Survey } from '../world/granary-placement';
 import type { ValleyNavigation } from '../world/navigation';
+import {
+  applyCampaignOrder,
+  campaignProblem,
+  districtOpen,
+  scopeOpen,
+  type CampaignOrder,
+} from '../world/campaign';
+import { deliveryProblem, deliveryTimes, planDelivery, type Worker } from '../world/delivery';
+import type { GroundPoint } from '../world/barn-site';
 
 export class FarmManagement {
   readonly group = new Group();
@@ -46,6 +55,12 @@ export class FarmManagement {
         this.progress.stock.stone += granaryCost.stone;
         this.progress.stock.flour += saved.flour;
         this.progress.granary = null;
+        const job = this.progress.delivery;
+        if (job?.collected && !job.delivered) {
+          if (this.progress.time >= deliveryTimes(job).leave) this.progress.stock.flour += 3;
+          else this.progress.stock.grain += 4;
+        }
+        this.progress.delivery = null;
       }
     }
     this.environment(this.progress.granary?.site);
@@ -92,6 +107,29 @@ export class FarmManagement {
     this.publish();
   }
 
+  campaign(order: CampaignOrder) {
+    const problem = campaignProblem(this.progress, order);
+    if (problem) return problem;
+    this.progress = applyCampaignOrder(this.progress, order);
+    this.publish();
+  }
+  dispatch(bed: number, worker: { id: Worker; from: GroundPoint } | undefined) {
+    const problem = deliveryProblem(this.progress, bed);
+    if (problem) return problem;
+    if (!worker) return 'The courier is getting ready.';
+    const job = planDelivery(
+      this.nav,
+      bed,
+      worker.id,
+      worker.from,
+      this.progress.granary!.site,
+      this.progress.time,
+    );
+    if (!job) return 'The courier could not find a clear route.';
+    this.progress = { ...this.progress, delivery: job };
+    this.publish();
+  }
+
   private publish() {
     this.save();
     this.shownAt = this.progress.time;
@@ -104,19 +142,21 @@ export class FarmManagement {
   }
 
   advance(seconds: number, immediate = false) {
-    if (!hasFarmJobs(this.progress)) return;
     const old = this.progress;
     this.progress = advanceFarm(old, seconds);
     if (
       old.stock !== this.progress.stock ||
       old.granary !== this.progress.granary ||
+      !!old.delivery !== !!this.progress.delivery ||
       old.crops.some((crop) => crop !== null && crop > old.time && crop <= this.progress.time) ||
+      old.campaign.farms.some((_, i) => districtOpen(old, i) !== districtOpen(this.progress, i)) ||
+      scopeOpen(old) !== scopeOpen(this.progress) ||
       immediate
     ) {
       this.publish();
     } else {
-      if (this.progress.time - this.savedAt >= 1) this.save();
-      if (this.progress.time - this.shownAt >= 0.25) {
+      if (this.progress.time - this.savedAt >= 2.5) this.save();
+      if (this.progress.time - this.shownAt >= (hasFarmJobs(this.progress) ? 0.25 : 0.9)) {
         this.shownAt = this.progress.time;
         this.changed(this.progress);
       }
@@ -130,5 +170,8 @@ export class FarmManagement {
       this.shadowPhase = phase;
       this.shadow();
     }
+  }
+  setClimate(night: number, snow: number) {
+    this.fields.setClimate(night, snow);
   }
 }

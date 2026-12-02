@@ -12,7 +12,7 @@ import {
 import { views } from '../src/engine/camera';
 import { readSettings, initialSettings } from '../src/engine/settings';
 import { bakeGroundOcclusion, occlusionSpan, occlusionNorthOffset } from '../src/world/contact-shading';
-import { northTrailDistance, overlook, tarn, valleyBounds } from '../src/world/valley-layout';
+import { northTrailDistance, overlook, stonebridge, tarn, valleyBounds } from '../src/world/valley-layout';
 import { eastTrailX } from '../src/world/land';
 import { farmSite, roomAllows, furnishings, farmPathDistance } from '../src/world/farm-site';
 import { bakeCascadeClearance, cascadeBounds } from '../src/world/river/cascade-clearance';
@@ -20,6 +20,9 @@ import { barn, barnDoor, farmyardStart, pen } from '../src/world/barn-site';
 import { createNavigation, findRoute, walkStarts } from '../src/world/navigation';
 import { compileSettlement, settleAt } from '../src/world/settlement-plan';
 import { advanceFarm, applyOrder, readFarm, startingFarm } from '../src/world/farm-economy';
+import { applyCampaignOrder, campaignMilestones, campaignProblem, scopeOpen } from '../src/world/campaign';
+import { calendarAt, cropSeconds, daySeconds, untilMorning } from '../src/world/calendar';
+import { deliveryTimes, planDelivery } from '../src/world/delivery';
 import { beds, granarySize, surveyedSites } from '../src/world/field-sites';
 import { surveyGranary } from '../src/world/granary-placement';
 import {
@@ -80,6 +83,80 @@ describe('farm progress', () => {
   });
 });
 
+describe('the connected campaign', () => {
+  it('migrates the two-bed save and keeps all four seasons and the rest clock deterministic', () => {
+    const old = startingFarm();
+    const farm = readFarm(
+      JSON.stringify({ ...old, version: 1, crops: [18, null], stock: { ...old.stock, logs: 8 } }),
+    );
+    expect(farm.stock.logs).toBe(8);
+    expect(farm.crops).toEqual([18, null, null, null, null, null]);
+    expect(farm.campaign.inheritance).toBe(false);
+    expect([0, 2, 4, 6].map((day) => calendarAt(day * daySeconds).season)).toEqual([
+      'Spring',
+      'Summer',
+      'Autumn',
+      'Winter',
+    ]);
+    expect(cropSeconds(6 * daySeconds)).toBeGreaterThan(cropSeconds(2 * daySeconds));
+    expect(calendarAt(untilMorning(0)).hour).toBeCloseTo(6, 6);
+  });
+
+  it('reserves the courier’s crop and deposits a single batch across repeated saves', () => {
+    let farm = startingFarm();
+    const nav = createNavigation([], [], [], () => farm.granary);
+    const lower = surveyedSites[0];
+    const site = surveyGranary(lower.x, lower.z, createNavigation(), () => false).site!;
+    farm = { ...farm, granary: { site, readyAt: null, flour: 17 } };
+    farm = advanceFarm(applyOrder(farm, { type: 'sow', bed: 0 }), 24);
+    const job = planDelivery(nav, 0, 'reto', [22.8, 12], site, farm.time);
+    expect(job).toBeDefined();
+    const when = deliveryTimes(job!);
+    farm = { ...farm, delivery: job! };
+    expect(applyOrder(farm, { type: 'harvest', bed: 0 })).toBe(farm);
+    farm = advanceFarm(farm, when.collect - farm.time + 0.01);
+    expect(farm.stock.grain).toBe(2);
+    farm = readFarm(JSON.stringify({ version: 2, ...farm }));
+    farm = advanceFarm(farm, when.home - farm.time + 0.03);
+    expect(farm.delivery).toBeNull();
+    expect(farm.granary?.flour).toBe(18);
+    expect(farm.stock.flour).toBe(2);
+    expect(farm.campaign.deliveries).toBe(1);
+    expect(advanceFarm(farm, 320).stock.flour).toBe(2);
+  });
+
+  it('makes the survey clues and trade lens lead to the second farmhouse and contract', () => {
+    const original = startingFarm();
+    let farm = { ...original, stock: { ...original.stock, stone: 19, timber: 22, flour: 18 } };
+    expect(campaignProblem(farm, { type: 'farm', index: 1 })).toMatch(/observatory/);
+    expect(campaignProblem(farm, { type: 'solve' })).toMatch(/drawer stays shut/);
+    for (const dial of [0, 0, 1, 2, 2]) farm = applyCampaignOrder(farm, { type: 'turn', dial });
+    for (const action of [
+      { type: 'inheritance' },
+      { type: 'northChart' },
+      { type: 'caveNote' },
+      { type: 'solve' },
+      { type: 'trade', offer: 'flour' },
+      { type: 'trade', offer: 'flour' },
+      { type: 'trade', offer: 'lens' },
+      { type: 'observatory' },
+    ] as const)
+      farm = applyCampaignOrder(farm, action);
+    expect(farm.campaign.lens).toBe(true);
+    expect(scopeOpen(farm)).toBe(false);
+    farm = advanceFarm(farm, 16);
+    expect(scopeOpen(farm)).toBe(true);
+    expect(campaignMilestones(farm)[6].done).toBe(true);
+    farm = applyCampaignOrder(farm, { type: 'farm', index: 1 });
+    expect(applyOrder(farm, { type: 'sow', bed: 4 })).toBe(farm);
+    farm = advanceFarm(farm, 16);
+    farm = advanceFarm(applyOrder(farm, { type: 'sow', bed: 4 }), 24);
+    farm = applyOrder(farm, { type: 'harvest', bed: 4 });
+    expect(farm.campaign.harvests[1]).toBe(1);
+    expect(campaignProblem(farm, { type: 'trade', offer: 'contract' })).toMatch(/both southern farms/);
+  });
+});
+
 describe('world surfaces in metres', () => {
   it('uses the visible tops of overlapping rock instances in the cascade mask', () => {
     const stone = new InstancedMesh(new BoxGeometry(1.2, 1, 1.4), new MeshBasicMaterial(), 2);
@@ -136,7 +213,7 @@ describe('world surfaces in metres', () => {
         return [heightAt(x, z), density, pathDistance(x, z)];
       });
     expect(sample()).toEqual(sample());
-    expect(new Set(views.map((v) => v.id)).size).toBe(11);
+    expect(new Set(views.map((v) => v.id)).size).toBe(17);
   });
   it('supplies safe defaults if local storage is unavailable', () =>
     expect(readSettings()).toEqual(initialSettings));
@@ -191,8 +268,8 @@ describe('world surfaces in metres', () => {
       expect(northTrailDistance(point.x, point.z)).toBeLessThan(0.005);
       expect(riverDistance(point.x, point.z)).toBeGreaterThan(1.3);
     }
-    expect(valleyBounds.east - valleyBounds.west).toBe(200);
-    expect(valleyBounds.south - valleyBounds.north).toBe(240);
+    expect(valleyBounds.east - valleyBounds.west).toBe(386);
+    expect(valleyBounds.south - valleyBounds.north).toBe(375);
   });
   it('connects both banks to the mill threshold on one level, with clear wheel and flume beds', () => {
     const { x, z, floor, bridgeStart, bridgeEnd, halfDepth } = millSite;
@@ -228,9 +305,9 @@ describe('farmyard and settlement navigation', () => {
     expect(nav.surface(pen.east, 32)).toBeUndefined();
     expect(nav.surface(riverCenter(-32), -32)).toBeUndefined();
   });
-  it('solves all six daily routes and preserves walkable positions over a full day', () => {
+  it('solves daily routes for the original and new residents over a full day', () => {
     const plan = compileSettlement(nav);
-    expect(plan).toHaveLength(6);
+    expect(plan).toHaveLength(9);
     for (const resident of plan) {
       expect(resident.legs.every(Boolean)).toBe(true);
       for (let hour = 0; hour < 24; hour += 0.08) {
@@ -249,5 +326,22 @@ describe('farmyard and settlement navigation', () => {
     const rest = [walkStarts['north-rest'].x, walkStarts['north-rest'].z] as const;
     expect(findRoute(nav, yard, tarnside)?.at(-1)).toEqual(tarnside);
     expect(findRoute(nav, tarnside, rest)?.at(-1)).toEqual(rest);
+  });
+  it('joins the expanded farms, grotto, market, observatory and stone bridge to the walkable valley', () => {
+    const at = (id: keyof typeof walkStarts) => [walkStarts[id].x, walkStarts[id].z] as const;
+    const routes = [
+      [[farmyardStart.x, farmyardStart.z], at('larch-farm')],
+      [at('larch-farm'), at('market')],
+      [at('market'), at('ridge-farm')],
+      [at('market'), at('cave')],
+      [at('market'), at('stonebridge')],
+      [at('stonebridge'), [stonebridge.west - 1.15, stonebridge.z]],
+      [at('north-rest'), at('observatory')],
+    ] as const;
+    for (const [from, to] of routes) {
+      const path = findRoute(nav, from, to);
+      expect(path?.at(-1), `No route from ${from.join(', ')} to ${to.join(', ')}`).toEqual(to);
+      expect(path?.every((point, i, points) => !i || nav.segment(points[i - 1], point))).toBe(true);
+    }
   });
 });

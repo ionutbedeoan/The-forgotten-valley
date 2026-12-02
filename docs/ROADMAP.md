@@ -11,3 +11,5 @@
 | VII · The Valley Reborn | Complete campaign, advanced economy and trade, regional development, saves, balancing and release polish. |
 
 Chapters II and III have playable farmhouse, watermill, barn, woodworking bay and livestock pen routes. The first six residents and animals run daily schedules across the same terrain the player can explore. [Progress](PROGRESS.md) · [The First Settlers](SETTLERS.md)
+
+The campaign joins the seven chapters through eight in-game objectives. The release work adds the lower valley, a Romanian interface and cross-chapter verification. [The campaign](CAMPAIGN.md)

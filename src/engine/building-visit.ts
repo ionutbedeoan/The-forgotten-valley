@@ -15,6 +15,7 @@ import type { ValleyCamera, View } from './camera';
 
 export type VisitMode = 'strategy' | 'entering' | 'inside' | 'leaving';
 export type VisitPlace = 'farmhouse' | 'watermill' | 'valley';
+export type VisitMemory = { place: VisitPlace; x: number; z: number; yaw: number; pitch: number };
 const travelSeconds = 2.04;
 const eye = 1.59;
 const plans = {
@@ -227,6 +228,28 @@ export class BuildingVisit {
     if (this.saved) this.strategy.frame(this.saved, true);
     this.saved = undefined;
     if (this.mode !== 'strategy') this.switchMode('strategy');
+  }
+  memory(): VisitMemory | undefined {
+    if (this.mode !== 'inside') return;
+    return { place: this.place, x: this.x, z: this.z, yaw: this.yaw, pitch: this.pitch };
+  }
+  resume(memory: VisitMemory) {
+    if (this.mode !== 'strategy') return;
+    const { x, z, place, yaw, pitch } = memory;
+    const ground =
+      place === 'valley'
+        ? this.navigation().surface(x, z)
+        : plans[place].allows(x, z)
+          ? plans[place].site.floor
+          : undefined;
+    if (ground === undefined) return;
+    this.enter(place, true);
+    this.x = x;
+    this.z = z;
+    this.yaw = yaw;
+    this.pitch = pitch;
+    this.ground = ground;
+    this.placeEye();
   }
   private placeEye() {
     if (this.place === 'valley') {

@@ -1,0 +1,73 @@
+{
+  "samples": {
+    "larch-autumn": {
+      "fps": 59.99849968847171,
+      "p95": 17,
+      "p99": 17.100000381469727,
+      "calls": 243,
+      "triangles": 1678726,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "loadMs": 3860.2999999821186,
+      "quality": "medium",
+      "cpuSubmitMs": 6.781684673326452,
+      "textures": 119,
+      "geometries": 281
+    },
+    "high-meadow-winter": {
+      "fps": 59.99849948821012,
+      "p95": 17,
+      "p99": 17.200000762939453,
+      "calls": 277,
+      "triangles": 1768002,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "loadMs": 3860.2999999821186,
+      "quality": "medium",
+      "cpuSubmitMs": 7.076541749498764,
+      "textures": 124,
+      "geometries": 307
+    },
+    "grotto-interior": {
+      "fps": 59.99699973804639,
+      "p95": 17.100000381469727,
+      "p99": 17.299999237060547,
+      "calls": 279,
+      "triangles": 1732636,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "loadMs": 3860.2999999821186,
+      "quality": "medium",
+      "cpuSubmitMs": 7.749048041398396,
+      "textures": 124,
+      "geometries": 310
+    },
+    "observatory-interior": {
+      "fps": 59.99700008133482,
+      "p95": 17,
+      "p99": 17.200000762939453,
+      "calls": 72,
+      "triangles": 503444,
+      "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolution": [
+        1366,
+        768
+      ],
+      "loadMs": 3860.2999999821186,
+      "quality": "medium",
+      "cpuSubmitMs": 2.238243087517453,
+      "textures": 124,
+      "geometries": 311
+    }
+  },
+  "errors": []
+}

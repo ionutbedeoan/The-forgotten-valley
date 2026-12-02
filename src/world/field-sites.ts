@@ -1,3 +1,5 @@
+import { regionFarms } from './valley-layout';
+
 export interface Bed {
   id: string;
   name: string;
@@ -5,10 +7,31 @@ export interface Bed {
   z: number;
   width: number;
   depth: number;
+  district?: number;
 }
 export const beds: readonly Bed[] = [
   { id: 'brook', name: 'Brook bed', x: 15.05, z: 5.2, width: 5.85, depth: 6.75 },
   { id: 'meadow', name: 'Meadow bed', x: 15.7, z: 14.45, width: 5.95, depth: 6.7 },
+  ...regionFarms.flatMap(({ id, x, z }, district) => [
+    {
+      id: id + '-south',
+      name: district === 0 ? 'Larchfold · lower bed' : 'High Meadow · lower bed',
+      x: x + 6.6,
+      z: z + 4.0,
+      width: 5.8,
+      depth: 6.25,
+      district,
+    },
+    {
+      id: id + '-north',
+      name: district === 0 ? 'Larchfold · upper bed' : 'High Meadow · upper bed',
+      x: x - 4.9,
+      z: z - 5.8,
+      width: 5.8,
+      depth: 6.15,
+      district,
+    },
+  ]),
 ];
 
 export const buildDistrict = { west: 10.1, east: 28.1, north: -8.7, south: 29.8 } as const;

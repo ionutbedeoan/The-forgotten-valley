@@ -3,11 +3,14 @@ import { openValley, frames } from './browser.mjs';
 
 const stability = process.argv.includes('--stability');
 const north = !stability && process.argv.includes('--north');
-const route = north ? [6, 7] : [0, 1, 3];
+const regions = process.argv.includes('--regions');
+const route = regions ? [0, 11, 12, 13, 14, 15, 16] : north ? [6, 7] : [0, 1, 3];
 const width = Number(process.env.WIDTH || 1366),
   height = Number(process.env.HEIGHT || 768);
 const duration = stability ? 15 * 60 : 12;
-const target = process.env.BENCH_DIR || (north ? 'evidence/north-reach' : 'evidence/performance');
+const target =
+  process.env.BENCH_DIR ||
+  (regions ? 'evidence/campaign/performance' : north ? 'evidence/north-reach' : 'evidence/performance');
 await mkdir(target, { recursive: true });
 for (const quality of stability ? ['low'] : ['low', 'medium', 'ultra']) {
   const { page, browser, errors } = await openValley(width, height, quality, stability);
@@ -25,8 +28,8 @@ for (const quality of stability ? ['low'] : ['low', 'medium', 'ultra']) {
     const samples = [];
     for (let i = 0; i < (stability ? 30 : route.length); i++) {
       if (stability) {
-        // Return to the identical warm route four times and compare resource counts.
-        await page.evaluate((n) => window.valleyReview.view(n % 6), i);
+        // Return to the same views and compare frame times and resource counts.
+        await page.evaluate((n) => window.valleyReview.view(n), regions ? route[i % route.length] : i % 6);
         if (i % 5 === 0) {
           await page.keyboard.press('h');
           await page.getByRole('button', { name: 'Settings', exact: true }).click();
@@ -58,6 +61,8 @@ for (const quality of stability ? ['low'] : ['low', 'medium', 'ultra']) {
                 p50: p(0.5),
                 p95: p(0.95),
                 p99: p(0.99),
+                maxFrameMs: values.at(-1),
+                framesOver100Ms: values.filter((value) => value > 100).length,
                 world: window.valleyReview.stats(),
                 heap: performance.memory?.usedJSHeapSize,
                 gpu: document
